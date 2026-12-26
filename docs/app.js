@@ -257,34 +257,68 @@ docker compose -f docker-compose.strix.yml down -v --remove-orphans`,
   // Searchable Connector Catalog (OpenMetadata-style browser)
   const connSearch = document.getElementById("connectorSearch");
   const connFilterBtns = document.querySelectorAll("[data-conn-filter]");
-  const connCards = document.querySelectorAll(".connector-card");
+  const connGrid = document.getElementById("connectorGrid");
   const connCount = document.getElementById("connectorCount");
   const connEmpty = document.getElementById("connectorEmptyState");
   let activeConnFilter = "all";
 
+  const fallbackSvg = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>`;
+
+  function renderConnectorGrid() {
+    if (!connGrid || !window.RL_CONNECTORS) return;
+    connGrid.innerHTML = window.RL_CONNECTORS.map((c) => {
+      const isBeta = c.status === "BETA";
+      const isDbLike = ["db", "warehouse", "nosql", "storage"].includes(c.category);
+      const iconUrl = `https://cdn.simpleicons.org/${c.iconSlug}`;
+      return `
+        <a href="connector.html?id=${c.id}" class="connector-tile connector-card ${isBeta ? "connector-tile--beta" : ""}" data-conn-category="${c.category}" data-conn-status="${c.status}" data-conn-keywords="${c.keywords || ""}">
+          ${isBeta ? '<span class="connector-beta-badge">BETA</span>' : ""}
+          <span class="connector-icon ${isDbLike ? "connector-icon--db" : "connector-icon--other"}" aria-hidden="true">
+            <img class="connector-brand-img" src="${iconUrl}" alt="${c.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />
+            ${fallbackSvg}
+          </span>
+          <span class="connector-tile-name">${c.name}</span>
+          <span class="connector-tile-sub">${c.categoryLabel}</span>
+        </a>`;
+    }).join("");
+  }
+
   function filterConnectors() {
+    const connCards = document.querySelectorAll(".connector-card");
     if (!connCards.length) return;
     const query = (connSearch ? connSearch.value : "").trim().toLowerCase();
     let visible = 0;
+    let validated = 0;
+    let beta = 0;
 
     connCards.forEach((card) => {
       const cat = card.getAttribute("data-conn-category") || "";
+      const status = card.getAttribute("data-conn-status") || "";
       const keywords = (card.getAttribute("data-conn-keywords") || "").toLowerCase();
       const text = card.textContent.toLowerCase();
       const matchesCat = activeConnFilter === "all" || cat === activeConnFilter;
       const matchesQuery = !query || text.includes(query) || keywords.includes(query);
       const show = matchesCat && matchesQuery;
       card.hidden = !show;
-      if (show) visible += 1;
+      if (show) {
+        visible += 1;
+        if (status === "BETA") beta += 1;
+        else validated += 1;
+      }
     });
 
     if (connCount) {
-      connCount.textContent = visible === 1 ? "Mostrando 1 conector" : `Mostrando ${visible} conectores`;
+      connCount.textContent = visible === 1
+        ? `Mostrando 1 conector (${validated} validado, ${beta} beta)`
+        : `Mostrando ${visible} conectores (${validated} validados, ${beta} beta)`;
     }
     if (connEmpty) {
       connEmpty.hidden = visible > 0;
     }
   }
+
+  renderConnectorGrid();
+  filterConnectors();
 
   if (connSearch) {
     connSearch.addEventListener("input", filterConnectors);

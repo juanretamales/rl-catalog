@@ -522,8 +522,7 @@
       <div class="container">
         <div class="section-header">
           <h2>Catálogo de conectores disponibles</h2>
-          <p>Explora todos los conectores Read-Only de <code>rl-probe</code> y haz clic en cualquiera para ver sus
-            requisitos y configuración.</p>
+          <p>Explora todos los conectores Read-Only de <code>rl-probe</code> y haz clic en cualquiera para ver sus requisitos y configuración.</p>
         </div>
 
         <div class="connector-toolbar">
@@ -534,186 +533,160 @@
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
             <input id="connectorSearch" class="connector-search-input" type="search"
-              placeholder="Buscar conector (ej. PostgreSQL, Oracle, MongoDB, OpenAPI, MCP, MLflow...)"
+              placeholder="Buscar conector (ej. PostgreSQL, Snowflake, Kafka, Airflow, Power BI, MCP...)"
               aria-label="Buscar conectores disponibles" />
           </div>
-          <p id="connectorCount" class="connector-count">Mostrando 12 conectores</p>
+          <p id="connectorCount" class="connector-count">Mostrando conectores</p>
+        </div>
+
+        <div class="connector-legend" aria-label="Leyenda de estado de conectores">
+          <span class="connector-legend-item">
+            <span class="legend-box legend-box--solid" aria-hidden="true"></span>
+            <span>Probado y validado</span>
+          </span>
+          <span class="connector-legend-item">
+            <span class="legend-box legend-box--dashed" aria-hidden="true"></span>
+            <span>Conector Beta (implementado en <code>rl-probe</code>, pendiente de prueba en entorno real)</span>
+          </span>
         </div>
 
         <div class="integrations-browser">
           <aside class="integrations-sidebar" role="tablist" aria-label="Categorías de conectores">
             <button type="button" class="int-cat-btn is-active" data-conn-filter="all">Todos los conectores</button>
             <button type="button" class="int-cat-btn" data-conn-filter="db">Bases de Datos SQL</button>
-            <button type="button" class="int-cat-btn" data-conn-filter="nosql">NoSQL &amp; Vector</button>
-            <button type="button" class="int-cat-btn" data-conn-filter="other">APIs &amp; Agentes (MCP)</button>
-            <button type="button" class="int-cat-btn" data-conn-filter="ai">Modelos IA</button>
+            <button type="button" class="int-cat-btn" data-conn-filter="warehouse">Warehouses &amp; Lakehouse</button>
+            <button type="button" class="int-cat-btn" data-conn-filter="nosql">NoSQL, Vector &amp; Cache</button>
+            <button type="button" class="int-cat-btn" data-conn-filter="storage">Storage &amp; Object</button>
+            <button type="button" class="int-cat-btn" data-conn-filter="pipeline">Pipelines &amp; ELT</button>
+            <button type="button" class="int-cat-btn" data-conn-filter="bi">BI &amp; Observabilidad</button>
+            <button type="button" class="int-cat-btn" data-conn-filter="messaging">Mensajería &amp; Streaming</button>
+            <button type="button" class="int-cat-btn" data-conn-filter="ai">APIs, Agentes &amp; IA</button>
           </aside>
 
           <div class="integrations-main">
-            <div id="connectorGrid" class="connector-tiles-grid">
-              <a href="connector.html?id=postgresql" class="connector-tile connector-card" data-conn-category="db"
-                data-conn-keywords="postgresql postgres pg sql relacional rdbms">
-                <span class="connector-icon connector-icon--db" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <ellipse cx="12" cy="5" rx="9" ry="3" />
-                    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
-                    <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3" />
-                  </svg>
-                </span>
-                <span class="connector-tile-name">PostgreSQL</span>
-                <span class="connector-tile-sub">SQL · Read-Only</span>
-              </a>
-
-              <a href="connector.html?id=mysql" class="connector-tile connector-card" data-conn-category="db"
-                data-conn-keywords="mysql mariadb sql relacional rdbms">
-                <span class="connector-icon connector-icon--db" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <ellipse cx="12" cy="5" rx="9" ry="3" />
-                    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
-                    <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3" />
-                  </svg>
-                </span>
-                <span class="connector-tile-name">MySQL / MariaDB</span>
-                <span class="connector-tile-sub">SQL · Read-Only</span>
-              </a>
-
-              <a href="connector.html?id=oracle" class="connector-tile connector-card" data-conn-category="db"
-                data-conn-keywords="oracle plsql xe relacional rdbms">
-                <span class="connector-icon connector-icon--db" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <ellipse cx="12" cy="5" rx="9" ry="3" />
-                    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
-                    <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3" />
-                  </svg>
-                </span>
-                <span class="connector-tile-name">Oracle Database</span>
-                <span class="connector-tile-sub">SQL · Read-Only</span>
-              </a>
-
-              <a href="connector.html?id=sqlserver" class="connector-tile connector-card" data-conn-category="db"
-                data-conn-keywords="sql server mssql tsql microsoft relacional">
-                <span class="connector-icon connector-icon--db" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <ellipse cx="12" cy="5" rx="9" ry="3" />
-                    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
-                    <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3" />
-                  </svg>
-                </span>
-                <span class="connector-tile-name">SQL Server</span>
-                <span class="connector-tile-sub">MSSQL · Read-Only</span>
-              </a>
-
-              <a href="connector.html?id=declarative_sql" class="connector-tile connector-card" data-conn-category="db"
-                data-conn-keywords="declarative sql yaml clickhouse sqlite generico">
-                <span class="connector-icon connector-icon--db" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="16 18 22 12 16 6" />
-                    <polyline points="8 6 2 12 8 18" />
-                  </svg>
-                </span>
-                <span class="connector-tile-name">Declarative SQL</span>
-                <span class="connector-tile-sub">YAML · SQLite / Otros</span>
-              </a>
-
-              <a href="connector.html?id=mongodb" class="connector-tile connector-card" data-conn-category="nosql"
-                data-conn-keywords="mongodb mongo nosql json bson colecciones documentos">
-                <span class="connector-icon connector-icon--db" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 2L4 7v10l8 5 8-5V7l-8-5z" />
-                    <path d="M12 22V12" />
-                    <path d="M20 7l-8 5-8-5" />
-                  </svg>
-                </span>
-                <span class="connector-tile-name">MongoDB</span>
-                <span class="connector-tile-sub">NoSQL · Documentos</span>
-              </a>
-
-              <a href="connector.html?id=pgvector" class="connector-tile connector-card" data-conn-category="nosql"
-                data-conn-keywords="pgvector vector embeddings rag ia postgresql">
-                <span class="connector-icon connector-icon--db" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="6" cy="6" r="3" />
-                    <circle cx="18" cy="6" r="3" />
-                    <circle cx="12" cy="18" r="3" />
-                    <line x1="8.5" y1="7.5" x2="15.5" y2="7.5" />
-                    <line x1="7.5" y1="8.5" x2="10.8" y2="15.3" />
-                    <line x1="16.5" y1="8.5" x2="13.2" y2="15.3" />
-                  </svg>
-                </span>
-                <span class="connector-tile-name">pgvector</span>
-                <span class="connector-tile-sub">Vector Store · RAG</span>
-              </a>
-
-              <a href="connector.html?id=openapi" class="connector-tile connector-card" data-conn-category="other"
-                data-conn-keywords="openapi swagger rest api endpoints json yaml">
-                <span class="connector-icon connector-icon--other" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-                  </svg>
-                </span>
-                <span class="connector-tile-name">OpenAPI / Swagger</span>
-                <span class="connector-tile-sub">API REST · Contratos</span>
-              </a>
-
-              <a href="connector.html?id=mcp" class="connector-tile connector-card" data-conn-category="other"
-                data-conn-keywords="mcp model context protocol agentes tools ia">
-                <span class="connector-icon connector-icon--other" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 2v4" />
-                    <path d="M8 6h8" />
-                    <rect x="6" y="6" width="12" height="10" rx="3" />
-                    <path d="M12 16v6" />
-                  </svg>
-                </span>
-                <span class="connector-tile-name">Servidores MCP</span>
-                <span class="connector-tile-sub">Tools · JSON-RPC</span>
-              </a>
-
-              <a href="connector.html?id=mlflow" class="connector-tile connector-card" data-conn-category="ai"
-                data-conn-keywords="mlflow modelos ia machine learning registry stages">
-                <span class="connector-icon connector-icon--other" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <rect x="4" y="4" width="16" height="16" rx="2" />
-                    <rect x="9" y="9" width="6" height="6" />
-                    <line x1="9" y1="1" x2="9" y2="4" />
-                    <line x1="15" y1="1" x2="15" y2="4" />
-                    <line x1="9" y1="20" x2="9" y2="23" />
-                    <line x1="15" y1="20" x2="15" y2="23" />
-                  </svg>
-                </span>
-                <span class="connector-tile-name">MLflow Registry</span>
-                <span class="connector-tile-sub">Modelos IA · Stages</span>
-              </a>
-
-              <a href="connector.html?id=ollama" class="connector-tile connector-card" data-conn-category="ai"
-                data-conn-keywords="ollama llm local ia inferencia modelos">
-                <span class="connector-icon connector-icon--other" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 3a7 7 0 0 1 7 7c0 2.5-1.3 4.7-3.2 5.9L15 19H9l-.8-3.1A7 7 0 0 1 12 3z" />
-                    <line x1="9" y1="22" x2="15" y2="22" />
-                  </svg>
-                </span>
-                <span class="connector-tile-name">Ollama</span>
-                <span class="connector-tile-sub">LLM Local · On-Prem</span>
-              </a>
-
-              <a href="connector.html?id=openai_compat" class="connector-tile connector-card" data-conn-category="ai"
-                data-conn-keywords="openai compatible gateway vllm litellm llm ia">
-                <span class="connector-icon connector-icon--other" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
-                  </svg>
-                </span>
-                <span class="connector-tile-name">OpenAI Compatible</span>
-                <span class="connector-tile-sub">Gateway IA · vLLM</span>
-              </a>
-            </div>
-
+            <div id="connectorGrid" class="connector-tiles-grid"></div>
             <p id="connectorEmptyState" class="connector-empty" hidden>
               No se encontraron conectores que coincidan con tu búsqueda.
             </p>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Núcleo del Catálogo: DataSource y Artifact -->
+    <section id="nucleo-catalogo" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>El núcleo del catálogo: DataSource y Artifact</h2>
+          <p>Todo en RL Catalog gira en torno a dos piezas simples: qué activos existen (<code>DataSource</code>) y qué
+            procesos o agentes los generan, transforman o consumen (<code>Artifact</code>).</p>
+        </div>
+
+        <div class="core-concept-stage">
+          <div class="core-svg-wrap">
+            <svg class="core-svg" viewBox="0 0 880 280" xmlns="http://www.w3.org/2000/svg" role="img"
+              aria-label="Animación de DataSource origen procesado por un robot Artifact hacia DataSource destino">
+              <defs>
+                <marker id="coreArrowIn" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                  <path d="M0,0 L6,3 L0,6 Z" class="arch-pulse" />
+                </marker>
+                <marker id="coreArrowOut" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                  <path d="M0,0 L6,3 L0,6 Z" class="arch-pulse--readonly" />
+                </marker>
+              </defs>
+
+              <!-- IZQUIERDA: DATASOURCE ORIGEN -->
+              <g>
+                <rect x="24" y="48" width="210" height="184" rx="16" class="arch-node-box arch-node-box--db" />
+                <text x="129" y="78" text-anchor="middle" class="arch-node-badge">ACTIVO DE DATOS</text>
+                <text x="129" y="102" text-anchor="middle" class="arch-node-title">DataSource (Origen)</text>
+
+                <ellipse cx="129" cy="128" rx="30" ry="9" class="core-db-shape" />
+                <path d="M99 128 v34 c0 5 13 9 30 9 s30 -4 30 -9 v-34" class="core-db-shape" />
+                <path d="M99 145 c0 5 13 9 30 9 s30 -4 30 -9" class="core-db-shape" />
+
+                <text x="129" y="194" text-anchor="middle" class="arch-node-sub">Structure · Field · Owners</text>
+                <text x="129" y="213" text-anchor="middle" class="arch-node-sub">Visibilidad IOR / RSI / RES</text>
+              </g>
+
+              <!-- FLECHA ENTRADA: DataSource -> Artifact (Robot) -->
+              <path d="M 240 140 L 326 140" class="arch-edge arch-edge--animated" marker-end="url(#coreArrowIn)" />
+              <circle r="4.5" class="arch-pulse">
+                <animateMotion dur="1.8s" repeatCount="indefinite" path="M 240 140 L 326 140" />
+              </circle>
+              <text x="283" y="126" text-anchor="middle" class="arch-node-sub">consume</text>
+
+              <!-- CENTRO: ARTIFACT (ROBOT ANIMADO) -->
+              <g>
+                <rect x="334" y="24" width="212" height="232" rx="18" class="arch-node-box arch-node-box--core" />
+                <text x="440" y="50" text-anchor="middle" class="arch-node-badge">PROCESO / AGENTE</text>
+                <text x="440" y="72" text-anchor="middle" class="arch-node-title">Artifact</text>
+
+                <g class="core-robot">
+                  <line x1="440" y1="88" x2="440" y2="104" class="core-robot-stroke" />
+                  <circle cx="440" cy="85" r="4.5" class="core-robot-beacon" />
+
+                  <rect x="408" y="104" width="64" height="38" rx="10" class="core-robot-body" />
+                  <rect x="417" y="114" width="46" height="16" rx="6" class="core-robot-visor" />
+                  <circle cx="430" cy="122" r="3.5" class="core-robot-eye" />
+                  <circle cx="450" cy="122" r="3.5" class="core-robot-eye" />
+
+                  <rect x="400" y="146" width="80" height="52" rx="12" class="core-robot-body" />
+                  <g class="core-robot-gear">
+                    <circle cx="440" cy="172" r="11" class="core-robot-gear-ring" />
+                    <line x1="440" y1="158" x2="440" y2="186" class="core-robot-stroke" />
+                    <line x1="426" y1="172" x2="454" y2="172" class="core-robot-stroke" />
+                  </g>
+
+                  <rect x="386" y="154" width="10" height="28" rx="5" class="core-robot-arm" />
+                  <rect x="484" y="154" width="10" height="28" rx="5" class="core-robot-arm" />
+                </g>
+
+                <text x="440" y="220" text-anchor="middle" class="arch-node-sub">ETL · Airflow · RAG · IA</text>
+                <text x="440" y="238" text-anchor="middle" class="arch-node-sub">Construye el Linaje</text>
+              </g>
+
+              <!-- FLECHA SALIDA: Artifact (Robot) -> DataSource Destino -->
+              <path d="M 552 140 L 638 140" class="arch-edge arch-edge--readonly" marker-end="url(#coreArrowOut)" />
+              <circle r="4.5" class="arch-pulse arch-pulse--readonly">
+                <animateMotion dur="1.8s" begin="0.7s" repeatCount="indefinite" path="M 552 140 L 638 140" />
+              </circle>
+              <text x="595" y="126" text-anchor="middle" class="arch-node-sub">genera</text>
+
+              <!-- DERECHA: DATASOURCE DESTINO -->
+              <g>
+                <rect x="646" y="48" width="210" height="184" rx="16" class="arch-node-box arch-node-box--probe" />
+                <text x="751" y="78" text-anchor="middle" class="arch-node-badge">ACTIVO DERIVADO</text>
+                <text x="751" y="102" text-anchor="middle" class="arch-node-title">DataSource (Destino)</text>
+
+                <rect x="713" y="118" width="76" height="50" rx="8" class="core-db-shape" />
+                <line x1="723" y1="134" x2="779" y2="134" class="core-robot-stroke" />
+                <line x1="723" y1="146" x2="765" y2="146" class="core-robot-stroke" />
+                <line x1="723" y1="158" x2="754" y2="158" class="core-robot-stroke" />
+
+                <text x="751" y="194" text-anchor="middle" class="arch-node-sub">Tablas · APIs · Dashboards</text>
+                <text x="751" y="213" text-anchor="middle" class="arch-node-sub">Modelos IA · Vector Stores</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 22px;">
+          <article class="card">
+            <span class="card-tag">DataSource · ¿Qué datos existen?</span>
+            <h3>El activo central gobernado</h3>
+            <p>Representa cualquier fuente o producto de datos e IA: una base PostgreSQL, un endpoint OpenAPI, un
+              dashboard, un Vector Store o un modelo LLM. Sobre el <code>DataSource</code> viven las estructuras, campos,
+              dueños, clasificaciones, visibilidad y permisos.</p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">Artifact · ¿Qué los usa o produce?</span>
+            <h3>El motor que conecta el ecosistema</h3>
+            <p>Representa los procesos, pipelines ETL, DAGs de Airflow/Prefect, entrenamientos ML o agentes IA. Al
+              vincular qué <code>DataSource</code> consume y cuál genera cada <code>Artifact</code>, RL Catalog traza
+              automáticamente el <strong>Mapa Estelar de linaje</strong> y el análisis de impacto.</p>
+          </article>
         </div>
       </div>
     </section>
@@ -791,6 +764,7 @@
     </div>
   </footer>
 
+  <script src="connectors-data.js"></script>
   <script src="app.js"></script>
 </body>
 

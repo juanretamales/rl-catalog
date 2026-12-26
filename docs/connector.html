@@ -163,17 +163,18 @@
       document.getElementById("docTitle").textContent = current.name;
       document.getElementById("docBreadcrumbCat").textContent = current.categoryLabel;
       document.getElementById("docBreadcrumbName").textContent = current.name;
-      document.getElementById("docStatus").textContent = current.status;
+      const statusEl = document.getElementById("docStatus");
+      statusEl.textContent = current.status;
+      statusEl.className = `doc-status-pill ${current.status === "BETA" ? "doc-status-pill--beta" : ""}`;
       document.getElementById("docSummary").textContent = current.summary;
       document.getElementById("docProbeConfig").textContent = current.probeConfig;
       document.getElementById("docSecurityNotes").textContent = current.securityNotes;
 
       const iconEl = document.getElementById("docIcon");
-      const isDb = current.category === "db" || current.category === "nosql";
+      const isDb = ["db", "warehouse", "nosql", "storage"].includes(current.category);
       iconEl.className = `connector-icon ${isDb ? "connector-icon--db" : "connector-icon--other"}`;
-      iconEl.innerHTML = isDb
-        ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>'
-        : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+      const fallbackSvg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>';
+      iconEl.innerHTML = `<img class="connector-brand-img" src="https://cdn.simpleicons.org/${current.iconSlug}" alt="${current.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />${fallbackSvg}`;
 
       const featContainer = document.getElementById("docFeaturePills");
       featContainer.innerHTML = current.features
@@ -190,9 +191,13 @@
 
       const groups = [
         { key: "db", label: "Bases de Datos SQL" },
-        { key: "nosql", label: "NoSQL & Vector" },
-        { key: "other", label: "APIs & Agentes" },
-        { key: "ai", label: "Modelos IA" }
+        { key: "warehouse", label: "Warehouses & Lakehouse" },
+        { key: "nosql", label: "NoSQL, Vector & Cache" },
+        { key: "storage", label: "Storage & Object" },
+        { key: "pipeline", label: "Pipelines & ELT" },
+        { key: "bi", label: "BI & Observabilidad" },
+        { key: "messaging", label: "Mensajería & Streaming" },
+        { key: "ai", label: "APIs, Agentes & IA" }
       ];
       document.getElementById("docSidebarGroups").innerHTML = groups
         .map((g) => {

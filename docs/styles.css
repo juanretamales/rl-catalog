@@ -1052,6 +1052,28 @@ tr:last-child td {
 
 .integrations-main {
   padding: 24px;
+  max-height: 560px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+.integrations-main::-webkit-scrollbar {
+  width: 8px;
+}
+
+.integrations-main::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.integrations-main::-webkit-scrollbar-thumb {
+  background-color: var(--color-border);
+  border-radius: 999px;
+}
+
+.integrations-main::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-text-soft);
 }
 
 .connector-tiles-grid {
@@ -1061,6 +1083,7 @@ tr:last-child td {
 }
 
 .connector-tile {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1068,11 +1091,16 @@ tr:last-child td {
   gap: 8px;
   padding: 18px 12px;
   border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
+  border: 1.5px solid var(--color-border);
   background-color: var(--color-surface);
   color: var(--color-text);
   text-decoration: none;
   transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.connector-tile--beta {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--color-warning) 65%, var(--color-border));
 }
 
 .connector-tile:hover {
@@ -1095,6 +1123,65 @@ tr:last-child td {
 .connector-tile-sub {
   font-size: 0.76rem;
   color: var(--color-text-soft);
+}
+
+.connector-beta-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--color-warning) 16%, transparent);
+  color: var(--color-warning);
+  border: 1px dashed color-mix(in srgb, var(--color-warning) 55%, transparent);
+}
+
+.connector-brand-img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  display: block;
+}
+
+.connector-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+  font-size: 0.84rem;
+  color: var(--color-text-soft);
+}
+
+.connector-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-box {
+  width: 22px;
+  height: 14px;
+  border-radius: 4px;
+  display: inline-block;
+  background-color: var(--color-surface);
+}
+
+.legend-box--solid {
+  border: 1.5px solid var(--color-border);
+}
+
+.legend-box--dashed {
+  border: 1.5px dashed color-mix(in srgb, var(--color-warning) 75%, var(--color-border));
+}
+
+.doc-status-pill--beta {
+  background-color: color-mix(in srgb, var(--color-warning) 14%, transparent);
+  color: var(--color-warning);
+  border-color: color-mix(in srgb, var(--color-warning) 45%, transparent);
 }
 
 /* Connector Documentation Page (connector.html) */
@@ -1313,5 +1400,129 @@ tr:last-child td {
     position: static;
     border: 0;
     padding: 0;
+  }
+}
+
+/* Core Concept Section (DataSource & Artifact Robot Animation) */
+.core-concept-stage {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: 20px;
+  box-shadow: var(--shadow-soft);
+}
+
+.core-svg-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  padding: 10px;
+}
+
+.core-svg {
+  width: 100%;
+  min-width: 720px;
+  height: auto;
+  display: block;
+}
+
+.core-db-shape {
+  fill: var(--color-surface);
+  stroke: var(--color-accent);
+  stroke-width: 2;
+}
+
+.core-robot {
+  animation: coreRobotFloat 3.2s ease-in-out infinite;
+  transform-origin: 440px 150px;
+}
+
+.core-robot-body {
+  fill: var(--color-surface);
+  stroke: var(--color-primary);
+  stroke-width: 2;
+}
+
+.core-robot-arm {
+  fill: var(--color-surface-2);
+  stroke: var(--color-primary);
+  stroke-width: 1.5;
+}
+
+.core-robot-visor {
+  fill: var(--color-surface-2);
+  stroke: var(--color-border);
+  stroke-width: 1.2;
+}
+
+.core-robot-eye {
+  fill: var(--color-primary);
+  animation: coreEyeBlink 4s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.core-robot-beacon {
+  fill: var(--color-warning);
+  animation: coreBeaconPulse 1.6s ease-in-out infinite;
+}
+
+.core-robot-stroke {
+  stroke: var(--color-primary);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.core-robot-gear-ring {
+  fill: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  stroke: var(--color-primary);
+  stroke-width: 2;
+}
+
+.core-robot-gear {
+  animation: coreGearSpin 6s linear infinite;
+  transform-origin: 440px 172px;
+}
+
+@keyframes coreRobotFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes coreGearSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes coreBeaconPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes coreEyeBlink {
+  0%, 44%, 48%, 100% {
+    opacity: 1;
+  }
+  46% {
+    opacity: 0.15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .core-robot,
+  .core-robot-gear,
+  .core-robot-beacon,
+  .core-robot-eye {
+    animation: none;
   }
 }
