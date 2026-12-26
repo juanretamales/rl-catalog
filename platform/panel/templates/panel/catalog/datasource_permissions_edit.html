@@ -1,0 +1,104 @@
+{% extends 'panel/base.html' %}
+{% load static %}
+
+{% block title %}Editar Permiso - {{ datasource.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item"><a href="{% url 'panel_home' %}"><i class="bi bi-house-door"></i> Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'panel_datasources' %}">Catálogo</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'panel_datasource_detail' datasource.code %}">{{ datasource.name }}</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'panel_datasource_permissions' datasource.code %}">Permisos</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Editar Permiso</li>
+                </ol>
+            </nav>
+            <h2 class="h3 mb-0 text-gray-800">
+                <i class="bi bi-pencil-square text-primary"></i> Editar Vigencia u Observaciones del Permiso
+            </h2>
+        </div>
+    </div>
+
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-body-tertiary">
+                    <h5 class="mb-0">
+                        <i class="bi bi-key"></i> Editando permiso de 
+                        {% if grant.subject_user %}
+                            {{ grant.subject_user.username }}
+                        {% elif grant.subject_group %}
+                            {{ grant.subject_group.name }}
+                        {% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> <strong>Nota:</strong> Para mantener la integridad histórica y de auditoría, el <strong>Sujeto</strong> y el <strong>Nivel de Permiso</strong> no pueden modificarse. Si necesita cambiarlos, debe revocar este permiso y conceder uno nuevo.
+                    </div>
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label small fw-bold">{{ form.subject_user.label }}</label>
+                                {{ form.subject_user }}
+                                {% if form.subject_user.errors %}<div class="text-danger small">{{ form.subject_user.errors }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label small fw-bold">{{ form.subject_group.label }}</label>
+                                {{ form.subject_group }}
+                                {% if form.subject_group.errors %}<div class="text-danger small">{{ form.subject_group.errors }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label small fw-bold">{{ form.permission.label }}</label>
+                                {{ form.permission }}
+                                {% if form.permission.errors %}<div class="text-danger small">{{ form.permission.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row mt-2">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold">{{ form.valid_from.label }} <span class="text-danger">*</span></label>
+                                {{ form.valid_from }}
+                                {% if form.valid_from.errors %}<div class="text-danger small">{{ form.valid_from.errors }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold">{{ form.valid_until.label }}</label>
+                                {{ form.valid_until }}
+                                {% if form.valid_until.errors %}<div class="text-danger small">{{ form.valid_until.errors }}</div>{% endif %}
+                                <small class="text-muted">Deje en blanco para vigencia indefinida.</small>
+                            </div>
+                        </div>
+
+                        <div class="mb-3 mt-2">
+                            <label class="form-label small fw-bold">{{ form.reason.label }}</label>
+                            {{ form.reason }}
+                            {% if form.reason.errors %}<div class="text-danger small">{{ form.reason.errors }}</div>{% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">{{ form.evidence_attachment.label }}</label>
+                            {{ form.evidence_attachment }}
+                            {% if form.evidence_attachment.errors %}<div class="text-danger small">{{ form.evidence_attachment.errors }}</div>{% endif %}
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a href="{% url 'panel_datasource_permissions' datasource.code %}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> Guardar Cambios
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

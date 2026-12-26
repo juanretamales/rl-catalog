@@ -1,0 +1,144 @@
+/* ==========================================================================
+   RL Catalog — Single Source of Truth for Institutional Colors & Theme
+   --------------------------------------------------------------------------
+   Para personalizar RL Catalog con los colores institucionales de una empresa,
+   edite EXCLUSIVAMENTE este archivo (:root para modo claro y
+   [data-theme="dark"] para modo oscuro). Todos los componentes propios y de
+   Bootstrap 5.3 heredan automáticamente de estas variables.
+   ========================================================================== */
+
+:root {
+    /* 1. Superficies y tipografía */
+    --color-bg: #f4f7fb;
+    --color-surface: #ffffff;
+    --color-surface-2: #eef3f8;
+    --color-text: #1f2937;
+    --color-text-soft: #6b7280;
+    --color-border: #d7e0ea;
+
+    /* 2. Paleta institucional / semántica */
+    --color-primary: #2c7be5;
+    --color-primary-rgb: 44, 123, 229;
+    --color-primary-hover: #1f6ad1;
+    --color-on-primary: #ffffff;
+
+    --color-secondary: #5c6f82;
+    --color-secondary-rgb: 92, 111, 130;
+
+    --color-accent: #17a2b8;
+    --color-accent-rgb: 23, 162, 184;
+
+    --color-success: #198754;
+    --color-success-rgb: 25, 135, 84;
+
+    --color-warning: #f59f00;
+    --color-warning-rgb: 245, 159, 0;
+
+    --color-danger: #dc3545;
+    --color-danger-rgb: 220, 53, 69;
+
+    /* 3. Efectos derivados de marca (calculados desde los RGB institucionales) */
+    --color-focus-ring: rgba(var(--color-primary-rgb), 0.15);
+    --color-bg-glow-1: rgba(var(--color-primary-rgb), 0.10);
+    --color-bg-glow-2: rgba(var(--color-accent-rgb), 0.08);
+    --color-hero-start: rgba(var(--color-primary-rgb), 0.12);
+    --color-hero-end: rgba(var(--color-accent-rgb), 0.10);
+
+    /* 4. Elevación y geometría */
+    --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.08);
+    --shadow-card: 0 4px 14px rgba(15, 23, 42, 0.04);
+    --shadow-filter: 0 6px 18px rgba(15, 23, 42, 0.05);
+    --shadow-panel: 0 1rem 3rem rgba(15, 23, 42, 0.15);
+    --radius-lg: 1rem;
+    --radius-xl: 1.25rem;
+    --header-height: 72px;
+
+    /* 5. Puente automático hacia Bootstrap 5.3 */
+    --bs-body-bg: var(--color-bg);
+    --bs-body-color: var(--color-text);
+    --bs-secondary-color: var(--color-text-soft);
+    --bs-secondary-bg: var(--color-surface-2);
+    --bs-tertiary-bg: var(--color-surface-2);
+    --bs-border-color: var(--color-border);
+    --bs-primary: var(--color-primary);
+    --bs-primary-rgb: var(--color-primary-rgb);
+    --bs-secondary: var(--color-secondary);
+    --bs-secondary-rgb: var(--color-secondary-rgb);
+    --bs-success: var(--color-success);
+    --bs-success-rgb: var(--color-success-rgb);
+    --bs-info: var(--color-accent);
+    --bs-info-rgb: var(--color-accent-rgb);
+    --bs-warning: var(--color-warning);
+    --bs-warning-rgb: var(--color-warning-rgb);
+    --bs-danger: var(--color-danger);
+    --bs-danger-rgb: var(--color-danger-rgb);
+    --bs-link-color: var(--color-primary);
+    --bs-link-hover-color: var(--color-primary-hover);
+}
+
+[data-theme="dark"],
+[data-bs-theme="dark"] {
+    /* 1. Superficies y tipografía (Dark) */
+    --color-bg: #0f172a;
+    --color-surface: #111827;
+    --color-surface-2: #1f2937;
+    --color-text: #e5eef8;
+    --color-text-soft: #9ca3af;
+    --color-border: #334155;
+
+    /* 2. Paleta institucional / semántica (Dark) */
+    --color-primary: #60a5fa;
+    --color-primary-rgb: 96, 165, 250;
+    --color-primary-hover: #3b82f6;
+    --color-on-primary: #ffffff;
+
+    --color-secondary: #94a3b8;
+    --color-secondary-rgb: 148, 163, 184;
+
+    --color-accent: #22d3ee;
+    --color-accent-rgb: 34, 211, 238;
+
+    --color-success: #22c55e;
+    --color-success-rgb: 34, 197, 94;
+
+    --color-warning: #fbbf24;
+    --color-warning-rgb: 251, 191, 36;
+
+    --color-danger: #f87171;
+    --color-danger-rgb: 248, 113, 113;
+
+    /* 3. Efectos derivados de marca (Dark) */
+    --color-focus-ring: rgba(var(--color-primary-rgb), 0.25);
+    --color-bg-glow-1: rgba(var(--color-primary-rgb), 0.12);
+    --color-bg-glow-2: rgba(var(--color-accent-rgb), 0.10);
+    --color-hero-start: rgba(var(--color-primary-rgb), 0.18);
+    --color-hero-end: rgba(var(--color-accent-rgb), 0.12);
+
+    /* 4. Elevación (Dark) */
+    --shadow-soft: 0 12px 34px rgba(2, 6, 23, 0.38);
+    --shadow-card: 0 6px 18px rgba(2, 6, 23, 0.28);
+    --shadow-filter: 0 8px 22px rgba(2, 6, 23, 0.32);
+    --shadow-panel: 0 1rem 3rem rgba(2, 6, 23, 0.55);
+
+    /* 5. Puente automático hacia Bootstrap 5.3 (Dark) */
+    --bs-body-bg: var(--color-bg);
+    --bs-body-color: var(--color-text);
+    --bs-secondary-color: var(--color-text-soft);
+    --bs-secondary-bg: var(--color-surface-2);
+    --bs-tertiary-bg: var(--color-surface-2);
+    --bs-border-color: var(--color-border);
+    --bs-primary: var(--color-primary);
+    --bs-primary-rgb: var(--color-primary-rgb);
+    --bs-secondary: var(--color-secondary);
+    --bs-secondary-rgb: var(--color-secondary-rgb);
+    --bs-success: var(--color-success);
+    --bs-success-rgb: var(--color-success-rgb);
+    --bs-info: var(--color-accent);
+    --bs-info-rgb: var(--color-accent-rgb);
+    --bs-warning: var(--color-warning);
+    --bs-warning-rgb: var(--color-warning-rgb);
+    --bs-danger: var(--color-danger);
+    --bs-danger-rgb: var(--color-danger-rgb);
+    --bs-link-color: var(--color-primary);
+    --bs-link-hover-color: var(--color-primary-hover);
+}

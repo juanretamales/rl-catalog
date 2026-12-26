@@ -1,0 +1,212 @@
+{% load static %}
+<header class="topbar">
+    <div class="container-fluid px-3 px-lg-4 py-2">
+        <div class="d-flex align-items-center gap-2 gap-md-3">
+            <!-- Menú móvil (Offcanvas) -->
+            <button class="btn btn-soft icon-btn d-lg-none flex-shrink-0" type="button"
+                data-bs-toggle="offcanvas" data-bs-target="#panelMobileNav"
+                aria-controls="panelMobileNav" aria-label="Abrir menú del panel">
+                <i class="bi bi-list fs-5"></i>
+            </button>
+
+            <!-- Logo -->
+            <a href="/" class="d-flex align-items-center gap-2 text-decoration-none flex-shrink-0">
+                {% include "core/includes/brand_mark.html" with size="36" %}
+                <span class="fw-bold lh-sm text-body d-none d-md-inline">RL Catalog</span>
+            </a>
+            <!-- Volver a Site -->
+            <a class="btn btn-soft d-inline-flex align-items-center gap-1 flex-shrink-0 text-decoration-none"
+                href="{% url 'inicio' %}" title="Volver al Portal">
+                <i class="bi bi-arrow-left-short fs-5"></i>
+                <span class="d-none d-sm-inline">Volver al Portal</span>
+            </a>
+
+            <div class="d-flex align-items-center gap-1 gap-sm-2 ms-auto">
+                <!-- Idioma -->
+                <div class="dropdown d-none d-sm-block">
+                    <button class="btn btn-soft dropdown-toggle d-flex align-items-center gap-1"
+                        data-bs-toggle="dropdown" aria-label="Seleccionar idioma">
+                        ES
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <button class="dropdown-item active">Español</button>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Notificaciones -->
+                <div class="dropdown">
+                    <button class="btn btn-soft icon-btn" data-bs-toggle="dropdown" aria-label="Notificaciones">
+                        <i class="bi bi-bell"></i>
+                    </button>
+
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        {% if user.is_authenticated %}
+                        <li>
+                            <div class="dropdown-item text-muted text-center py-3">
+                                <i class="bi bi-bell-slash mb-2 d-block fs-4"></i>
+                                Sin notificaciones
+                            </div>
+                        </li>
+                        {% else %}
+                        <li>
+                            <a class="dropdown-item" href="{% url 'login' %}">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar sesión
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <!-- 🌙 Tema -->
+                <button id="themeToggle" class="btn btn-soft icon-btn" type="button" aria-label="Cambiar tema">
+                    <i id="themeIcon" class="bi bi-moon-stars"></i>
+                </button>
+
+                <!-- Help -->
+                {% if PORTAL_HELP_ENABLED %}
+                <div class="dropdown">
+                    <button class="btn btn-soft icon-btn" data-bs-toggle="dropdown" aria-label="Ayuda">
+                        <i class="bi bi-question-circle"></i>
+                    </button>
+
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <a class="dropdown-item" href="#">
+                                <i class="bi bi-map me-2"></i>Recorrido
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="#">
+                                <i class="bi bi-book me-2"></i>Documentos
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="#">
+                                <i class="bi bi-link-45deg me-2"></i>API
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="#">
+                                <i class="bi bi-slack me-2"></i>Soporte Slack
+                            </a>
+                        </li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li>
+                            <a class="dropdown-item text-soft" href="#">
+                                Versión 1.0.0
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                {% endif %}
+
+                <!-- Usuario -->
+                {% if user.is_authenticated %}
+                <div class="dropdown">
+                    <button class="btn btn-soft dropdown-toggle d-flex align-items-center gap-2" type="button"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="user-avatar-sm">
+                            {{ user.username|first|upper }}
+                        </span>
+                        <span class="d-none d-lg-inline">{{ user.username }}</span>
+                    </button>
+
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        {% if user.is_staff %}
+                        <li>
+                            <a class="dropdown-item" href="{% url 'panel_home' %}">
+                                <i class="bi bi-archive me-2"></i>Panel de administración
+                            </a>
+                        </li>
+                        {% endif %}
+                        <li>
+                            <a class="dropdown-item" href="{% url 'perfil' %}">
+                                <i class="bi bi-person me-2"></i>Perfil
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item d-lg-none" href="{% url 'datasource_list' %}">
+                                <i class="bi bi-file-earmark-bar-graph-fill me-2"></i>Fuentes
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item d-lg-none" href="{% url 'organization_list' %}">
+                                <i class="bi bi-diagram-3 me-2"></i>Organizaciones
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item d-lg-none" href="{% url 'datadomain_list' %}">
+                                <i class="bi bi-collection me-2"></i>Dominios
+                            </a>
+                        </li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li>
+                            <form method="post" action="{% url 'logout' %}" class="m-0">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+                {% else %}
+                <a href="{% url 'login' %}" class="btn btn-brand">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar sesión
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Navegación móvil de Panel (Offcanvas < 992px) -->
+<div class="offcanvas offcanvas-start d-lg-none" tabindex="-1" id="panelMobileNav" aria-labelledby="panelMobileNavLabel">
+    <div class="offcanvas-header border-bottom">
+        <h5 class="offcanvas-title fw-bold d-flex align-items-center gap-2" id="panelMobileNavLabel">
+            <img src="{% static 'imgs/icon.svg' %}" alt="Logo" width="28" height="28">
+            Panel RL Catalog
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+    </div>
+    <div class="offcanvas-body">
+        <nav class="sidebar-menu d-flex flex-column gap-1">
+            <a href="{% url 'panel_home' %}" class="sidebar-main-link">
+                <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+            </a>
+            <div class="px-2 pt-3 pb-1 fw-bold text-body-secondary small text-uppercase">Catálogo</div>
+            <a href="{% url 'panel_datasources' %}" class="sidebar-subitem"><i class="bi bi-database"></i><span>Data Sources</span></a>
+            <a href="{% url 'panel_artifacts' %}" class="sidebar-subitem"><i class="bi bi-cpu"></i><span>Artefactos</span></a>
+            <a href="{% url 'panel_lineage_global' %}" class="sidebar-subitem"><i class="bi bi-diagram-3"></i><span>Linaje</span></a>
+            <a href="{% url 'panel_datasourcetypes' %}" class="sidebar-subitem"><i class="bi bi-grid-3x3"></i><span>Tipos de Data Source</span></a>
+
+            <div class="px-2 pt-3 pb-1 fw-bold text-body-secondary small text-uppercase">Conocimiento</div>
+            <a href="{% url 'panel_glossaries' %}" class="sidebar-subitem"><i class="bi bi-journal-bookmark"></i><span>Glosarios</span></a>
+            <a href="{% url 'panel_datadomains' %}" class="sidebar-subitem"><i class="bi bi-globe2"></i><span>Dominios</span></a>
+
+            <div class="px-2 pt-3 pb-1 fw-bold text-body-secondary small text-uppercase">Organización y Roles</div>
+            <a href="{% url 'panel_organizations' %}" class="sidebar-subitem"><i class="bi bi-building"></i><span>Organizaciones</span></a>
+            <a href="{% url 'panel_users' %}" class="sidebar-subitem"><i class="bi bi-people-fill"></i><span>Usuarios</span></a>
+            <a href="{% url 'panel_governanceroles' %}" class="sidebar-subitem"><i class="bi bi-shield-check"></i><span>Roles Gobierno</span></a>
+            <a href="{% url 'panel_contributionroles' %}" class="sidebar-subitem"><i class="bi bi-person-add"></i><span>Roles Contribución</span></a>
+            <a href="{% url 'panel_artifactroles' %}" class="sidebar-subitem"><i class="bi bi-person-workspace"></i><span>Roles Artefacto</span></a>
+
+            <div class="px-2 pt-3 pb-1 fw-bold text-body-secondary small text-uppercase">Acceso y Observabilidad</div>
+            <a href="{% url 'panel_visibilitylevels' %}" class="sidebar-subitem"><i class="bi bi-eye"></i><span>Visibilidades</span></a>
+            <a href="{% url 'panel_audit_access' %}" class="sidebar-subitem"><i class="bi bi-clock-history"></i><span>Auditoría Accesos</span></a>
+            <a href="{% url 'panel_audit_permissions' %}" class="sidebar-subitem"><i class="bi bi-clipboard2-check"></i><span>Auditoría Permisos</span></a>
+            <a href="{% url 'panel_probenodes' %}" class="sidebar-subitem"><i class="bi bi-hdd-network"></i><span>Probes Activos</span></a>
+
+            <div class="px-2 pt-3 pb-1 fw-bold text-body-secondary small text-uppercase">Metadatos</div>
+            <a href="{% url 'panel_classifications' %}" class="sidebar-subitem"><i class="bi bi-layers"></i><span>Clasificaciones</span></a>
+            <a href="{% url 'panel_tags' %}" class="sidebar-subitem"><i class="bi bi-tags"></i><span>Etiquetas</span></a>
+            <a href="{% url 'panel_licences' %}" class="sidebar-subitem"><i class="bi bi-file-earmark-check"></i><span>Licencias</span></a>
+        </nav>
+    </div>
+</div>

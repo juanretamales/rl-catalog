@@ -1,0 +1,174 @@
+{% extends 'panel/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h2 class="h3 mb-0">
+        <i class="bi bi-hdd-network"></i> RL Probes
+    </h2>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-primary shadow-sm" data-bs-toggle="collapse" data-bs-target="#enrollProbeCard" aria-expanded="{% if enrollment_cli_command %}true{% else %}false{% endif %}" aria-controls="enrollProbeCard">
+            <i class="bi bi-key"></i> Vincular nuevo Probe
+        </button>
+        <a href="{% url 'panel_probenode_create' %}" class="btn btn-primary shadow-sm">
+            <i class="bi bi-plus-circle"></i> Nuevo Probe
+        </a>
+    </div>
+</div>
+
+<div class="collapse {% if enrollment_cli_command %}show{% endif %} mb-4" id="enrollProbeCard">
+    <div class="card shadow-sm">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+            <h6 class="m-0 fw-bold text-primary">
+                <i class="bi bi-terminal me-1"></i> Vinculación automática con Ed25519 (Token de un solo uso)
+            </h6>
+            <span class="badge text-bg-secondary">TTL: 10 minutos</span>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{% url 'panel_probenode_enrollment_token' %}" class="row g-2 align-items-end mb-3">
+                {% csrf_token %}
+                <div class="col-md-6">
+                    <label for="enrollTokenLabel" class="form-label small text-muted">Etiqueta opcional</label>
+                    <input id="enrollTokenLabel" type="text" name="label" class="form-control" placeholder="Ej. Probe Finanzas Producción" value="{{ enrollment_label|default:'' }}">
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-shield-lock"></i> Generar token de vinculación
+                    </button>
+                </div>
+            </form>
+
+            {% if enrollment_cli_command %}
+            <div class="alert alert-info mb-0" role="status">
+                <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                    <strong><i class="bi bi-exclamation-triangle me-1"></i> Comando de un solo uso (no se volverá a mostrar):</strong>
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="copyEnrollCmdBtn" onclick="navigator.clipboard.writeText(document.getElementById('enrollCliCommand').textContent.trim())">
+                        <i class="bi bi-clipboard"></i> Copiar comando
+                    </button>
+                </div>
+                <pre class="p-3 rounded border mb-2" style="white-space: pre-wrap; word-break: break-all;"><code id="enrollCliCommand">{{ enrollment_cli_command }}</code></pre>
+                <div class="small text-muted">
+                    Expira: {{ enrollment_expires_at|date:"Y-m-d H:i:s T" }}{% if enrollment_label %} · Etiqueta: {{ enrollment_label }}{% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+        <h6 class="m-0 fw-bold text-primary">Probes Registrados</h6>
+    </div>
+    
+    {% if filter_search %}
+    <div class="card-body border-bottom">
+        <form method="GET" class="row g-3 align-items-center">
+            <div class="col-md-6 col-lg-4">
+                <div class="input-group">
+                    <label for="probeSearchInput" class="visually-hidden">Buscar probes por código, nombre o ID</label>
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input id="probeSearchInput" type="text" class="form-control" name="search" placeholder="Buscar por código, nombre o ID..." value="{{ search|default:'' }}">
+                </div>
+            </div>
+            
+            {% if filter_page_size %}
+            <div class="col-auto">
+                <select name="page_size" class="form-select">
+                    <option value="10" {% if request.GET.page_size == '10' %}selected{% endif %}>10 por pág.</option>
+                    <option value="25" {% if request.GET.page_size == '25' %}selected{% endif %}>25 por pág.</option>
+                    <option value="50" {% if request.GET.page_size == '50' %}selected{% endif %}>50 por pág.</option>
+                    <option value="100" {% if request.GET.page_size == '100' %}selected{% endif %}>100 por pág.</option>
+                </select>
+            </div>
+            {% endif %}
+
+            <div class="col-auto">
+                <button type="submit" class="btn btn-secondary">Filtrar</button>
+                <a href="{% url 'panel_probenodes' %}" class="btn btn-outline-secondary">Limpiar</a>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" id="dataTable" width="100%" cellspacing="0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Base URL</th>
+                        <th>Probe ID</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for node in nodes %}
+                    <tr>
+                        <td><code>{{ node.code }}</code></td>
+                        <td>{{ node.name }}</td>
+                        <td>{{ node.base_url }}</td>
+                        <td>{{ node.probe_id }}</td>
+                        <td>
+                            {% if node.status == 'ACTIVE' %}
+                            <span class="badge bg-success">Activo</span>
+                            {% elif node.status == 'INACTIVE' %}
+                            <span class="badge bg-secondary">Inactivo</span>
+                            {% else %}
+                            <span class="badge bg-danger">{{ node.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'panel_probenode_health_check' node.id %}" class="btn btn-sm btn-outline-info" title="Validar Health">
+                                <i class="bi bi-heart-pulse"></i>
+                            </a>
+                            <a href="{% url 'panel_probenode_explore' node.id %}" class="btn btn-sm btn-outline-success" title="Explorar Catálogo">
+                                <i class="bi bi-diagram-3"></i>
+                            </a>
+                            <a href="{% url 'panel_probenode_edit' node.id %}" class="btn btn-sm btn-outline-primary" title="Editar">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'panel_probenode_delete' node.id %}" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">
+                            <i class="bi bi-info-circle me-1"></i> No se encontraron Probes registrados.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if nodes.has_other_pages %}
+        <nav aria-label="Navegación de páginas" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if nodes.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ nodes.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if request.GET.page_size %}&page_size={{ request.GET.page_size }}{% endif %}">Anterior</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+                {% endif %}
+                
+                <li class="page-item active"><span class="page-link">Página {{ nodes.number }} de {{ nodes.paginator.num_pages }}</span></li>
+                
+                {% if nodes.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ nodes.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if request.GET.page_size %}&page_size={{ request.GET.page_size }}{% endif %}">Siguiente</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Siguiente</span></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

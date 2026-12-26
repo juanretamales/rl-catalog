@@ -1,0 +1,52 @@
+{% extends "panel/base.html" %}
+
+{% block title %}Panel Operativo - Auditoría de Permisos{% endblock %}
+
+{% block content %}
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Auditoría de Permisos</h2>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Fecha y Hora</th>
+                                <th>Sujeto</th>
+                                <th>DataSource</th>
+                                <th>Evento</th>
+                                <th>Actor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>{{ item.timestamp|date:"Y-m-d H:i:s" }}</td>
+                                <td>{% if item.grant.subject_user %}{{ item.grant.subject_user.username }}{% elif item.grant.subject_group %}Grupo: {{ item.grant.subject_group.name }}{% endif %}</td>
+                                <td>{{ item.grant.datasource.name }}</td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ item.get_event_type_display }}</span>
+                                </td>
+                                <td>
+                                    {% if item.actor %}
+                                        {{ item.actor.username }}
+                                    {% else %}
+                                        <span class="text-muted">Sistema</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">No hay eventos de permisos registrados.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+{% endblock %}

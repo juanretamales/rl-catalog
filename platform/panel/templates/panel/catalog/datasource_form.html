@@ -1,0 +1,398 @@
+{% extends "panel/base.html" %}
+{% load static %}
+
+{% block title %}
+    {% if form_mode == "edit" %}
+        Editar DataSource | Data Portal
+    {% else %}
+        Crear DataSource | Data Portal
+    {% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/toastui-editor.min.css" />
+<link rel="stylesheet" href="{% static 'portal/css/pages/datasource-form.css' %}" />
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4 mb-5">
+    <div class="page-shell">
+
+        <div class="mb-3 d-flex justify-content-between align-items-center">
+            <div>
+                {% if form_mode == "edit" and datasource %}
+                    <a href="{% url 'panel_datasource_detail' datasource.code %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Volver al panel</a>
+                    <a href="{% url 'datasource_detail' datasource.code %}" class="btn btn-outline-info btn-sm" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Ver Site</a>
+                {% else %}
+                    <a href="{% url 'panel_datasources' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Volver al listado</a>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if messages %}
+            <div class="mb-3">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post" id="datasourceForm">
+            {% csrf_token %}
+            {% if probe_node %}
+                <input type="hidden" name="probe_node" value="{{ probe_node.id }}">
+            {% endif %}
+            {% if probe_target %}
+                <input type="hidden" name="probe_target" value="{{ probe_target }}">
+            {% endif %}
+
+            <div class="row g-4">
+                <div class="col-12 col-xl-3 col-xxl-3">
+                    <div class="left-panel">
+                        <div class="card shadow-sm">
+                            <div class="card-header">
+                                <h2 class="mb-0 lh-sm">
+                                    {% if form_mode == "edit" %}
+                                        Editar<br>DataSource
+                                    {% else %}
+                                        Crear nuevo<br>DataSource
+                                    {% endif %}
+                                </h2>
+                            </div>
+
+                            {% if probe_node and probe_target %}
+                                <div class="alert alert-info py-2 px-3 small mx-3 mt-3 mb-0 border-info">
+                                    <i class="bi bi-hdd-network text-primary me-1"></i> <strong>RL Probe</strong>
+                                    <div class="text-truncate small mt-1" title="{{ probe_node.name }} - {{ probe_target }}">
+                                        {{ probe_node.name }}: <code>{{ probe_target }}</code>
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            <div class="card-body">
+                                <div class="form-floating mb-3">
+                                    <input
+                                        type="text"
+                                        class="form-control"
+                                        id="txtName"
+                                        name="name"
+                                        placeholder="Datasource Name"
+                                        value="{{ datasource.name|default:'' }}"
+                                        maxlength="255"
+                                    >
+                                    <label for="txtName">Nombre</label>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-section-label">
+                                        <i class="bi bi-diagram-3"></i> Organizaciones
+                                    </label>
+                                    <div class="scroll-wrapper field-scroll">
+                                        {% for org in organizations %}
+                                            <div class="form-check">
+                                                <input
+                                                    class="form-check-input"
+                                                    type="checkbox"
+                                                    name="organizations"
+                                                    value="{{ org.code }}"
+                                                    id="chkOrg{{ org.code }}"
+                                                    {% if org.code in datasource_organizations %}checked{% endif %}
+                                                >
+                                                <label class="form-check-label" for="chkOrg{{ org.code }}">
+                                                    {{ org.name }}
+                                                </label>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-section-label">
+                                        <i class="bi bi-collection"></i> Dominios
+                                    </label>
+                                    <div class="scroll-wrapper field-scroll">
+                                        {% for dd in data_domains %}
+                                            <div class="form-check">
+                                                <input
+                                                    class="form-check-input"
+                                                    type="checkbox"
+                                                    name="data_domains"
+                                                    value="{{ dd.code }}"
+                                                    id="chkDD{{ dd.code }}"
+                                                    {% if dd.code in datasource_data_domains %}checked{% endif %}
+                                                >
+                                                <label class="form-check-label" for="chkDD{{ dd.code }}">
+                                                    {{ dd.name }}
+                                                </label>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <div class="form-floating mb-3">
+                                    <select class="form-select" id="visibilitySelect" name="visibility_level">
+                                        <option value="">Seleccione un nivel</option>
+                                        {% for level in visibility_levels %}
+                                            <option value="{{ level.code }}" {% if datasource.visibility_level and datasource.visibility_level.code == level.code %}selected{% endif %}>
+                                                {{ level.name }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                    <label for="visibilitySelect">
+                                        <i class="bi bi-shield-lock"></i> Nivel de activo
+                                    </label>
+                                </div>
+
+                                {% if form_mode == "edit" %}
+                                <div class="form-floating mb-3">
+                                    <select class="form-select" id="statusSelect" name="status">
+                                        {% for value in datasource_status %}
+                                            <option value="{{ value }}" {% if datasource.status == value %}selected{% endif %}>
+                                                {{ value }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                    <label for="statusSelect">
+                                        <i class="bi bi-circle-half"></i> Estado
+                                    </label>
+                                </div>
+                                {% endif %}
+
+                                <div class="form-floating mb-3">
+                                    <select class="form-select" id="typeSelect" name="data_source_type">
+                                        <option value="">Seleccione un tipo</option>
+                                        {% for value in datasource_type %}
+                                            <option value="{{ value.id }}" {% if datasource.data_source_type_id == value.id %}selected{% endif %}>
+                                                {{ value.display_name|default:value.name }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                    <label for="typeSelect">
+                                        <i class="bi bi-database"></i> Tipo
+                                    </label>
+                                </div>
+
+                                <hr>
+
+                                <div id="formErrors" class="alert alert-danger d-none" role="alert"></div>
+
+                                <div class="d-grid gap-2">
+                                    {% if form_mode == "edit" %}
+                                        <button type="submit" class="btn btn-primary save-btn">
+                                            <i class="bi bi-floppy"></i> Guardar cambios
+                                        </button>
+                                    {% else %}
+                                        <button type="submit" name="status" value="DRAFT" class="btn btn-outline-secondary save-btn">
+                                            <i class="bi bi-journal-text"></i> Guardar borrador
+                                        </button>
+                                        <button type="submit" name="status" value="PUBLISHED" class="btn btn-primary save-btn">
+                                            <i class="bi bi-send"></i> Publicar
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if form_mode == "create" %}
+                            <div class="alert alert-info mt-3 small">
+                                <i class="bi bi-info-circle"></i> <strong>Responsable inicial</strong><br>
+                                Serás asignado automáticamente como Owner del DataSource al crearlo.
+                            </div>
+                        {% else %}
+                            <div class="card shadow-sm mt-3">
+                                <div class="card-header">
+                                    <h5 class="mb-0 fs-6"><i class="bi bi-people"></i> Responsables</h5>
+                                </div>
+                                <div class="card-body">
+                                    {% with assignments=datasource.responsibility_assignments.all %}
+                                        {% if assignments %}
+                                            <ul class="list-unstyled mb-3 small">
+                                                {% for assignment in assignments %}
+                                                    {% if not assignment.revoked_at %}
+                                                    <li><strong>{{ assignment.role.name }}:</strong> {{ assignment.user.get_full_name|default:assignment.user.username }}</li>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </ul>
+                                        {% else %}
+                                            <p class="text-muted small mb-3">No hay responsables asignados.</p>
+                                        {% endif %}
+                                    {% endwith %}
+                                    <div class="d-grid">
+                                        <a href="{% url 'panel_datasource_governance' datasource.code %}" class="btn btn-outline-secondary btn-sm">
+                                            Administrar
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card shadow-sm mt-3">
+                                <div class="card-header">
+                                    <h5 class="mb-0 fs-6"><i class="bi bi-shield-check"></i> Accesos</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p class="text-muted small mb-3">Los permisos de este activo se gestionan de forma independiente.</p>
+                                    <div class="d-grid">
+                                        <a href="{% url 'panel_datasource_permissions' datasource.code %}" class="btn btn-outline-secondary btn-sm">
+                                            Administrar
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card shadow-sm mt-3">
+                                <div class="card-header">
+                                    <h5 class="mb-0 fs-6"><i class="bi bi-clipboard-check"></i> Estado de Gobernanza</h5>
+                                </div>
+                                <div class="card-body small">
+                                    <ul class="list-unstyled mb-0">
+                                        <li class="mb-1">
+                                            {% if has_active_owner %}
+                                                <i class="bi bi-check-circle-fill text-success"></i> Owner
+                                            {% else %}
+                                                <i class="bi bi-exclamation-triangle-fill text-warning"></i> Owner faltante
+                                            {% endif %}
+                                        </li>
+                                        <li class="mb-1">
+                                            {% if datasource_organizations %}
+                                                <i class="bi bi-check-circle-fill text-success"></i> Organización
+                                            {% else %}
+                                                <i class="bi bi-exclamation-triangle-fill text-warning"></i> Organización faltante
+                                            {% endif %}
+                                        </li>
+                                        <li class="mb-1">
+                                            {% if datasource_data_domains %}
+                                                <i class="bi bi-check-circle-fill text-success"></i> Dominio
+                                            {% else %}
+                                                <i class="bi bi-exclamation-triangle-fill text-warning"></i> Dominio faltante
+                                            {% endif %}
+                                        </li>
+                                        <li class="mb-1">
+                                            {% if datasource.description or datasource.content %}
+                                                <i class="bi bi-check-circle-fill text-success"></i> Documentación
+                                            {% else %}
+                                                <i class="bi bi-exclamation-triangle-fill text-warning"></i> Documentación faltante
+                                            {% endif %}
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-12 col-xl-9 col-xxl-9" id="editorAccordion">
+                    <div class="editor-card card shadow-sm">
+                        <div class="card-header">
+                            <h4 class="mb-0">Descripcion</h4>
+
+                            <div class="editor-actions">
+                                <button
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#collapseDescription"
+                                    aria-expanded="true"
+                                    aria-controls="collapseDescription"
+                                    class="btn btn-outline-secondary btn-sm btn-soft-preview"
+                                >
+                                    <i class="bi bi-chevron-down toggle-icon"></i> Expandir
+                                </button>
+                                <button
+                                    type="button"
+                                    class="btn btn-outline-secondary btn-sm btn-soft-preview"
+                                    data-preview-type="description"
+                                >
+                                    <i class="bi bi-eye"></i> Vista previa
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card-body accordion-collapse collapse show" id="collapseDescription" data-bs-parent="#editorAccordion">
+                            <div class="editor-wrapper">
+                                <div id="editorDescription"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="editor-card card shadow-sm">
+                        <div class="card-header">
+                            <h4 class="mb-0">Contenido</h4>
+
+                            <div class="editor-actions">
+                                <button
+                                    type="button"
+                                    class="btn btn-outline-secondary btn-sm btn-soft-preview"
+                                    id="insertModelCardBtn"
+                                    title="Insertar plantilla Model Card / Dataset Sheet en Contenido"
+                                >
+                                    <i class="bi bi-file-earmark-richtext"></i> Insertar plantilla Model Card
+                                </button>
+                                <button
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#collapseContent"
+                                    aria-expanded="false"
+                                    aria-controls="collapseContent"
+                                    class="btn btn-outline-secondary btn-sm btn-soft-preview"
+                                >
+                                    <i class="bi bi-chevron-down toggle-icon"></i> Expandir
+                                </button>
+                                <button
+                                    type="button"
+                                    class="btn btn-outline-secondary btn-sm btn-soft-preview"
+                                    data-preview-type="content"
+                                >
+                                    <i class="bi bi-eye"></i> Vista previa
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card-body accordion-collapse collapse" id="collapseContent" data-bs-parent="#editorAccordion">
+                            <div class="editor-wrapper">
+                                <div id="editorContent"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <textarea name="description" id="contentDescription" hidden></textarea>
+            <textarea name="content" id="contentContent" hidden></textarea>
+        </form>
+    </div>
+</div>
+
+<div id="previewPanel" class="preview-panel">
+    <div id="previewPanelHeader" class="preview-panel-header">
+        <div>
+            <h5 class="mb-0" id="previewPanelTitle">Vista previa</h5>
+            <small class="text-muted" id="previewPanelSubtitle">Contenido renderizado</small>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary"
+                id="closePreviewButton"
+                title="Cerrar"
+            >
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="preview-panel-body">
+        <div id="previewPanelContent" class="preview-panel-content"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ datasource.description|default:''|json_script:"datasource-description-initial" }}
+{{ datasource.content|default:''|json_script:"datasource-content-initial" }}
+{{ model_card_template_md|default:''|json_script:"model-card-template-md" }}
+<script src="https://uicdn.toast.com/editor/latest/toastui-editor-all.min.js"></script>
+<script src="{% static 'portal/js/datasource-form.js' %}"></script>
+{% endblock %}

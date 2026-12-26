@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Documentación de Conector — RL Catalog</title>
+  <meta name="description" content="Guía técnica, requisitos Read-Only y configuración de conectores en rl-probe y RL Catalog." />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html#top" class="brand">
+        <img src="assets/icon.svg" alt="Logo RL Catalog" width="32" height="32" />
+        <span class="brand-meta">
+          <span>RL Catalog</span>
+        </span>
+      </a>
+
+      <nav id="navLinks" class="nav-links" aria-label="Navegación principal">
+        <a href="index.html#pilares">Plataforma</a>
+        <a href="index.html#arquitectura">Arquitectura</a>
+        <a href="index.html#catalogo-conectores">Conectores</a>
+        <a href="index.html#gobernanza-ia">IA &amp; Seguridad</a>
+        <a href="index.html#inicio-rapido">Inicio rápido</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="themeToggle" class="btn btn-soft" type="button" aria-pressed="false"
+          aria-label="Cambiar a modo oscuro">
+          <span id="themeLabel">Oscuro</span>
+        </button>
+        <a href="index.html#catalogo-conectores" class="btn btn-primary">Ver todos</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container doc-shell">
+    <!-- Sidebar izquierdo: Lista de conectores -->
+    <aside class="doc-sidebar" aria-label="Lista de conectores">
+      <a href="index.html#catalogo-conectores" class="doc-back-link">← Todos los conectores</a>
+      <div id="docSidebarGroups"></div>
+    </aside>
+
+    <!-- Contenido central: Documentación del conector -->
+    <article class="doc-main">
+      <div class="doc-badge-row">
+        <span class="doc-breadcrumb">Conectores / <span id="docBreadcrumbCat">Base de Datos</span> / <strong id="docBreadcrumbName">PostgreSQL</strong></span>
+      </div>
+
+      <div class="doc-title-row">
+        <span id="docIcon" class="connector-icon connector-icon--db" aria-hidden="true"></span>
+        <h1 id="docTitle">Conector</h1>
+        <span id="docStatus" class="doc-status-pill">CERTIFICADO</span>
+      </div>
+
+      <div class="doc-features-block">
+        <div class="doc-features-label">Capacidades soportadas</div>
+        <div id="docFeaturePills" class="doc-feature-pills"></div>
+      </div>
+
+      <p id="docSummary" class="doc-summary"></p>
+
+      <ul class="doc-anchor-list">
+        <li><a href="#requisitos">Requisitos y permisos mínimos</a></li>
+        <li><a href="#configuracion">Configuración en rl-probe (config.yaml)</a></li>
+        <li><a href="#integracion">Integración en platform (Panel)</a></li>
+        <li><a href="#seguridad">Seguridad Read-Only y Zero-Trust</a></li>
+        <li><a href="#troubleshooting">Solución de problemas</a></li>
+      </ul>
+
+      <section id="requisitos" class="doc-section">
+        <h2>Requisitos y permisos mínimos</h2>
+        <ul id="docRequirements" class="bullet-list"></ul>
+      </section>
+
+      <section id="configuracion" class="doc-section">
+        <h2>Configuración en <code>rl-probe</code></h2>
+        <p class="doc-note">Agrega este bloque dentro de tu archivo <code>config.yaml</code> en el host del agente Go:</p>
+        <div class="code-box">
+          <div class="code-header">
+            <span>config.yaml</span>
+            <button id="copyDocConfigBtn" class="btn btn-soft btn-xs" type="button">Copiar</button>
+          </div>
+          <pre class="code-pre"><code id="docProbeConfig"></code></pre>
+        </div>
+      </section>
+
+      <section id="integracion" class="doc-section">
+        <h2>Integración en <code>platform</code> (Panel)</h2>
+        <ol id="docPlatformSteps" class="doc-ol"></ol>
+      </section>
+
+      <section id="seguridad" class="doc-section">
+        <h2>Seguridad Read-Only y Zero-Trust</h2>
+        <div class="arch-caption-bar" id="docSecurityNotes"></div>
+      </section>
+
+      <section id="troubleshooting" class="doc-section">
+        <h2>Solución de problemas</h2>
+        <ul class="bullet-list">
+          <li><strong>401 / Firma inválida:</strong> verifica que el reloj del host esté sincronizado (NTP) para respetar la ventana de <code>X-RL-Timestamp</code> y que <code>key_id</code> coincida con el registrado en Panel.</li>
+          <li><strong>Target no visible en Explore:</strong> confirma que el identificador del target esté incluido en <code>allowed_sources</code> dentro del <code>config.yaml</code> local de <code>rl-probe</code>.</li>
+          <li><strong>Timeout de introspección:</strong> revisa conectividad de red interna desde el host de <code>rl-probe</code> hacia el puerto del origen y ajusta los filtros <code>include_schemas</code>.</li>
+        </ul>
+      </section>
+    </article>
+
+    <!-- TOC derecho -->
+    <aside class="doc-toc" aria-label="En esta página">
+      <div class="doc-toc-title">En esta página</div>
+      <nav class="doc-toc-links">
+        <a href="#requisitos">Requisitos</a>
+        <a href="#configuracion">Configuración rl-probe</a>
+        <a href="#integracion">Integración en Panel</a>
+        <a href="#seguridad">Seguridad Read-Only</a>
+        <a href="#troubleshooting">Solución de problemas</a>
+      </nav>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>RL Catalog, Licencia GNU AGPL-3.0. Copyright © 2026 Juan Retamales</span>
+      <div class="footer-links">
+        <a href="index.html#catalogo-conectores">Conectores</a>
+        <a href="index.html#arquitectura">Arquitectura</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="connectors-data.js"></script>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const themeBtn = document.getElementById("themeToggle");
+      const themeLabel = document.getElementById("themeLabel");
+      const savedTheme = localStorage.getItem("rl-pages-theme") || "light";
+
+      function applyTheme(t) {
+        root.setAttribute("data-theme", t);
+        localStorage.setItem("rl-pages-theme", t);
+        if (themeBtn) themeBtn.setAttribute("aria-pressed", String(t === "dark"));
+        if (themeLabel) themeLabel.textContent = t === "dark" ? "Claro" : "Oscuro";
+      }
+      applyTheme(savedTheme);
+      if (themeBtn) {
+        themeBtn.addEventListener("click", () => {
+          applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+        });
+      }
+
+      const connectors = window.RL_CONNECTORS || [];
+      const params = new URLSearchParams(window.location.search);
+      const currentId = params.get("id") || "postgresql";
+      const current = connectors.find((c) => c.id === currentId) || connectors[0];
+      if (!current) return;
+
+      document.title = `${current.name} — Documentación de Conector | RL Catalog`;
+      document.getElementById("docTitle").textContent = current.name;
+      document.getElementById("docBreadcrumbCat").textContent = current.categoryLabel;
+      document.getElementById("docBreadcrumbName").textContent = current.name;
+      document.getElementById("docStatus").textContent = current.status;
+      document.getElementById("docSummary").textContent = current.summary;
+      document.getElementById("docProbeConfig").textContent = current.probeConfig;
+      document.getElementById("docSecurityNotes").textContent = current.securityNotes;
+
+      const iconEl = document.getElementById("docIcon");
+      const isDb = current.category === "db" || current.category === "nosql";
+      iconEl.className = `connector-icon ${isDb ? "connector-icon--db" : "connector-icon--other"}`;
+      iconEl.innerHTML = isDb
+        ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>'
+        : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+
+      const featContainer = document.getElementById("docFeaturePills");
+      featContainer.innerHTML = current.features
+        .map((f) => `<span class="doc-feat-pill ${f.supported ? "is-yes" : "is-no"}">${f.supported ? "✓" : "✕"} ${f.label}</span>`)
+        .join("");
+
+      document.getElementById("docRequirements").innerHTML = current.requirements
+        .map((r) => `<li>${r}</li>`)
+        .join("");
+
+      document.getElementById("docPlatformSteps").innerHTML = current.platformSteps
+        .map((s) => `<li>${s}</li>`)
+        .join("");
+
+      const groups = [
+        { key: "db", label: "Bases de Datos SQL" },
+        { key: "nosql", label: "NoSQL & Vector" },
+        { key: "other", label: "APIs & Agentes" },
+        { key: "ai", label: "Modelos IA" }
+      ];
+      document.getElementById("docSidebarGroups").innerHTML = groups
+        .map((g) => {
+          const items = connectors.filter((c) => c.category === g.key);
+          if (!items.length) return "";
+          const links = items
+            .map((c) => `<a href="connector.html?id=${c.id}" class="doc-side-link ${c.id === current.id ? "is-active" : ""}">${c.name}</a>`)
+            .join("");
+          return `<div class="doc-side-group"><div class="doc-side-title">${g.label}</div>${links}</div>`;
+        })
+        .join("");
+
+      const copyBtn = document.getElementById("copyDocConfigBtn");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(current.probeConfig);
+            const orig = copyBtn.textContent;
+            copyBtn.textContent = "Copiado";
+            setTimeout(() => { copyBtn.textContent = orig; }, 1500);
+          } catch {
+            copyBtn.textContent = "Copia manual";
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+
+</html>

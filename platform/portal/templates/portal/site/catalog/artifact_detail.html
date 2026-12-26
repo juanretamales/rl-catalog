@@ -1,0 +1,278 @@
+{% extends "portal/base.html" %}
+{% load i18n %}{% block title %}{{ artifact.name }} | RL Catalog{% endblock %}
+
+{% load static %}
+
+{% block extra_css %}
+<style>
+    .page-shell {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .card {
+        border-radius: 1rem;
+    }
+
+    .badge-status {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.6rem;
+    }
+
+    .section-title {
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+    }
+
+    .markdown-body {
+        background: transparent;
+        padding: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="m-0 p-0">
+    <div class="row g-4 m-0 p-0">
+        {% include "portal/includes/sidebar.html" %}
+
+        <div class="col-lg-10 p-3">
+            <div class="page-shell">
+
+        <!-- Breadcrumbs -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'inicio' %}" class="text-decoration-none text-body-secondary"><i class="bi bi-house"></i> Inicio</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'artifact_list' %}" class="text-decoration-none text-body-secondary">Artefactos</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ artifact.name }}</li>
+            </ol>
+        </nav>
+
+        <!-- Header -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                    
+                    <div>
+                        <h1 class="mb-2">{{ artifact.name }}</h1>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <!-- Tipo -->
+                            <span class="badge bg-success text-white badge-status">
+                                <i class="bi bi-gear-fill"></i> {{ artifact.get_artifact_type_display }}
+                            </span>
+
+                            <!-- Estado -->
+                            <span class="badge bg-primary badge-status">
+                                {{ artifact.get_status_display }}
+                            </span>
+
+                            {% if artifact.engine %}
+                            <!-- Motor -->
+                            <span class="badge bg-secondary badge-status">
+                                <i class="bi bi-cpu"></i> {{ artifact.engine }}
+                            </span>
+                            {% endif %}
+
+                            {% if artifact.schedule %}
+                            <!-- Frecuencia -->
+                            <span class="badge bg-body-tertiary border text-body-secondary badge-status">
+                                <i class="bi bi-calendar-event"></i> {{ artifact.schedule }}
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        {% if artifact.git_url %}
+                        <a href="{{ artifact.git_url }}" target="_blank" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-github"></i> Repositorio
+                        </a>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <ul class="nav nav-tabs" id="artifactTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="resumen-tab" data-bs-toggle="tab" data-bs-target="#resumen" type="button" role="tab" aria-controls="resumen" aria-selected="true">
+                    <i class="bi bi-info-circle me-1"></i> {% trans "Resumen" %}
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="entradas-tab" data-bs-toggle="tab" data-bs-target="#entradas" type="button" role="tab" aria-controls="entradas" aria-selected="false">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> {% trans "Entradas" %}
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="salidas-tab" data-bs-toggle="tab" data-bs-target="#salidas" type="button" role="tab" aria-controls="salidas" aria-selected="false">
+                    <i class="bi bi-box-arrow-right me-1"></i> {% trans "Salidas" %}
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="documentacion-tab" data-bs-toggle="tab" data-bs-target="#documentacion" type="button" role="tab" aria-controls="documentacion" aria-selected="false">
+                    <i class="bi bi-paperclip me-1"></i> {% trans "Documentación" %}
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="artifactTabsContent">
+
+            <!-- TAB: Resumen -->
+            <div class="tab-pane fade show active" id="resumen" role="tabpanel" aria-labelledby="resumen-tab">
+            
+                <div class="bg-body-tertiary border rounded p-3 mb-4 text-body-secondary small">
+                    <i class="bi bi-info-circle me-1"></i> {% trans "Información general del proceso y su responsable." %}
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="card shadow-sm h-100 border-start border-primary border-4">
+                            <div class="card-body">
+                                <div class="section-title text-primary">
+                                    <i class="bi bi-card-list"></i> {% trans "Detalles Generales" %}
+                                </div>
+                                <ul class="mb-0 list-unstyled small d-flex flex-column gap-2">
+                                    <li><strong>{% trans "Tipo:" %}</strong> {{ artifact.get_artifact_type_display }}</li>
+                                    <li><strong>{% trans "Estado:" %}</strong> {{ artifact.get_status_display }}</li>
+                                    <li><strong>{% trans "Responsable:" %}</strong> {% if artifact.owner %}{{ artifact.owner.get_full_name|default:artifact.owner.username }}{% else %}<span class="text-muted">Sin responsable registrado</span>{% endif %}</li>
+                                    <li><strong>{% trans "Motor:" %}</strong> {{ artifact.engine|default:"No definido" }}</li>
+                                    <li><strong>{% trans "Programación:" %}</strong> {{ artifact.schedule|default:"No definida" }}</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="card shadow-sm h-100 border-start border-info border-4">
+                            <div class="card-body">
+                                <div class="section-title text-info">
+                                    <i class="bi bi-clock-history"></i> {% trans "Control y Trazabilidad" %}
+                                </div>
+                                <ul class="mb-0 list-unstyled small d-flex flex-column gap-2">
+                                    <li><strong>{% trans "Repositorio:" %}</strong> {% if artifact.git_url %}<a href="{{ artifact.git_url }}" target="_blank">{{ artifact.git_url }}</a>{% else %}<span class="text-muted">No definido</span>{% endif %}</li>
+                                    <li><strong>{% trans "Creado por:" %}</strong> {% if artifact.created_by %}{{ artifact.created_by.get_full_name|default:artifact.created_by.username }}{% else %}<span class="text-muted">No registrado</span>{% endif %}</li>
+                                    <li><strong>{% trans "Creado el:" %}</strong> {{ artifact.created_at|date:"d M Y H:i" }}</li>
+                                    <li><strong>{% trans "Actualizado por:" %}</strong> {% if artifact.updated_by %}{{ artifact.updated_by.get_full_name|default:artifact.updated_by.username }}{% else %}<span class="text-muted">No registrado</span>{% endif %}</li>
+                                    <li><strong>{% trans "Actualizado el:" %}</strong> {{ artifact.updated_at|date:"d M Y H:i" }}</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <div class="section-title text-primary">
+                            <i class="bi bi-card-text"></i> {% trans "Descripción" %}
+                        </div>
+                        <div class="markdown-body">
+                            {% if content_html %}
+                                {{ content_html|safe }}
+                            {% else %}
+                                <p class="text-muted mb-0">{% trans "Sin descripción registrada." %}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- TAB: Entradas -->
+            <div class="tab-pane fade" id="entradas" role="tabpanel" aria-labelledby="entradas-tab">
+                <div class="bg-body-tertiary border rounded p-3 mb-4 text-body-secondary small">
+                    <i class="bi bi-info-circle me-1"></i> {% trans "DataSources que este proceso consume o utiliza como fuente." %}
+                </div>
+
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <div class="section-title text-secondary">
+                            <i class="bi bi-box-arrow-in-right"></i> {% trans "Fuentes de Entrada" %}
+                        </div>
+                        <ul class="list-group list-group-flush mb-0">
+                            {% for ds in inputs %}
+                                <li class="list-group-item px-0">
+                                    <a href="{% url 'datasource_detail' ds.code %}" class="text-decoration-none">
+                                        <strong>{{ ds.name }}</strong>
+                                    </a>
+                                    <span class="badge bg-body-tertiary text-body-secondary border ms-2">{{ ds.data_source_type.name }}</span>
+                                </li>
+                            {% empty %}
+                                <li class="list-group-item px-0 text-muted border-0">{% trans "Sin entradas registradas." %}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: Salidas -->
+            <div class="tab-pane fade" id="salidas" role="tabpanel" aria-labelledby="salidas-tab">
+                <div class="bg-body-tertiary border rounded p-3 mb-4 text-body-secondary small">
+                    <i class="bi bi-info-circle me-1"></i> {% trans "DataSources que este proceso genera, publica o actualiza." %}
+                </div>
+
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <div class="section-title text-secondary">
+                            <i class="bi bi-box-arrow-right"></i> {% trans "Productos de Salida" %}
+                        </div>
+                        <ul class="list-group list-group-flush mb-0">
+                            {% for ds in outputs %}
+                                <li class="list-group-item px-0">
+                                    <a href="{% url 'datasource_detail' ds.code %}" class="text-decoration-none">
+                                        <strong>{{ ds.name }}</strong>
+                                    </a>
+                                    <span class="badge bg-body-tertiary text-body-secondary border ms-2">{{ ds.data_source_type.name }}</span>
+                                </li>
+                            {% empty %}
+                                <li class="list-group-item px-0 text-muted border-0">{% trans "Sin salidas registradas." %}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: Documentación -->
+            <div class="tab-pane fade" id="documentacion" role="tabpanel" aria-labelledby="documentacion-tab">
+                <div class="bg-body-tertiary border rounded p-3 mb-4 text-body-secondary small">
+                    <i class="bi bi-info-circle me-1"></i> {% trans "Material de apoyo y documentación técnica adicional." %}
+                </div>
+
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <div class="section-title text-secondary">
+                            <i class="bi bi-journal-text"></i> {% trans "Documentación Técnica" %}
+                        </div>
+                        
+                        {% if not artifact.git_url %}
+                            <div class="text-center py-5 text-body-secondary">
+                                <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+                                {% trans "No hay documentación ni repositorio registrado." %}
+                            </div>
+                        {% else %}
+                            <div class="mb-4">
+                                <strong>{% trans "Repositorio de Código:" %}</strong> 
+                                <br>
+                                <a href="{{ artifact.git_url }}" target="_blank" class="btn btn-sm btn-outline-secondary mt-2">
+                                    <i class="bi bi-github"></i> {{ artifact.git_url }}
+                                </a>
+                            </div>
+                        {% endif %}
+
+                        {% include "portal/site/includes/artifact_attachments_readonly.html" %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

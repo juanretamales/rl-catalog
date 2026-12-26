@@ -1,0 +1,104 @@
+{% extends "panel/base.html" %}
+
+{% block title %}Relaciones - {{ datasource.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="page-shell" style="max-width: 1200px; margin: 0 auto;">
+
+        <h2>Relaciones de {{ datasource.name }}</h2>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <a href="{% url 'panel_datasource_detail' datasource.code %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Volver al panel</a>
+                <a href="{% url 'datasource_detail' datasource.code %}" class="btn btn-outline-info btn-sm" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Ver Site</a>
+            </div>
+            <a href="{% url 'panel_lineage_global' %}" class="btn btn-primary btn-sm"><i class="bi bi-diagram-3"></i> Abrir Editor de Linaje</a>
+        </div>
+
+        <div class="row">
+            <!-- Relaciones Entrantes -->
+            <div class="col-md-6">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-body-tertiary">
+                        <h5 class="mb-0"><i class="bi bi-arrow-right-circle"></i> Entrantes (Dependen de o Consumen desde aquí)</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if relations_in %}
+                            <ul class="list-group list-group-flush">
+                            {% for rel in relations_in %}
+                                <li class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <strong>{{ rel.from_datasource.name }}</strong>
+                                            {% if rel.from_structure %}
+                                                <small class="text-muted d-block">Estructura origen: {{ rel.from_structure.name }}</small>
+                                            {% endif %}
+                                            {% if rel.to_structure %}
+                                                <small class="text-muted d-block">Hacia estructura: {{ rel.to_structure.name }}</small>
+                                            {% endif %}
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="badge bg-secondary">{{ rel.get_relation_type_display|default:rel.relation_type }}</span>
+                                            {% if rel.lineage_type %}
+                                                <br><span class="badge badge-soft mt-1 border">{{ rel.get_lineage_type_display|default:rel.lineage_type }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="text-muted mb-0">Sin relaciones entrantes</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Relaciones Salientes -->
+            <div class="col-md-6">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-body-tertiary">
+                        <h5 class="mb-0"><i class="bi bi-arrow-left-circle"></i> Salientes (Este consume o produce hacia)</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if relations_out %}
+                            <ul class="list-group list-group-flush">
+                            {% for rel in relations_out %}
+                                <li class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <strong>{{ rel.to_datasource.name }}</strong>
+                                            {% if rel.to_structure %}
+                                                <small class="text-muted d-block">Estructura destino: {{ rel.to_structure.name }}</small>
+                                            {% endif %}
+                                            {% if rel.from_structure %}
+                                                <small class="text-muted d-block">Desde estructura: {{ rel.from_structure.name }}</small>
+                                            {% endif %}
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="badge bg-primary">{{ rel.get_relation_type_display|default:rel.relation_type }}</span>
+                                            {% if rel.lineage_type %}
+                                                <br><span class="badge badge-soft mt-1 border">{{ rel.get_lineage_type_display|default:rel.lineage_type }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="text-muted mb-0">Sin relaciones salientes</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% if not relations_in and not relations_out %}
+            <div class="alert alert-info">
+                Sin relaciones registradas en este DataSource.
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

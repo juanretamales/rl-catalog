@@ -1,0 +1,794 @@
+{% extends "portal/base.html" %}
+{% load i18n %}{% block title %}{{ datasource.name }} | RL Catalog{% endblock %}
+
+{% load static %}
+
+{% block extra_css %}
+{% comment %} <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.0/github-markdown.min.css"> {% endcomment %}
+
+<style>
+    .page-shell {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .card {
+        border-radius: 1rem;
+    }
+
+    .badge-status {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.6rem;
+    }
+
+    .section-title {
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+    }
+
+    .markdown-body {
+        background: transparent;
+        padding: 0;
+    }
+
+    /* VueFlow Theming */
+    #vue-lineage-app-container {
+        height: 500px;
+        width: 100%;
+        border: 1px solid var(--bs-border-color, #dee2e6);
+        border-radius: 8px;
+        background: var(--bs-body-bg, #fafafa);
+    }
+    .vue-flow__node-default.node-center {
+        background-color: var(--bs-primary-bg-subtle, #e3f2fd) !important;
+        border: 2px solid var(--bs-primary, #0d6efd) !important;
+        color: var(--bs-body-color, #000) !important;
+        border-radius: 8px !important;
+        font-weight: bold;
+    }
+    .vue-flow__node-default.node-regular {
+        background-color: var(--bs-body-bg, #fff) !important;
+        border: 1px solid var(--bs-border-color, #ced4da) !important;
+        color: var(--bs-body-color, #000) !important;
+        border-radius: 8px !important;
+    }
+    .vue-flow-basic-example {
+        height: 100%;
+        width: 100%;
+    }
+
+    /* Structural Diagram (VueFlow ERD / API) */
+    #vue-diagram-app-container {
+        height: 540px;
+        width: 100%;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md, 0.5rem);
+        background: var(--color-surface);
+        box-shadow: var(--shadow-soft);
+    }
+    .rl-diagram-node {
+        min-width: 230px;
+        max-width: 300px;
+        background: var(--color-surface);
+        color: var(--color-text);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md, 0.5rem);
+        box-shadow: var(--shadow-card);
+        overflow: hidden;
+        font-size: 0.78rem;
+    }
+    .rl-diagram-node__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.45rem 0.65rem;
+        background: var(--color-surface-2);
+        border-bottom: 1px solid var(--color-border);
+        font-weight: 600;
+    }
+    .rl-diagram-node__title {
+        color: var(--color-text);
+        text-decoration: none;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .rl-diagram-node__title--link:hover {
+        color: var(--color-primary);
+        text-decoration: underline;
+    }
+    .rl-diagram-node__kind {
+        font-size: 0.65rem;
+        padding: 0.1rem 0.4rem;
+        border-radius: var(--radius-sm, 0.25rem);
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+        text-transform: uppercase;
+        flex-shrink: 0;
+    }
+    .rl-diagram-node__fields {
+        list-style: none;
+        margin: 0;
+        padding: 0.3rem 0;
+        max-height: 190px;
+        overflow-y: auto;
+    }
+    .rl-diagram-node__field {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4rem;
+        padding: 0.18rem 0.65rem;
+        border-bottom: 1px solid var(--color-border);
+    }
+    .rl-diagram-node__field:last-child {
+        border-bottom: none;
+    }
+    .rl-diagram-node__field-name {
+        color: var(--color-text);
+        font-family: monospace;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .rl-diagram-node__field-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        color: var(--color-text-soft);
+        font-size: 0.68rem;
+        flex-shrink: 0;
+    }
+    .rl-diagram-node__badge-pk {
+        padding: 0.05rem 0.3rem;
+        border-radius: var(--radius-sm, 0.25rem);
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+        font-weight: 600;
+    }
+    .rl-diagram-node__badge-fk {
+        padding: 0.05rem 0.3rem;
+        border-radius: var(--radius-sm, 0.25rem);
+        border: 1px solid var(--color-primary);
+        color: var(--color-primary);
+        font-weight: 600;
+    }
+    .rl-diagram-node__field--fk-clickable {
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+    .rl-diagram-node__field--fk-clickable:hover {
+        background-color: var(--color-surface-2);
+    }
+    .vue-flow__node.rl-diagram-node--highlight .rl-diagram-node {
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 3px var(--color-focus-ring);
+    }
+    .rl-structure-highlight {
+        border-left: 3px solid var(--color-primary);
+        background-color: var(--color-focus-ring);
+        border-radius: var(--radius-sm, 0.375rem);
+        box-shadow: 0 0 0 3px var(--color-focus-ring);
+        transition: background-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .rl-fk-link {
+        cursor: pointer;
+        transition: opacity 0.15s ease;
+    }
+    .rl-fk-link:hover {
+        opacity: 0.85;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="m-0 p-0">
+    <div class="row g-4 m-0 p-0">
+        {% include "portal/includes/sidebar.html" %}
+
+        <div class="col-lg-10 p-3">
+            <div class="page-shell">
+
+        <!-- Header -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                    
+                    <div class="flex-grow-1">
+                        <h1 class="mb-2">{{ datasource.name }}</h1>
+
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <!-- Estado -->
+                            <span class="badge bg-secondary badge-status">
+                                <i class="bi bi-circle-half"></i> 
+                                {{ datasource.status }}
+                            </span>
+
+                            <!-- Tipo -->
+                            <span class="badge badge-soft border badge-status">
+                                <i class="bi bi-bookmark-star"></i> {{ datasource.data_source_type.name }}
+                            </span>
+
+                            <!-- Nivel -->
+                            {% if datasource.visibility_level %}
+                                <span class="badge badge-warning badge-status">
+                                    <i class="bi bi-shield-lock"></i> {{ datasource.visibility_level.name }}
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Resumen Corto Permanente -->
+                        {% if description_html %}
+                            <div class="text-muted">
+                                {{ description_html|safe }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        {% if FEATURE_SERVICEDESK_ENABLED %}
+                        <a href="{% url 'servicedesk:request_create' %}?datasource={{ datasource.code }}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-key"></i> Solicitar Acceso
+                        </a>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Columna Contextual (Izquierda) -->
+            <div class="col-lg-4">
+                
+                <!-- Organizaciones -->
+                <div class="card shadow-sm mb-4 border-start border-primary border-4">
+                    <div class="card-body">
+                        <div class="section-title text-primary">
+                            <i class="bi bi-diagram-3"></i> {% trans "Organizaciones" %}
+                        </div>
+                        <ul class="mb-0">
+                            {% for rel in organizations %}
+                                <li>{{ rel.organization.name }}</li>
+                            {% empty %}
+                                <li class="text-muted small">{% trans "Sin organizaciones asignadas" %}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Dominios -->
+                <div class="card shadow-sm mb-4 border-start border-info border-4">
+                    <div class="card-body">
+                        <div class="section-title text-info">
+                            <i class="bi bi-collection"></i> {% trans "Dominios" %}
+                        </div>
+                        <ul class="mb-0">
+                            {% for rel in domains %}
+                                <li>{{ rel.domain.name }}</li>
+                            {% empty %}
+                                <li class="text-muted small">{% trans "Sin dominios asignados" %}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                {% include "portal/site/includes/datasource_attachments_readonly.html" %}
+
+            </div>
+
+            <!-- Columna Principal (Derecha) -->
+            <div class="col-lg-8">
+
+                <!-- Navigation Tabs -->
+                <ul class="nav nav-tabs" id="datasourceTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link {% if not active_structure_tab %}active{% endif %}" id="documentacion-tab" data-bs-toggle="tab" data-bs-target="#documentacion" type="button" role="tab" aria-controls="documentacion" aria-selected="{% if active_structure_tab %}false{% else %}true{% endif %}">
+                            <i class="bi bi-file-text me-1"></i> {% trans "Documentación" %}
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link {% if active_structure_tab %}active{% endif %}" id="estructura-tab" data-bs-toggle="tab" data-bs-target="#estructura" type="button" role="tab" aria-controls="estructura" aria-selected="{% if active_structure_tab %}true{% else %}false{% endif %}">
+                            <i class="bi bi-database me-1"></i> {% trans "Estructura" %}
+                        </button>
+                    </li>
+                    {% if diagram_data_json %}
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="diagrama-tab" data-bs-toggle="tab" data-bs-target="#diagrama" type="button" role="tab" aria-controls="diagrama" aria-selected="false">
+                            <i class="bi bi-diagram-3 me-1"></i> {% trans "Diagrama" %}
+                        </button>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="lineage-tab" data-bs-toggle="tab" data-bs-target="#lineage" type="button" role="tab" aria-controls="lineage" aria-selected="false">
+                            <i class="bi bi-diagram-2 me-1"></i> {% trans "Lineage" %}
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content card-soft border-top-0 p-4 rounded-0 rounded-bottom shadow-sm" id="datasourceTabsContent">
+
+                    <!-- TAB: Documentación (antes Resumen) -->
+                    <div class="tab-pane fade {% if not active_structure_tab %}show active{% endif %}" id="documentacion" role="tabpanel" aria-labelledby="documentacion-tab">
+                        <div class="markdown-body">
+                            {% if content_html %}
+                                {{ content_html|safe }}
+                            {% else %}
+                                <div class="alert bg-body-tertiary text-body-secondary small border mb-0">
+                                    <i class="bi bi-info-circle me-1"></i> {% trans "Este activo de datos aún no cuenta con documentación extendida." %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- TAB: Estructura -->
+                    <div class="tab-pane fade {% if active_structure_tab %}show active{% endif %}" id="estructura" role="tabpanel" aria-labelledby="estructura-tab">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                            <form method="get" action="#estructura" class="d-flex align-items-center gap-2 flex-grow-1" style="max-width: 420px;">
+                                <div class="input-group input-group-sm">
+                                    <input type="search" name="struct_q" value="{{ struct_q }}"
+                                           class="form-control"
+                                           placeholder="{% trans 'Filtrar tablas o estructuras...' %}"
+                                           aria-label="{% trans 'Filtrar tablas o estructuras' %}">
+                                    <button type="submit" class="btn btn-soft btn-sm" title="{% trans 'Buscar' %}">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                    {% if struct_q %}
+                                    <a href="?#estructura" class="btn btn-soft btn-sm" title="{% trans 'Limpiar filtro' %}">
+                                        <i class="bi bi-x-lg"></i>
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </form>
+                            <div class="d-flex align-items-center gap-2">
+                                {% if total_structures_count %}
+                                <span class="badge bg-body-secondary text-body border">
+                                    {% if struct_q %}
+                                        {{ structures_page.paginator.count }} / {{ total_structures_count }}
+                                    {% else %}
+                                        {{ total_structures_count }} {% trans "estructuras" %}
+                                    {% endif %}
+                                </span>
+                                {% endif %}
+                                {% if can_edit_datasource %}
+                                <a href="{% url 'panel_datasource_structures' datasource.code %}" class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-pencil-square me-1"></i> {% trans "Gestionar en panel" %}
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {% if structures_page.object_list %}
+                            <ul class="list-group list-group-flush">
+                            {% for struct in structures_page.object_list %}
+                                <li class="list-group-item px-2 py-3" id="structure-{{ struct.id }}">
+                                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                                        <div>
+                                            {% if struct.parent %}
+                                                <span class="badge bg-body-secondary text-body border me-1">{{ struct.parent.display_name|default:struct.parent.name }}</span>
+                                            {% endif %}
+                                            <strong>{{ struct.display_name|default:struct.name }}</strong>
+                                            {% if struct.display_name and struct.display_name != struct.name %}
+                                                <code class="small text-muted ms-1">{{ struct.name }}</code>
+                                            {% endif %}
+                                            {% if struct.linked_datasource %}
+                                                <a href="{% url 'datasource_detail' struct.linked_datasource.code %}" class="tag-link ms-2">
+                                                    <i class="bi bi-box-arrow-up-right me-1"></i>{{ struct.linked_datasource.name }}
+                                                </a>
+                                            {% endif %}
+                                            {% if struct.description %}
+                                                <p class="small text-body-secondary mb-0 mt-1">{{ struct.description }}</p>
+                                            {% elif struct.source_description %}
+                                                <p class="small text-muted mb-0 mt-1">
+                                                    <i class="bi bi-database me-1" title="Comentario de origen"></i>{{ struct.source_description }}
+                                                </p>
+                                            {% endif %}
+                                        </div>
+                                        <span class="badge badge-soft">{{ struct.get_kind_display }}</span>
+                                    </div>
+                                    {% if struct.display_fields %}
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-bordered mb-0">
+                                                <thead>
+                                                    <tr>
+                                                        <th title="{% trans 'Nombre técnico del campo en la fuente de datos.' %}">{% trans "Campo" %}</th>
+                                                        {% if struct.has_custom_display_names %}
+                                                            <th title="{% trans 'Nombre alternativo asignado en el catálogo para facilitar su lectura.' %}">{% trans "Nombre visible" %}</th>
+                                                        {% endif %}
+                                                        <th title="{% trans 'Tipo de dato registrado para el campo.' %}">{% trans "Tipo" %}</th>
+                                                        <th title="{% trans 'Descripción de catálogo o comentario de origen del campo.' %}">{% trans "Descripción" %}</th>
+                                                        <th>{% trans "Claves" %}</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                {% for field in struct.display_fields %}
+                                                    <tr>
+                                                        <td>
+                                                            <code class="text-body">{{ field.name }}</code>
+                                                        </td>
+                                                        {% if struct.has_custom_display_names %}
+                                                            <td>
+                                                                {% if field.display_name and field.display_name != field.name %}
+                                                                    <span class="fw-semibold">{{ field.display_name }}</span>
+                                                                {% else %}
+                                                                    <span class="text-muted opacity-50">-</span>
+                                                                {% endif %}
+                                                            </td>
+                                                        {% endif %}
+                                                        <td><span class="text-secondary">{{ field.data_type }}</span></td>
+                                                        <td class="small">
+                                                            {% if field.description %}
+                                                                <div>{{ field.description }}</div>
+                                                            {% elif field.source_description %}
+                                                                <div class="text-muted"><i class="bi bi-database me-1" title="Comentario de origen"></i>{{ field.source_description }}</div>
+                                                            {% else %}
+                                                                <span class="text-muted opacity-50">-</span>
+                                                            {% endif %}
+                                                        </td>
+                                                        <td>
+                                                            {% if field.is_primary_key %}<span class="badge badge-primary">PK</span>{% endif %}
+                                                            {% if field.is_foreign_key %}
+                                                                {% if field.fk_target and field.fk_target.id %}
+                                                                    <a href="{% if field.fk_target.same_page %}#structure-{{ field.fk_target.id }}{% else %}?struct_page={{ field.fk_target.page }}&highlight={{ field.fk_target.id }}#structure-{{ field.fk_target.id }}{% endif %}"
+                                                                       class="badge badge-outline-primary rl-fk-link text-decoration-none"
+                                                                       data-target-id="{{ field.fk_target.id }}"
+                                                                       data-same-page="{% if field.fk_target.same_page %}true{% else %}false{% endif %}"
+                                                                       title="{% trans 'Ir a tabla referenciada' %}: {{ field.fk_target.table }}{% if field.fk_target.column %}.{{ field.fk_target.column }}{% endif %}">
+                                                                        FK &rarr; {{ field.fk_target.table }}{% if field.fk_target.column %}.{{ field.fk_target.column }}{% endif %}
+                                                                    </a>
+                                                                {% elif field.fk_target %}
+                                                                    <span class="badge badge-outline-primary"
+                                                                          title="{% trans 'Referencia externa' %}: {{ field.fk_target.table }}{% if field.fk_target.column %}.{{ field.fk_target.column }}{% endif %}">
+                                                                        FK &rarr; {{ field.fk_target.table }}{% if field.fk_target.column %}.{{ field.fk_target.column }}{% endif %}
+                                                                    </span>
+                                                                {% else %}
+                                                                    <span class="badge badge-outline-primary">FK</span>
+                                                                {% endif %}
+                                                            {% endif %}
+                                                        </td>
+                                                    </tr>
+                                                {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                            </ul>
+
+                            {% if structures_page.paginator.num_pages > 1 %}
+                            <nav aria-label="{% trans 'Paginación de estructuras' %}" class="mt-3">
+                                <ul class="pagination pagination-sm justify-content-center mb-0">
+                                    {% if structures_page.has_previous %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?{% if struct_pagination_query %}{{ struct_pagination_query }}&{% endif %}struct_page=1#estructura">{% trans "Primera" %}</a>
+                                        </li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="?{% if struct_pagination_query %}{{ struct_pagination_query }}&{% endif %}struct_page={{ structures_page.previous_page_number }}#estructura">{% trans "Anterior" %}</a>
+                                        </li>
+                                    {% else %}
+                                        <li class="page-item disabled"><span class="page-link">{% trans "Primera" %}</span></li>
+                                        <li class="page-item disabled"><span class="page-link">{% trans "Anterior" %}</span></li>
+                                    {% endif %}
+
+                                    {% for num in structures_page.paginator.page_range %}
+                                        {% if num == structures_page.number %}
+                                            <li class="page-item active" aria-current="page"><span class="page-link">{{ num }}</span></li>
+                                        {% elif num >= structures_page.number|add:'-2' and num <= structures_page.number|add:'2' %}
+                                            <li class="page-item">
+                                                <a class="page-link" href="?{% if struct_pagination_query %}{{ struct_pagination_query }}&{% endif %}struct_page={{ num }}#estructura">{{ num }}</a>
+                                            </li>
+                                        {% endif %}
+                                    {% endfor %}
+
+                                    {% if structures_page.has_next %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?{% if struct_pagination_query %}{{ struct_pagination_query }}&{% endif %}struct_page={{ structures_page.next_page_number }}#estructura">{% trans "Siguiente" %}</a>
+                                        </li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="?{% if struct_pagination_query %}{{ struct_pagination_query }}&{% endif %}struct_page={{ structures_page.paginator.num_pages }}#estructura">{% trans "Última" %}</a>
+                                        </li>
+                                    {% else %}
+                                        <li class="page-item disabled"><span class="page-link">{% trans "Siguiente" %}</span></li>
+                                        <li class="page-item disabled"><span class="page-link">{% trans "Última" %}</span></li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                            {% endif %}
+                        {% elif struct_q %}
+                            <div class="alert alert-light text-muted small border mb-0">
+                                <i class="bi bi-search me-1"></i> {% trans "No se encontraron estructuras que coincidan con" %} "<strong>{{ struct_q }}</strong>".
+                            </div>
+                        {% else %}
+                            <div class="alert alert-light text-muted small border mb-0">
+                                <i class="bi bi-info-circle me-1"></i> {% trans "Sin estructuras registradas para este activo." %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    {% if diagram_data_json %}
+                    <!-- TAB: Diagrama -->
+                    <div class="tab-pane fade" id="diagrama" role="tabpanel" aria-labelledby="diagrama-tab">
+                        <div id="vue-diagram-app"></div>
+                    </div>
+                    {% endif %}
+
+                    <!-- TAB: Lineage -->
+                    <div class="tab-pane fade" id="lineage" role="tabpanel" aria-labelledby="lineage-tab">
+                        <!-- Decisión arquitectónica: Se utiliza CDN para VueFlow ya que el Site es full Django templates por el momento. En el futuro, el frontend será independiente. -->
+                        <div id="vue-lineage-app"></div>
+
+                        <link rel="stylesheet" href="https://unpkg.com/@vue-flow/core@1.42.0/dist/style.css">
+                        <link rel="stylesheet" href="https://unpkg.com/@vue-flow/core@1.42.0/dist/theme-default.css">
+                        <link rel="stylesheet" href="https://unpkg.com/@vue-flow/controls@1.1.2/dist/style.css">
+
+                        <script type="importmap">
+                        {
+                            "imports": {
+                            "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.js",
+                            "@vue-flow/core": "https://unpkg.com/@vue-flow/core@1.42.0/dist/vue-flow-core.mjs",
+                            "@vue-flow/background": "https://unpkg.com/@vue-flow/background@1.3.0/dist/vue-flow-background.mjs",
+                            "@vue-flow/controls": "https://unpkg.com/@vue-flow/controls@1.1.2/dist/vue-flow-controls.mjs"
+                            }
+                        }
+                        </script>
+
+                        <script>
+                            // Polyfill process para evitar el error "process is not defined" de VueFlow en el navegador
+                            window.process = { env: { NODE_ENV: 'production' } };
+                        </script>
+
+                        <script type="module">
+                        import { createApp, ref, onMounted } from 'vue';
+                        import { VueFlow } from '@vue-flow/core';
+                        import { Background } from '@vue-flow/background';
+                        import { Controls } from '@vue-flow/controls';
+
+                        const App = {
+                            components: { VueFlow, Background, Controls },
+                            template: `
+                                <div id="vue-lineage-app-container">
+                                    <VueFlow :nodes="nodes" :edges="edges" fit-view-on-init class="vue-flow-basic-example dark">
+                                        <Background pattern-color="var(--color-border)" :gap="20" />
+                                        <Controls />
+                                    </VueFlow>
+                                </div>
+                            `,
+                            setup() {
+                                const nodes = ref([]);
+                                const edges = ref([]);
+                                
+                                onMounted(() => {
+                                    try {
+                                        const data = JSON.parse('{{ lineage_data_json|escapejs }}');
+                                        // Apply some custom styles to nodes based on if they are center
+                                        data.nodes.forEach(n => {
+                                            if (n.data && n.data.is_center) {
+                                                n.class = 'node-center';
+                                            } else {
+                                                n.class = 'node-regular';
+                                            }
+                                        });
+                                        nodes.value = data.nodes;
+                                        edges.value = data.edges;
+                                    } catch (e) {
+                                        console.error("Error loading lineage", e);
+                                    }
+                                });
+                                
+                                return { nodes, edges };
+                            }
+                        };
+
+                        createApp(App).mount('#vue-lineage-app');
+                        </script>
+                        {% if diagram_data_json %}
+                        <script type="module">
+                        import { createApp, ref, onMounted } from 'vue';
+                        import { VueFlow, Handle, Position, useVueFlow } from '@vue-flow/core';
+                        import { Background } from '@vue-flow/background';
+                        import { Controls } from '@vue-flow/controls';
+
+                        const detailUrlTemplate = "{% url 'datasource_detail' '__CODE__' %}";
+
+                        const DiagramNode = {
+                            props: ['data'],
+                            emits: ['focus-fk'],
+                            components: { Handle },
+                            setup(props, { emit }) {
+                                const dsHref = props.data && props.data.linked_code
+                                    ? detailUrlTemplate.replace('__CODE__', props.data.linked_code)
+                                    : null;
+                                const onFieldClick = (field) => {
+                                    if (field && field.is_fk && field.referenced_table) {
+                                        emit('focus-fk', {
+                                            referencedTable: field.referenced_table,
+                                            sourceSchema: (props.data && props.data.schema_name) || '',
+                                        });
+                                    }
+                                };
+                                return { dsHref, Position, onFieldClick };
+                            },
+                            {% verbatim %}
+                            template: `
+                                <div class="rl-diagram-node">
+                                    <Handle type="target" :position="Position.Left" />
+                                    <div class="rl-diagram-node__header">
+                                        <a v-if="dsHref" :href="dsHref" class="rl-diagram-node__title rl-diagram-node__title--link">
+                                            {{ data.display_name || data.name }}
+                                        </a>
+                                        <span v-else class="rl-diagram-node__title">
+                                            {{ data.display_name || data.name }}
+                                        </span>
+                                        <span class="rl-diagram-node__kind">{{ data.kind_label || data.kind }}</span>
+                                    </div>
+                                    <ul class="rl-diagram-node__fields" v-if="data.fields && data.fields.length">
+                                        <li v-for="field in data.fields"
+                                            :key="field.name"
+                                            :class="['rl-diagram-node__field', { 'rl-diagram-node__field--fk-clickable': field.is_fk && field.referenced_table }]"
+                                            :title="field.is_fk && field.referenced_table ? ('Ir a ' + field.referenced_table + (field.referenced_column ? '.' + field.referenced_column : '')) : ''"
+                                            :role="field.is_fk && field.referenced_table ? 'button' : null"
+                                            :tabindex="field.is_fk && field.referenced_table ? '0' : null"
+                                            @click.stop="onFieldClick(field)"
+                                            @keydown.enter.stop="onFieldClick(field)"
+                                            @keydown.space.prevent.stop="onFieldClick(field)">
+                                            <span class="rl-diagram-node__field-name">{{ field.name }}</span>
+                                            <span class="rl-diagram-node__field-meta">
+                                                <span>{{ field.native_type || field.data_type }}</span>
+                                                <span v-if="field.is_pk" class="rl-diagram-node__badge-pk">PK</span>
+                                                <span v-if="field.is_fk" class="rl-diagram-node__badge-fk">FK</span>
+                                            </span>
+                                        </li>
+                                    </ul>
+                                    <Handle type="source" :position="Position.Right" />
+                                </div>
+                            `
+                            {% endverbatim %}
+                        };
+
+                        const DiagramApp = {
+                            components: { VueFlow, Background, Controls },
+                            setup() {
+                                const nodes = ref([]);
+                                const edges = ref([]);
+                                const { fitView } = useVueFlow();
+                                let highlightTimer = null;
+
+                                const resolveTargetNode = (referencedTable, sourceSchema) => {
+                                    const raw = (referencedTable || '').trim().toLowerCase();
+                                    if (!raw) return null;
+                                    if (raw.includes('.')) {
+                                        const parts = raw.split('.');
+                                        const refSchema = parts.slice(0, -1).join('.');
+                                        const refTbl = parts[parts.length - 1];
+                                        return (
+                                            nodes.value.find(n => n.data && (n.data.schema_name || '').toLowerCase() === refSchema && (n.data.name || '').toLowerCase() === refTbl)
+                                            || nodes.value.find(n => n.data && (n.data.name || '').toLowerCase() === refTbl)
+                                            || null
+                                        );
+                                    }
+                                    const srcSchemaLower = (sourceSchema || '').toLowerCase();
+                                    if (srcSchemaLower) {
+                                        const sameSchemaMatch = nodes.value.find(
+                                            n => n.data && (n.data.schema_name || '').toLowerCase() === srcSchemaLower && (n.data.name || '').toLowerCase() === raw
+                                        );
+                                        if (sameSchemaMatch) return sameSchemaMatch;
+                                    }
+                                    return nodes.value.find(n => n.data && (n.data.name || '').toLowerCase() === raw) || null;
+                                };
+
+                                const focusTargetNode = ({ referencedTable, sourceSchema }) => {
+                                    const targetNode = resolveTargetNode(referencedTable, sourceSchema);
+                                    if (!targetNode) return;
+                                    if (highlightTimer) clearTimeout(highlightTimer);
+                                    nodes.value.forEach(n => {
+                                        n.class = n.id === targetNode.id ? 'rl-diagram-node--highlight' : '';
+                                    });
+                                    fitView({ nodes: [targetNode.id], padding: 0.45, duration: 450 });
+                                    highlightTimer = setTimeout(() => {
+                                        nodes.value.forEach(n => { n.class = ''; });
+                                    }, 2200);
+                                };
+
+                                onMounted(() => {
+                                    try {
+                                        const payload = JSON.parse('{{ diagram_data_json|escapejs }}');
+                                        if (payload) {
+                                            nodes.value = payload.nodes || [];
+                                            edges.value = payload.edges || [];
+                                        }
+                                    } catch (e) {
+                                        console.error("Error loading diagram", e);
+                                    }
+                                    const tabEl = document.getElementById('diagrama-tab');
+                                    if (tabEl) {
+                                        tabEl.addEventListener('shown.bs.tab', () => {
+                                            setTimeout(() => fitView({ padding: 0.2 }), 50);
+                                        });
+                                    }
+                                });
+
+                                return { nodes, edges, focusTargetNode };
+                            },
+                            template: `
+                                <div id="vue-diagram-app-container">
+                                    <VueFlow :nodes="nodes" :edges="edges" fit-view-on-init class="vue-flow-basic-example">
+                                        <template #node-erdNode="nodeProps">
+                                            <DiagramNode :data="nodeProps.data" @focus-fk="focusTargetNode" />
+                                        </template>
+                                        <template #node-apiNode="nodeProps">
+                                            <DiagramNode :data="nodeProps.data" @focus-fk="focusTargetNode" />
+                                        </template>
+                                        <Background :gap="20" />
+                                        <Controls />
+                                    </VueFlow>
+                                </div>
+                            `
+                        };
+
+                        const diagramApp = createApp(DiagramApp);
+                        diagramApp.component('DiagramNode', DiagramNode);
+                        diagramApp.mount('#vue-diagram-app');
+                        </script>
+                        {% endif %}
+                        <script>
+                        document.addEventListener('DOMContentLoaded', () => {
+                            const highlightStructure = (structId) => {
+                                const targetEl = document.getElementById('structure-' + structId);
+                                if (!targetEl) return;
+                                document.querySelectorAll('.rl-structure-highlight').forEach(el => {
+                                    el.classList.remove('rl-structure-highlight');
+                                });
+                                targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                targetEl.classList.add('rl-structure-highlight');
+                                setTimeout(() => {
+                                    targetEl.classList.remove('rl-structure-highlight');
+                                }, 2500);
+                            };
+
+                            const hash = window.location.hash || '';
+                            const estructuraTabBtn = document.getElementById('estructura-tab');
+                            if (estructuraTabBtn && (hash === '#estructura' || hash.startsWith('#structure-'))) {
+                                if (window.bootstrap && window.bootstrap.Tab) {
+                                    window.bootstrap.Tab.getOrCreateInstance(estructuraTabBtn).show();
+                                } else {
+                                    estructuraTabBtn.click();
+                                }
+                            }
+
+                            const highlightParam = '{{ highlight_id|escapejs }}';
+                            const hashMatch = hash.match(/^#structure-(\d+)$/);
+                            const initialHighlightId = highlightParam || (hashMatch ? hashMatch[1] : '');
+                            if (initialHighlightId) {
+                                setTimeout(() => highlightStructure(initialHighlightId), 120);
+                            }
+
+                            document.querySelectorAll('.rl-fk-link[data-same-page="true"]').forEach(link => {
+                                link.addEventListener('click', (event) => {
+                                    const targetId = link.getAttribute('data-target-id');
+                                    if (!targetId) return;
+                                    event.preventDefault();
+                                    highlightStructure(targetId);
+                                    if (window.history && window.history.replaceState) {
+                                        window.history.replaceState(null, '', '#structure-' + targetId);
+                                    }
+                                });
+                            });
+                        });
+                        </script>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

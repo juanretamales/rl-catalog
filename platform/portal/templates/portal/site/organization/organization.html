@@ -1,0 +1,71 @@
+{% extends "portal/base.html" %}
+
+{% block title %}{{ organization.name }} | RL Catalog{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'inicio' %}" class="text-decoration-none text-body-secondary"><i class="bi bi-house"></i> Inicio</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'organization_list' %}" class="text-decoration-none text-body-secondary">Organizaciones</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ organization.name }}</li>
+    </ol>
+</nav>
+
+<section class="mb-4">
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <div class="sidebar-card p-3 p-lg-4 mb-3">
+                <h2 class="h4 fw-bold mb-3"><i class="bi bi-diagram-3"></i> {{ organization.name }}</h2>
+                <p class="text-body-secondary mb-0">{{ organization.description|default:"Sin descripción." }}</p>
+
+                {% if parent_organization or child_organizations %}
+                <hr class="border-secondary-subtle my-3">
+                <div class="organization-hierarchy">
+                    {% if parent_organization %}
+                    <div class="mb-3">
+                        <span class="d-block text-body-secondary small fw-bold text-uppercase mb-2">Organización Superior</span>
+                        <a href="{% url 'organization_details' parent_organization.code %}" class="text-decoration-none text-body d-flex align-items-center gap-2">
+                            <i class="bi bi-arrow-90deg-up text-body-secondary"></i> {{ parent_organization.name }}
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    {% if child_organizations %}
+                    <div>
+                        <span class="d-block text-body-secondary small fw-bold text-uppercase mb-2">Suborganizaciones</span>
+                        <ul class="list-unstyled mb-0 d-grid gap-2">
+                            {% for child in child_organizations %}
+                            <li>
+                                <a href="{% url 'organization_details' child.code %}" class="text-decoration-none text-body d-flex align-items-center gap-2">
+                                    <i class="bi bi-diagram-2 text-body-secondary"></i> {{ child.name }}
+                                </a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            {% include "portal/includes/filters.html" %}
+        </aside>
+
+        <div class="col-lg-9">
+            <div class="d-grid gap-3">
+                {% for ds in datasources %}
+                    {% include "portal/includes/datasource_card.html" with ds=ds %}
+                {% empty %}
+                    <div class="text-center py-5 bg-body-tertiary border rounded shadow-sm">
+                        <i class="bi bi-search display-4 text-body-secondary mb-3 d-block"></i>
+                        <h4 class="text-body-secondary">No se encontraron datasets</h4>
+                        <p class="text-body-secondary mb-0">Esta organización aún no tiene activos de datos publicados bajo estos filtros.</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% include "portal/includes/pagination.html" with page_obj=datasources pagination_label="Paginacion de datasets" %}
+        </div>
+    </div>
+</section>
+{% endblock %}

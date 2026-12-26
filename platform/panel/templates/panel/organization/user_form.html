@@ -1,0 +1,86 @@
+{% extends "panel/base.html" %}
+
+{% block title %}
+    {% if form_mode == 'create' %}Crear Usuario{% else %}Editar Usuario{% endif %} - Panel de Administración
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <h1>{% if form_mode == 'create' %}Crear Usuario{% else %}Editar Usuario{% endif %}</h1>
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="username" class="form-label">Username *</label>
+                <input type="text" class="form-control" id="username" name="username" value="{% if selected_user %}{{ selected_user.username }}{% else %}{{ username }}{% endif %}" required>
+            </div>
+            <div class="mb-3">
+                <label for="first_name" class="form-label">Nombre</label>
+                <input type="text" class="form-control" id="first_name" name="first_name" value="{% if selected_user %}{{ selected_user.first_name }}{% else %}{{ first_name }}{% endif %}">
+            </div>
+            <div class="mb-3">
+                <label for="second_name" class="form-label">Segundo Nombre</label>
+                <input type="text" class="form-control" id="second_name" name="second_name" value="{% if selected_user %}{{ selected_user.second_name }}{% else %}{{ second_name }}{% endif %}">
+            </div>
+            <div class="mb-3">
+                <label for="father_lastname" class="form-label">Apellido Paterno</label>
+                <input type="text" class="form-control" id="father_lastname" name="father_lastname" value="{% if selected_user %}{{ selected_user.father_lastname }}{% else %}{{ father_lastname }}{% endif %}">
+            </div>
+            <div class="mb-3">
+                <label for="mother_lastname" class="form-label">Apellido Materno</label>
+                <input type="text" class="form-control" id="mother_lastname" name="mother_lastname" value="{% if selected_user %}{{ selected_user.mother_lastname }}{% else %}{{ mother_lastname }}{% endif %}">
+            </div>
+            <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="email" name="email" value="{% if selected_user %}{{ selected_user.email }}{% else %}{{ email }}{% endif %}">
+            </div>
+            <div class="mb-3 form-check">
+                <input type="checkbox" class="form-check-input" id="is_active" name="is_active" {% if selected_user and selected_user.is_active %}checked{% endif %}>
+                <label class="form-check-label" for="is_active">Activo</label>
+            </div>
+            <div class="mb-3 form-check">
+                <input type="checkbox" class="form-check-input" id="is_external" name="is_external" {% if selected_user and selected_user.is_external %}checked{% endif %}>
+                <label class="form-check-label" for="is_external">Externo</label>
+            </div>
+            <div class="mb-3 form-check">
+                <input type="checkbox" class="form-check-input" id="login_habilitado" name="login_habilitado" {% if selected_user and selected_user.login_habilitado %}checked{% endif %}>
+                <label class="form-check-label" for="login_habilitado">Login Habilitado</label>
+            </div>
+            <div class="mb-3" id="password_field" style="{% if not selected_user or not selected_user.login_habilitado %}display: none;{% endif %}">
+                <label for="password" class="form-label">Contraseña {% if selected_user and selected_user.login_habilitado %}*{% endif %}</label>
+                <input type="password" class="form-control" id="password" name="password" placeholder="Dejar vacío para no cambiar (solo en edición)">
+            </div>
+            <div class="mb-3">
+                <label for="organization" class="form-label">Organización</label>
+                <input type="text" class="form-control" id="organization" name="organization" value="{% if selected_user %}{{ selected_user.organization }}{% else %}{{ organization }}{% endif %}">
+            </div>
+            <div class="mb-3">
+                <label for="observations" class="form-label">Observaciones</label>
+                <textarea class="form-control" id="observations" name="observations" rows="3">{% if selected_user %}{{ selected_user.observations }}{% else %}{{ observations }}{% endif %}</textarea>
+            </div>
+            <div class="mb-3">
+                <label for="metadata" class="form-label">Metadatos (JSON)</label>
+                <textarea class="form-control" id="metadata" name="metadata" rows="3" placeholder='{"key": "value"}'>{% if selected_user %}{{ selected_user.metadata }}{% else %}{{ metadata }}{% endif %}</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                {% if form_mode == 'create' %}Crear{% else %}Actualizar{% endif %}
+            </button>
+            <a href="{% url 'panel_users' %}" class="btn btn-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('login_habilitado').addEventListener('change', function() {
+    var passwordField = document.getElementById('password_field');
+    var passwordInput = document.getElementById('password');
+    if (this.checked) {
+        passwordField.style.display = 'block';
+        passwordInput.required = true;
+    } else {
+        passwordField.style.display = 'none';
+        passwordInput.required = false;
+    }
+});
+</script>
+{% endblock %}

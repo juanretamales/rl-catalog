@@ -1,0 +1,38 @@
+<ul class="om-tree">
+    {% for node in nodes %}
+    <li class="om-tree-item">
+        {# <a href="?type={{ node.code }}" #}
+        <a href="?type={{ node.code }}{% if context_query %}&{{ context_query|safe }}{% endif %}"
+            class="om-tree-link {% if selected_type == node.code %}active{% endif %}"
+            title="{{ node.name }}">
+
+
+            <span class="om-tree-left">
+                {% if node.children %}
+                    <i class="bi bi-chevron-right om-tree-chevron"></i>
+                {% else %}
+                    <span class="om-tree-spacer"></span>
+                {% endif %}
+
+                {% if node.icon %}
+                    <i class="{{ node.icon }} om-tree-icon"></i>
+                {% else %}
+                    <i class="bi bi-database om-tree-icon"></i>
+                {% endif %}
+
+                <span class="om-tree-label">{{ node.name }}</span>
+            </span>
+
+            <span class="om-tree-count">
+            {{ node.total_count|default:0 }}
+            </span>
+        </a>
+
+        {% if node.children %}
+        <div class="om-tree-children">
+            {% include "portal/includes/datasource_type_tree_items.html" with nodes=node.children selected_type=selected_type %}
+        </div>
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>

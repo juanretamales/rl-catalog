@@ -1,0 +1,185 @@
+{% with url_name=request.resolver_match.url_name %}
+<aside class="app-sidebar col-lg-2 d-none d-lg-block p-0 m-0">
+    <div class="app-sidebar-sticky p-3 d-flex flex-column">
+        <nav class="sidebar-menu d-flex flex-column gap-2">
+        <!-- Dashboard -->
+        <a href="{% url 'panel_home' %}" class="sidebar-main-link {% if url_name == 'panel_home' %}active{% endif %}">
+            <i class="bi bi-speedometer2"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <!-- GRUPO: Catálogo -->
+        <div class="sidebar-group">
+            <button class="sidebar-group-header {% if 'panel_datasource' in url_name or 'panel_artifact' in url_name or 'panel_lineage' in url_name or 'panel_schema_conflict' in url_name or 'panel_structure_history' in url_name %}{% else %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCatalog" aria-expanded="{% if 'panel_datasource' in url_name or 'panel_artifact' in url_name or 'panel_lineage' in url_name or 'panel_schema_conflict' in url_name or 'panel_structure_history' in url_name %}true{% else %}false{% endif %}">
+                <span>
+                    <i class="bi bi-collection"></i>
+                    Catálogo
+                </span>
+                <i class="bi bi-chevron-down sidebar-chevron"></i>
+            </button>
+            <div id="collapseCatalog" class="collapse {% if 'panel_datasource' in url_name or 'panel_artifact' in url_name or 'panel_lineage' in url_name or 'panel_schema_conflict' in url_name or 'panel_structure_history' in url_name %}show{% endif %}">
+                <div class="ps-3 pe-3 pt-3 pb-1 fw-bold text-muted small text-uppercase">Activos</div>
+                <a href="{% url 'panel_datasources' %}" class="sidebar-subitem {% if 'panel_datasource' in url_name and not 'type' in url_name %}active{% endif %}">
+                    <i class="bi bi-database"></i>
+                    <span>Data Sources</span>
+                </a>
+                <a href="{% url 'panel_artifacts' %}" class="sidebar-subitem {% if url_name == 'panel_artifacts' %}active{% endif %}">
+                    <i class="bi bi-cpu"></i>
+                    <span>Artefactos</span>
+                </a>
+                <a class="sidebar-subitem {% if url_name == 'panel_lineage_global' %}active{% endif %}"
+                    href="{% url 'panel_lineage_global' %}" title="Visualiza relaciones y dependencias entre datos">
+                    <i class="bi bi-diagram-3"></i>
+                    <span>Linaje</span>
+                </a>
+                <a class="sidebar-subitem {% if 'panel_schema_conflict' in url_name %}active{% endif %}"
+                    href="{% url 'panel_schema_conflicts' %}" title="Centro de resolución de conflictos de esquema">
+                    <i class="bi bi-exclamation-diamond"></i>
+                    <span>Conflictos de Esquema</span>
+                </a>
+
+                <div class="ps-3 pe-3 pt-3 pb-1 fw-bold text-muted small text-uppercase mt-2">Tipologías</div>
+                <a href="{% url 'panel_datasourcetypes' %}" class="sidebar-subitem {% if 'panel_datasourcetype' in url_name %}active{% endif %}">
+                    <i class="bi bi-grid-3x3"></i>
+                    <span>Tipos de Data Source</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Conocimiento -->
+        <div class="sidebar-group">
+            <button class="sidebar-group-header {% if 'panel_glossar' in url_name or 'panel_datadomain' in url_name %}{% else %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapseKnowledge" aria-expanded="{% if 'panel_glossar' in url_name or 'panel_datadomain' in url_name %}true{% else %}false{% endif %}">
+                <span>
+                    <i class="bi bi-book"></i>
+                    Conocimiento
+                </span>
+                <i class="bi bi-chevron-down sidebar-chevron"></i>
+            </button>
+            <div id="collapseKnowledge" class="collapse {% if 'panel_glossar' in url_name or 'panel_datadomain' in url_name %}show{% endif %}">
+                <a href="{% url 'panel_glossaries' %}" class="sidebar-subitem {% if 'panel_glossar' in url_name %}active{% endif %}">
+                    <i class="bi bi-journal-bookmark"></i>
+                    <span>Glosarios</span>
+                </a>
+                <a href="{% url 'panel_datadomains' %}" class="sidebar-subitem {% if 'panel_datadomain' in url_name %}active{% endif %}">
+                    <i class="bi bi-globe2"></i>
+                    <span>Dominios</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Organización -->
+        <div class="sidebar-group">
+            <button class="sidebar-group-header {% if 'panel_organization' in url_name or 'panel_user' in url_name or 'panel_governancerole' in url_name or 'panel_contributionrole' in url_name or 'panel_artifactrole' in url_name %}{% else %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOrg" aria-expanded="{% if 'panel_organization' in url_name or 'panel_user' in url_name or 'panel_governancerole' in url_name or 'panel_contributionrole' in url_name or 'panel_artifactrole' in url_name %}true{% else %}false{% endif %}">
+                <span>
+                    <i class="bi bi-people"></i>
+                    Organización
+                </span>
+                <i class="bi bi-chevron-down sidebar-chevron"></i>
+            </button>
+            <div id="collapseOrg" class="collapse {% if 'panel_organization' in url_name or 'panel_user' in url_name or 'panel_governancerole' in url_name or 'panel_contributionrole' in url_name or 'panel_artifactrole' in url_name %}show{% endif %}">
+                <a href="{% url 'panel_organizations' %}" class="sidebar-subitem {% if 'panel_organization' in url_name %}active{% endif %}">
+                    <i class="bi bi-building"></i>
+                    <span>Organizaciones</span>
+                </a>
+                <a href="{% url 'panel_users' %}" class="sidebar-subitem {% if 'panel_user' in url_name %}active{% endif %}">
+                    <i class="bi bi-people-fill"></i>
+                    <span>Usuarios</span>
+                </a>
+
+                <div class="ps-3 pe-3 pt-3 pb-1 fw-bold text-muted small text-uppercase mt-2">Roles</div>
+                <a href="{% url 'panel_governanceroles' %}" class="sidebar-subitem {% if 'panel_governancerole' in url_name %}active{% endif %}">
+                    <i class="bi bi-shield-check"></i>
+                    <span>Gobierno</span>
+                </a>
+                <a href="{% url 'panel_contributionroles' %}" class="sidebar-subitem {% if 'panel_contributionrole' in url_name %}active{% endif %}">
+                    <i class="bi bi-person-add"></i>
+                    <span>Contribución</span>
+                </a>
+                <a href="{% url 'panel_artifactroles' %}" class="sidebar-subitem {% if 'panel_artifactrole' in url_name %}active{% endif %}">
+                    <i class="bi bi-person-workspace"></i>
+                    <span>Artefacto</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Acceso -->
+        <div class="sidebar-group">
+            <button class="sidebar-group-header {% if 'panel_visibilitylevel' in url_name or 'panel_audit' in url_name %}{% else %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAccess" aria-expanded="{% if 'panel_visibilitylevel' in url_name or 'panel_audit' in url_name %}true{% else %}false{% endif %}">
+                <span>
+                    <i class="bi bi-shield-lock"></i>
+                    Acceso
+                </span>
+                <i class="bi bi-chevron-down sidebar-chevron"></i>
+            </button>
+            <div id="collapseAccess" class="collapse {% if 'panel_visibilitylevel' in url_name or 'panel_audit' in url_name %}show{% endif %}">
+                <a href="{% url 'panel_visibilitylevels' %}" class="sidebar-subitem {% if 'panel_visibilitylevel' in url_name %}active{% endif %}">
+                    <i class="bi bi-eye"></i>
+                    <span>Visibilidades</span>
+                </a>
+                <a href="{% url 'panel_audit_access' %}" class="sidebar-subitem {% if 'panel_audit_access' in url_name %}active{% endif %}">
+                    <i class="bi bi-clock-history"></i>
+                    <span>Auditoría Accesos</span>
+                </a>
+                <a href="{% url 'panel_audit_permissions' %}" class="sidebar-subitem {% if 'panel_audit_permissions' in url_name %}active{% endif %}">
+                    <i class="bi bi-clipboard2-check"></i>
+                    <span>Auditoría Permisos</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Observabilidad -->
+        <div class="sidebar-group">
+            <button class="sidebar-group-header {% if 'panel_probenode' in url_name or 'panel_observability' in url_name or 'panel_quality' in url_name %}{% else %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapseObservabilidad" aria-expanded="{% if 'panel_probenode' in url_name or 'panel_observability' in url_name or 'panel_quality' in url_name %}true{% else %}false{% endif %}">
+                <span>
+                    <i class="bi bi-activity"></i>
+                    Observabilidad
+                </span>
+                <i class="bi bi-chevron-down sidebar-chevron"></i>
+            </button>
+            <div id="collapseObservabilidad" class="collapse {% if 'panel_probenode' in url_name or 'panel_observability' in url_name or 'panel_quality' in url_name %}show{% endif %}">
+                <a href="{% url 'panel_observability' %}" class="sidebar-subitem {% if url_name == 'panel_observability' %}active{% endif %}">
+                    <i class="bi bi-heart-pulse"></i>
+                    <span>Salud y Frescura</span>
+                </a>
+                <a href="{% url 'panel_quality' %}" class="sidebar-subitem {% if url_name == 'panel_quality' %}active{% endif %}">
+                    <i class="bi bi-check2-circle"></i>
+                    <span>Calidad de Datos</span>
+                </a>
+                <a href="{% url 'panel_probenodes' %}" class="sidebar-subitem {% if 'panel_probenode' in url_name %}active{% endif %}">
+                    <i class="bi bi-hdd-network"></i>
+                    <span>Probes Activos</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Metadatos -->
+        <div class="sidebar-group">
+            <button class="sidebar-group-header {% if 'panel_classification' in url_name or 'panel_licence' in url_name or 'panel_tag' in url_name %}{% else %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapseMetadatos" aria-expanded="{% if 'panel_classification' in url_name or 'panel_licence' in url_name or 'panel_tag' in url_name %}true{% else %}false{% endif %}">
+                <span>
+                    <i class="bi bi-info-square"></i>
+                    Metadatos
+                </span>
+                <i class="bi bi-chevron-down sidebar-chevron"></i>
+            </button>
+            <div id="collapseMetadatos" class="collapse {% if 'panel_classification' in url_name or 'panel_licence' in url_name or 'panel_tag' in url_name %}show{% endif %}">
+                <div class="ps-3 pe-3 pt-3 pb-1 fw-bold text-muted small text-uppercase">Clasificaciones</div>
+                <a href="{% url 'panel_classifications' %}" class="sidebar-subitem {% if 'panel_classification' in url_name and not 'option' in url_name %}active{% endif %}">
+                    <i class="bi bi-layers"></i>
+                    <span>Clasificaciones</span>
+                </a>
+
+                <div class="ps-3 pe-3 pt-3 pb-1 fw-bold text-muted small text-uppercase mt-2">Otros</div>
+                <a href="{% url 'panel_tags' %}" class="sidebar-subitem {% if 'panel_tag' in url_name %}active{% endif %}">
+                    <i class="bi bi-tags"></i>
+                    <span>Etiquetas</span>
+                </a>
+                <a href="{% url 'panel_licences' %}" class="sidebar-subitem {% if 'panel_licence' in url_name %}active{% endif %}">
+                    <i class="bi bi-file-earmark-check"></i>
+                    <span>Licencias</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+    </div>
+</aside>
+{% endwith %}

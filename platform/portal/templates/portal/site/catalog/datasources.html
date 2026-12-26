@@ -1,0 +1,41 @@
+{% extends "portal/base.html" %}
+{% load i18n %}{% block title %}DataSources | RL Catalog{% endblock %}
+
+{% block content %}
+<section class="m-0 p-0">
+    <div class="row g-4 m-0 p-0">
+        {% include "portal/includes/sidebar.html" %}
+
+        <aside class="col-lg-2 d-none d-lg-block border-end bg-body-tertiary p-3 m-0">
+            {% include "portal/includes/datasource_type_tree.html" with nodes=datasource_type_tree total_types=total_types selected_type=selected_type total_datasources=total_datasources %}
+        </aside>
+
+        <div class="col-lg-8 p-3">
+            {% blocktrans asvar explore_desc %}Permite buscar, filtrar y revisar los activos de datos publicados en el catálogo.{% endblocktrans %}
+            {% trans "Explorar Activos de Datos" as explore_title %}
+            {% include "portal/includes/page_header_info.html" with title=explore_title info_id="exploreInfo" description=explore_desc %}
+
+            <div class="d-grid gap-3">
+                {% include "portal/includes/h-filter.html" %}
+            </div>
+
+            <div class="d-grid gap-3">
+                {% for ds in datasources %}
+                    {% include "portal/includes/datasource_card.html" with ds=ds %}
+                {% empty %}
+                    <div class="text-center py-5 bg-body-tertiary border rounded shadow-sm">
+                        <i class="bi bi-search display-4 text-body-secondary mb-3 d-block"></i>
+                        <h4 class="text-body-secondary">No se encontraron activos de datos</h4>
+                        <p class="text-body-secondary mb-4">Intenta ajustar los filtros de búsqueda o seleccionar otra categoría.</p>
+                        <a href="{% if clear_filters_url %}{{ clear_filters_url }}{% else %}{% url 'datasource_list' %}{% endif %}" class="btn btn-outline-primary">
+                            <i class="bi bi-x-circle me-1"></i> Limpiar Filtros
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% include "portal/includes/pagination.html" with page_obj=datasources pagination_label="Paginacion de datasets" %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,56 @@
+<table class="table table-sm table-borderless mb-0">
+    <thead>
+        <tr class="border-bottom">
+            <th class="text-secondary">Versión</th>
+            <th class="text-secondary">Estado</th>
+            <th class="text-secondary">Creador</th>
+            <th class="text-secondary text-end">Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for version in versions %}
+        <tr>
+            <td>
+                <strong>v{{ version.version_number }}</strong>
+                {% if version.version_label %}<span class="text-muted ms-2">({{ version.version_label }})</span>{% endif %}
+            </td>
+            <td>
+                {% if version.status == 'ACTIVE' %}
+                    <span class="badge bg-success">Activo</span>
+                {% elif version.status == 'OBSOLETE' %}
+                    <span class="badge bg-warning text-dark">Obsoleto</span>
+                {% else %}
+                    <span class="badge bg-secondary">{{ version.get_status_display }}</span>
+                {% endif %}
+            </td>
+            <td>{{ version.created_by.username }}</td>
+            <td class="text-end">
+                {% if version.file %}
+                    <a href="{% url 'panel_artifact_attachment_canonical' artifact.id version.attachment.code version.version_number %}" target="_blank" class="btn btn-sm btn-outline-info" title="Descargar">
+                        <i class="bi bi-download"></i>
+                    </a>
+                {% elif version.external_url %}
+                    <a href="{{ version.external_url }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Enlace">
+                        <i class="bi bi-box-arrow-up-right"></i>
+                    </a>
+                {% endif %}
+                
+                <a href="{% url 'panel_artifact_attachment_edit' artifact.id version.attachment.id %}" class="btn btn-sm btn-outline-primary" title="Editar">
+                    <i class="bi bi-pencil"></i>
+                </a>
+                
+                <form method="post" action="{% url 'panel_artifact_attachment_delete' artifact.id version.attachment.id %}" class="d-inline" onsubmit="return confirm('¿Estás seguro de eliminar este adjunto?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </form>
+            </td>
+        </tr>
+    {% empty %}
+        <tr>
+            <td colspan="4" class="text-muted text-center py-3">No se encontraron versiones.</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>

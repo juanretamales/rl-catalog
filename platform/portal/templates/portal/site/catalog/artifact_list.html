@@ -1,0 +1,35 @@
+{% extends "portal/base.html" %}
+{% load i18n %}
+
+{% block title %}Artefactos | RL Catalog{% endblock %}
+
+{% block content %}
+<section class="m-0 p-0">
+    <div class="row g-4 m-0 p-0">
+        {% include "portal/includes/sidebar.html" %}
+
+        <div class="col-lg-8 p-3">
+            
+            {% blocktrans asvar explore_desc %}Listado de procesos, ETLs, jobs o integraciones registrados en el catálogo que consumen o producen activos de datos.{% endblocktrans %}
+            {% trans "Explorar Artefactos" as explore_title %}
+            {% include "portal/includes/page_header_info.html" with title=explore_title info_id="exploreArtifactInfo" description=explore_desc %}
+
+            <div class="d-grid gap-3">
+                {% include "portal/includes/h-filter.html" %}
+            </div>
+
+            <div class="d-grid gap-3 mt-3">
+                {% for artifact in artifacts %}
+                    {% include "portal/includes/artifact_card.html" with artifact=artifact %}
+                {% empty %}
+                    <div class="alert alert-light border">
+                        {% trans "No se encontraron artefactos." %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% include "portal/includes/pagination.html" with page_obj=artifacts pagination_label="Paginación de artefactos" %}
+        </div>
+    </div>
+</section>
+{% endblock %}

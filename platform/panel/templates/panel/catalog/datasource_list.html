@@ -1,0 +1,109 @@
+{% extends "panel/base.html" %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'panel_home' %}"><i class="bi bi-house"></i> Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Data Sources</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-database text-primary"></i> Data Sources</h2>
+    <a href="{% url 'panel_datasource_create' %}" class="btn btn-primary shadow-sm">
+        <i class="bi bi-plus-lg"></i> Crear Data Source
+    </a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" class="d-flex w-100" style="max-width: 520px;">
+            <label for="panelDatasourceSearch" class="visually-hidden">Buscar por código o nombre</label>
+            <input id="panelDatasourceSearch" type="text" name="search" class="form-control me-2" placeholder="Buscar por código o nombre..." value="{{ search }}">
+            <button type="submit" class="btn btn-brand" aria-label="Buscar"><i class="bi bi-search"></i></button>
+            {% if search %}
+            <a href="?" class="btn btn-outline-secondary ms-2"><i class="bi bi-x-lg"></i></a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="">
+                    <tr>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Tipo</th>
+                        <th>Estado</th>
+                        <th>Responsable</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ds in datasources %}
+                    <tr>
+                        <td><code>{{ ds.code }}</code></td>
+                        <td>{{ ds.name }}</td>
+                        <td>{{ ds.data_source_type.name }}</td>
+                        <td>
+                            <span class="badge bg-secondary">{{ ds.get_status_display }}</span>
+                        </td>
+                        <td>
+                            {% if ds.created_by %}{{ ds.created_by.get_full_name|default:ds.created_by.username }}{% else %}<span class="text-muted">-</span>{% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{% url 'panel_datasource_detail' ds.code %}" class="btn btn-sm btn-primary" title="Administrar"><i class="bi bi-gear"></i> Administrar</a>
+                            <a href="{% url 'datasource_detail' ds.code %}" class="btn btn-sm btn-outline-info" target="_blank" title="Ver Site"><i class="bi bi-box-arrow-up-right"></i> Ver Site</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-body-secondary">
+                            <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+                            <h5>No hay registros</h5>
+                            <p class="mb-0">No se encontraron Data Sources.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% if datasources.has_other_pages %}
+    <div class="card-footer bg-body-tertiary">
+        {% if datasources.paginator.num_pages > 1 %}
+        <nav aria-label="Paginación de Data Sources" class="p-3">
+            <ul class="pagination justify-content-center mb-0">
+                {% if datasources.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ datasources.previous_page_number }}">Anterior</a>
+                    </li>
+                {% endif %}
+
+                {% for num in datasources.paginator.page_range %}
+                    {% if datasources.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% elif num > datasources.number|add:'-3' and num < datasources.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ num }}">{{ num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if datasources.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ datasources.next_page_number }}">Siguiente</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

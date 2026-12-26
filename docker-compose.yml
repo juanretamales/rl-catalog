@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      - POSTGRES_DB=rl
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+    ports:
+      - '5432:5432'
+    volumes:
+      - ./postgresql:/var/lib/postgresql/data
+
+  oracle:
+    image: gvenzl/oracle-xe:21-slim
+    environment:
+      - ORACLE_PASSWORD=oracle
+      - APP_USER=rl
+      - APP_USER_PASSWORD=password
+    ports:
+      - "1521:1521"
+    volumes:
+      - ./oracle:/opt/oracle/oradata
+
+  web:
+    build:
+      context: ./platform
+    command: sh -c "python manage.py migrate && python manage.py collectstatic --noinput && python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    environment:
+      - DATABASE_ENGINE=django.db.backends.postgresql
+      - DATABASE_NAME=rl
+      - DATABASE_USER=user
+      - DATABASE_PASSWORD=password
+      - DATABASE_HOST=db
+      - DATABASE_PORT=5432

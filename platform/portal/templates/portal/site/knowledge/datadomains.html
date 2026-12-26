@@ -1,0 +1,32 @@
+{% extends "portal/base.html" %}
+{% load i18n %}{% block title %}Dominios de Datos | RL Catalog{% endblock %}
+
+{% block content %}
+<section class="m-0 p-0">
+    <div class="row g-4 m-0 p-0">
+        {% include "portal/includes/sidebar.html" %}
+
+        <div class="col-lg-8 p-3">
+            {% blocktrans asvar datadomains_desc %}Agrupan los datos por temática o área de negocio, facilitando su descubrimiento independientemente de qué equipo los administre.{% endblocktrans %}
+            {% trans "Dominios de Datos" as datadomains_title %}
+            {% include "portal/includes/page_header_info.html" with title=datadomains_title info_id="datadomainsInfo" description=datadomains_desc %}
+
+            <div class="row g-3">
+                {% for dd in data_domains %}
+                    <div class="col-12 col-md-6 col-xl-4">
+                        {% include "portal/includes/datadomain_card.html" with datadomain=dd %}
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <div class="alert alert-light border">
+                            No se encontraron dominios de datos.
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% include "portal/includes/pagination.html" with page_obj=data_domains pagination_label="Paginacion de dominios de datos" %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,93 @@
+<article class="base-card base-card--datasource bg-body border rounded shadow-sm p-4 mb-3 d-flex flex-column gap-3">
+  
+  <div class="base-card-header d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <h3 class="base-card-title m-0 fs-5 flex-grow-1 text-truncate" style="min-width: 0;">
+      <a href="{% url 'datasource_detail' ds.code %}" class="text-decoration-none text-body fw-semibold" title="{{ ds.name }}">{{ ds.name }}</a>
+    </h3>
+    <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 flex-shrink-0">
+      <span class="badge text-bg-success">{{ ds.data_source_type.name }}</span>
+      <span class="badge text-bg-primary">{{ ds.get_status_display|default:ds.status }}</span>
+      {% if ds.visibility_level %}
+      <span class="badge bg-body-tertiary border text-body">
+        <i class="bi bi-shield-lock me-1"></i>{{ ds.visibility_level.name }}
+      </span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="base-card-body text-body-secondary">
+    <p class="m-0">
+      {% if ds.description %}
+        {{ ds.description|truncatewords:30 }}
+      {% elif ds.description_html %}
+        {{ ds.description_html|striptags|truncatewords:30 }}
+      {% else %}
+        <span class="text-body-secondary">Sin descripción disponible.</span>
+      {% endif %}
+    </p>
+  </div>
+
+  <div class="base-card-context d-flex flex-wrap align-items-center gap-3 text-body-secondary small pt-2">
+    <span class="base-card-pill d-flex align-items-center gap-1">
+      <i class="bi bi-building"></i>
+      {% with orgs=ds.organization_links.all %}
+        {% if orgs %}
+          {{ orgs.0.organization.name }}{% if orgs|length > 1 %} (+{{ orgs|length|add:"-1" }}){% endif %}
+        {% else %}
+          Sin organización
+        {% endif %}
+      {% endwith %}
+    </span>
+
+    <span class="base-card-pill d-flex align-items-center gap-1">
+      <i class="bi bi-globe2"></i>
+      {% with doms=ds.domain_links.all %}
+        {% if doms %}
+          {{ doms.0.domain.name }}{% if doms|length > 1 %} (+{{ doms|length|add:"-1" }}){% endif %}
+        {% else %}
+          Sin dominio
+        {% endif %}
+      {% endwith %}
+    </span>
+
+    <span class="base-card-pill d-flex align-items-center gap-1">
+      <i class="bi bi-person-lines-fill"></i>
+      {% with owners=ds.owner_links.all %}
+        {% if owners %}
+          {{ owners.0.owner.name }}{% if owners|length > 1 %} (+{{ owners|length|add:"-1" }}){% endif %}
+        {% else %}
+          Sin propietario
+        {% endif %}
+      {% endwith %}
+    </span>
+  </div>
+
+  <div class="base-card-footer d-flex flex-wrap align-items-center justify-content-between border-top pt-3 mt-auto">
+    <div class="d-flex flex-wrap align-items-center gap-3 text-body-secondary small">
+      <span class="d-flex align-items-center gap-1">
+        <i class="bi bi-person-vcard"></i> Licencia:
+        {% if ds.licence %}
+        {{ ds.licence.name }}
+        {% else %}
+        <span class="text-body-secondary">Sin licencia</span>
+        {% endif %}
+      </span>
+      {% if ds.metadata.format %}
+      <span class="d-flex align-items-center gap-1">
+        <i class="bi bi-filetype-csv"></i> Formato: {{ ds.metadata.format }}
+      </span>
+      {% endif %}
+      {% if ds.metadata.update_frequency %}
+      <span class="d-flex align-items-center gap-1">
+        <i class="bi bi-clock-history"></i> Frecuencia: {{ ds.metadata.update_frequency }}
+      </span>
+      {% endif %}
+    </div>
+    
+    <div class="ms-auto mt-2 mt-sm-0">
+      <a href="{% url 'datasource_detail' ds.code %}" class="btn btn-sm btn-outline-primary">
+        Ver detalle <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+  </div>
+</article>

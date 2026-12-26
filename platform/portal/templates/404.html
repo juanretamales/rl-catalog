@@ -1,0 +1,27 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es" data-theme="light" data-bs-theme="light">
+<head>
+    {% include "core/includes/base_head.html" %}
+    <title>404 - Recurso no encontrado | RL Catalog</title>
+</head>
+<body>
+    <div class="app-shell d-flex flex-column min-vh-100">
+        <main class="container flex-grow-1 d-flex align-items-center justify-content-center py-5">
+            <div class="card-soft p-5 text-center" style="max-width: 480px;">
+                <i class="bi bi-sign-stop fs-1 text-primary d-block mb-3"></i>
+                <h1 class="display-5 fw-bold mb-2">404</h1>
+                <p class="text-soft mb-4">
+                    El recurso que buscas no existe o está protegido.
+                </p>
+                <a href="/" class="btn btn-brand">
+                    <i class="bi bi-arrow-left me-2"></i>Volver al portal
+                </a>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'portal/js/theme.js' %}"></script>
+</body>
+</html>

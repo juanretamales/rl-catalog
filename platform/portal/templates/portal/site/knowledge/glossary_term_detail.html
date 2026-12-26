@@ -1,0 +1,148 @@
+{% extends "portal/base.html" %}
+{% load i18n %}{% block title %}{{ term.name }} | RL Catalog{% endblock %}
+
+{% block content %}
+<section class="m-0 p-0 h-100">
+
+    <div class="row g-4 m-0 p-0 h-100">
+        {% include "portal/includes/sidebar.html" %}
+
+        <!-- LEFT ASIDE: Glossaries -->
+        <aside class="col-12 col-lg-2 order-3 order-lg-1 border-end bg-body p-3 m-0">
+            <h6 class="fw-bold mb-3">Glosario</h6>
+
+            <div class="list-group list-group-flush">
+                {% for item in glossaries %}
+                    <a href="{% url 'glossary_detail' item.id %}"
+                       class="list-group-item list-group-item-action border-0 rounded mb-1
+                              {% if glossary and item.id == glossary.id %}active{% endif %}">
+                        <i class="bi bi-journal-text me-2"></i>
+                        <span class="text">{{ item.name }}</span>
+                    </a>
+                {% empty %}
+                    <div class="text-muted small">
+                        No hay glosarios.
+                    </div>
+                {% endfor %}
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <div class="col-12 col-lg-6 order-1 order-lg-2 p-3">
+
+            {% blocktrans asvar terms_desc %}Definición detallada del término de negocio.{% endblocktrans %}
+            {% trans "Término de Glosario" as terms_title %}
+            {% include "portal/includes/page_header_info.html" with title=terms_title info_id="termInfo" description=terms_desc %}
+
+            <div class="mb-3">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb small mb-2">
+                        <li class="breadcrumb-item"><a href="{% url 'inicio' %}" class="text-decoration-none text-body-secondary"><i class="bi bi-house"></i> Inicio</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'glossary_list' %}" class="text-decoration-none text-body-secondary">Glosarios</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'glossary_detail' glossary.id %}" class="text-decoration-none text-body-secondary">{{ glossary.name }}</a></li>
+                        {% if term.parent %}
+                            <li class="breadcrumb-item"><a href="{% url 'glossary_term_detail' term.parent.id %}" class="text-decoration-none text-body-secondary">{{ term.parent.name }}</a></li>
+                        {% endif %}
+                        <li class="breadcrumb-item active" aria-current="page">{{ term.name }}</li>
+                    </ol>
+                </nav>
+
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-tag fs-3 text-secondary"></i>
+                    <h1 class="h3 mb-0 fw-bold">{{ term.name }}</h1>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-4">Definición</h6>
+                    <p class="mb-0">
+                        {{ term.definition|default:"Sin definición." }}
+                    </p>
+                </div>
+            </div>
+
+            {% if child_terms %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-0">
+                    <h6 class="fw-bold p-3 mb-0 border-bottom">Sub-términos</h6>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <tbody>
+                                {% for child in child_terms %}
+                                    <tr>
+                                        <td>
+                                            <a href="{% url 'glossary_term_detail' child.id %}"
+                                               class="fw-semibold text-decoration-none">
+                                                {{ child.name }}
+                                            </a>
+                                        </td>
+                                        <td class="text-body-secondary">{{ child.definition }}</td>
+                                        <td>
+                                            {% if child.status == "APPROVED" %}
+                                                <span class="badge rounded-pill bg-success-subtle text-success">✓ Aprobado</span>
+                                            {% elif child.status == "DRAFT" %}
+                                                <span class="badge rounded-pill bg-warning-subtle text-warning">Borrador</span>
+                                            {% else %}
+                                                <span class="badge rounded-pill bg-secondary-subtle text-secondary">Obsoleto</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+
+        <!-- RIGHT ASIDE: Metadata -->
+        <aside class="col-12 col-lg-2 order-2 order-lg-3 bg-body-tertiary border-start p-3 m-0">
+
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3">Estado</h6>
+                    {% if term.status == "APPROVED" %}
+                        <span class="badge rounded-pill bg-success-subtle text-success">✓ Aprobado</span>
+                    {% elif term.status == "DRAFT" %}
+                        <span class="badge rounded-pill bg-warning-subtle text-warning">Borrador</span>
+                    {% else %}
+                        <span class="badge rounded-pill bg-secondary-subtle text-secondary">Obsoleto</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3">Glosario Padre</h6>
+                    <a href="{% url 'glossary_detail' glossary.id %}" class="text-decoration-none">
+                        <span class="badge bg-primary-subtle text-primary">
+                            {{ glossary.name }}
+                        </span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3">Términos Relacionados</h6>
+                    {% if terms %}
+                        <ul class="list-unstyled mb-0 small">
+                        {% for sibling in terms %}
+                            {% if sibling.id != term.id %}
+                                <li class="mb-1"><a href="{% url 'glossary_term_detail' sibling.id %}" class="text-decoration-none">{{ sibling.name }}</a></li>
+                            {% endif %}
+                        {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-body-secondary small mb-0">No hay términos relacionados</p>
+                    {% endif %}
+                </div>
+            </div>
+
+        </aside>
+    </div>
+</section>
+{% endblock %}

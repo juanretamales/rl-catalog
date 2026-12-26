@@ -1,0 +1,156 @@
+{% extends "panel/base.html" %}
+
+{% block title %}Adjuntos - {{ datasource.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="page-shell" style="max-width: 1200px; margin: 0 auto;">
+
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'panel_home' %}"><i class="bi bi-house"></i> Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'panel_datasources' %}">DataSources</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'panel_datasource_detail' datasource.code %}">{{ datasource.name }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Adjuntos</li>
+            </ol>
+        </nav>
+
+        <h2>Adjuntos de {{ datasource.name }}</h2>
+        <a href="{% url 'panel_datasource_detail' datasource.code %}" class="btn btn-outline-secondary btn-sm mb-4"><i class="bi bi-arrow-left"></i> Volver al panel</a>
+        <a href="{% url 'panel_datasource_attachment_create' datasource.code %}" class="btn btn-primary btn-sm mb-4 float-end"><i class="bi bi-plus"></i> Nuevo Adjunto</a>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-paperclip"></i> Archivos y Enlaces Adjuntos</h5>
+            </div>
+            <div class="card-body">
+                {% if attachments %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Título</th>
+                                    <th>Tipo</th>
+                                    <th>Propósito</th>
+                                    <th>Recurso</th>
+                                    <th>Creado por</th>
+                                    <th>Versiones</th>
+                                    <th class="text-end">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            {% for attachment in attachments %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ attachment.title }}</strong>
+                                        {% if attachment.description %}
+                                        <br><small class="text-muted">{{ attachment.description|truncatechars:50 }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ attachment.get_kind_display }}</td>
+                                    <td>{{ attachment.get_purpose_display }}</td>
+                                    <td>
+                                        {% if attachment.file %}
+                                            {% if attachment.attachment_code %}
+                                                <a href="{% url 'panel_datasource_attachment_canonical' datasource.code attachment.attachment_code 'latest' %}" target="_blank" class="badge bg-info text-decoration-none">
+                                                    <i class="bi bi-download"></i> Descargar ({{ attachment.size_bytes|default:0|filesizeformat }})
+                                                </a>
+                                            {% else %}
+                                                <span class="badge bg-secondary"><i class="bi bi-hourglass-split"></i> Código pendiente</span>
+                                            {% endif %}
+                                        {% elif attachment.external_url %}
+                                            <a href="{{ attachment.external_url }}" target="_blank" class="badge bg-secondary text-decoration-none">
+                                                <i class="bi bi-box-arrow-up-right"></i> Enlace Externo
+                                            </a>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ attachment.created_by.username }}</td>
+                                    <td>
+                                        <div class="d-flex flex-row align-items-center gap-2 flex-wrap">
+                                            <button type="button" onclick="toggleVersions('{{ attachment.attachment_code }}', '{% url 'panel_datasource_attachment_versions' datasource.code attachment.attachment_code %}')" class="btn btn-sm btn-outline-info text-nowrap" title="Ver versiones" id="btn-versions-{{ attachment.attachment_code }}">
+                                                ▶ Ver ({{ attachment.version_count }})
+                                            </button>
+                                            <a href="{% url 'panel_datasource_attachment_new_version' datasource.code attachment.attachment_code %}" class="btn btn-sm btn-outline-success text-nowrap" title="Nueva versión">
+                                                <i class="bi bi-file-earmark-plus"></i> Nueva versión
+                                            </a>
+                                        </div>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="d-flex flex-row align-items-center justify-content-end gap-2 flex-wrap">
+                                            <a href="{% url 'panel_datasource_attachment_edit' datasource.code attachment.id %}" class="btn btn-sm btn-outline-primary" title="Editar">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <form method="post" action="{% url 'panel_datasource_attachment_delete' datasource.code attachment.id %}" class="m-0" onsubmit="return confirm('¿Estás seguro de eliminar este adjunto?');">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No hay adjuntos registrados para este DataSource.</p>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleVersions(attachmentCode, url) {
+    const rowId = `versions-row-${attachmentCode}`;
+    const btnId = `btn-versions-${attachmentCode}`;
+    const btn = document.getElementById(btnId);
+    let row = document.getElementById(rowId);
+
+    if (row && row.style.display !== 'none') {
+        row.style.display = 'none';
+        btn.innerHTML = btn.innerHTML.replace('▼', '▶');
+        return;
+    }
+
+    document.querySelectorAll('.versions-row').forEach(r => {
+        r.style.display = 'none';
+    });
+    document.querySelectorAll('[id^="btn-versions-"]').forEach(b => {
+        b.innerHTML = b.innerHTML.replace('▼', '▶');
+    });
+
+    if (row) {
+        row.style.display = 'table-row';
+        btn.innerHTML = btn.innerHTML.replace('▶', '▼');
+        return;
+    }
+
+    const tr = document.createElement('tr');
+    tr.id = rowId;
+    tr.className = 'versions-row bg-body-tertiary';
+    tr.innerHTML = `<td colspan="7" class="p-0"><div class="p-3 text-center"><div class="spinner-border text-primary spinner-border-sm" role="status"></div> Cargando versiones...</div></td>`;
+    
+    const currentTr = btn.closest('tr');
+    currentTr.parentNode.insertBefore(tr, currentTr.nextSibling);
+    btn.innerHTML = btn.innerHTML.replace('▶', '▼');
+
+    fetch(url, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.text())
+    .then(html => {
+        tr.innerHTML = `<td colspan="7" class="p-0"><div class="p-3 shadow-inner collapse show" id="collapse-${attachmentCode}">${html}</div></td>`;
+    })
+    .catch(error => {
+        tr.innerHTML = `<td colspan="7" class="p-0"><div class="p-3 text-danger">Error al cargar las versiones.</div></td>`;
+    });
+}
+</script>
+{% endblock %}

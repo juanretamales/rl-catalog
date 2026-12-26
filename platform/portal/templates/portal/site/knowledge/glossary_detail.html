@@ -1,0 +1,257 @@
+{% extends "portal/base.html" %}
+{% load i18n %}{% block title %}Glosarios | RL Catalog{% endblock %}
+
+{% block content %}
+<section class="m-0 p-0 h-100">
+
+    <div class="row g-4 m-0 p-0 h-100">
+        {% include "portal/includes/sidebar.html" %}
+
+        <aside class="col-lg-2 d-none d-lg-block border-end bg-body p-3 m-0">
+            <h6 class="fw-bold mb-3">Glosario</h6>
+
+            <div class="list-group list-group-flush">
+                {% for item in glossaries %}
+                    <a href="{% url 'glossary_detail' item.id %}"
+                       class="list-group-item list-group-item-action border-0 rounded mb-1
+                              {% if glossary and item.id == glossary.id %}active{% endif %}">
+                        <i class="bi bi-journal-text me-2"></i>
+                        <span class="text">{{ item.name }}</span>
+                    </a>
+                {% empty %}
+                    <div class="text-muted small">
+                        No hay glosarios.
+                    </div>
+                {% endfor %}
+            </div>
+        </aside>
+
+        <div class="col-lg-6 p-3">
+
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'inicio' %}" class="text-decoration-none text-body-secondary"><i class="bi bi-house"></i> Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'glossary_list' %}" class="text-decoration-none text-body-secondary">Glosarios</a></li>
+                    {% if glossary %}
+                    <li class="breadcrumb-item active" aria-current="page">{{ glossary.name }}</li>
+                    {% endif %}
+                </ol>
+            </nav>
+
+            {% blocktrans asvar glossaries_desc %}Agrupan términos de negocio, definiciones y conceptos para estandarizar el vocabulario organizacional.{% endblocktrans %}
+            {% trans "Glosarios de Negocio" as glossaries_title %}
+            {% include "portal/includes/page_header_info.html" with title=glossaries_title info_id="glossariesInfo" description=glossaries_desc %}
+
+            {% if glossary %}
+                <div class="mb-3">
+                    <div class="text-muted small">Glossaries</div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-journal-bookmark fs-3 text-secondary"></i>
+                        <h1 class="h3 mb-0 fw-bold">{{ glossary.name }}</h1>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body">
+                        <ul class="nav nav-tabs border-0">
+                            <li class="nav-item">
+                                <span class="nav-link active fw-semibold">
+                                    Términos
+                                    <span class="badge bg-primary ms-1">{{ terms|length }}</span>
+                                </span>
+                            </li>
+                            <li class="nav-item">
+                                <span class="nav-link text-muted">
+                                    Feed de actividades y tareas
+                                    <span class="badge bg-body-tertiary text-body-secondary border ms-1">0</span>
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-4">Descripción</h6>
+                        <p class="mb-0">
+                            {{ glossary.description|default:"Sin descripción." }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-0">
+
+                        <div class="p-3 border-bottom bg-body">
+                            <form method="get" class="d-flex flex-column flex-md-row justify-content-md-end gap-2">
+                                <label for="glossarySearchInput" class="visually-hidden">Buscar términos</label>
+                                <input id="glossarySearchInput"
+                                       type="text"
+                                       name="q"
+                                       value="{{ request.GET.q }}"
+                                       class="form-control form-control-sm flex-md-grow-1 flex-lg-grow-0"
+                                       style="min-width: 0;"
+                                       placeholder="Buscar términos">
+
+                                <select name="status" class="form-select form-select-sm">
+                                    <option value="">Estado</option>
+                                    <option value="DRAFT" {% if request.GET.status == "DRAFT" %}selected{% endif %}>
+                                        Borrador
+                                    </option>
+                                    <option value="APPROVED" {% if request.GET.status == "APPROVED" %}selected{% endif %}>
+                                        Aprobado
+                                    </option>
+                                    <option value="DEPRECATED" {% if request.GET.status == "DEPRECATED" %}selected{% endif %}>
+                                        Obsoleto
+                                    </option>
+                                </select>
+
+                                <button class="btn btn-sm btn-primary">
+                                    Filtrar
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="table-responsive w-100" style="overflow-x: auto;">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Términos</th>
+                                        <th>Descripción</th>
+                                        <th>Estado</th>
+                                        <th>Propietarios</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for term in terms %}
+                                        <tr>
+                                            <td>
+                                                <a href="{% url 'glossary_term_detail' term.id %}"
+                                                   class="fw-semibold text-decoration-none">
+                                                    {{ term.name }}
+                                                </a>
+                                            </td>
+
+                                            <td class="text-muted">
+                                                {{ term.definition }}
+                                            </td>
+
+                                            <td>
+                                                {% if term.status == "APPROVED" %}
+                                                    <span class="badge rounded-pill bg-success-subtle text-success">
+                                                        ✓ Aprobado
+                                                    </span>
+                                                {% elif term.status == "DRAFT" %}
+                                                    <span class="badge rounded-pill bg-warning-subtle text-warning">
+                                                        Borrador
+                                                    </span>
+                                                {% else %}
+                                                    <span class="badge rounded-pill bg-secondary-subtle text-secondary">
+                                                        Obsoleto
+                                                    </span>
+                                                {% endif %}
+                                            </td>
+
+                                            <td>
+                                                {% if term.owner %}
+                                                    <span class="badge rounded-pill bg-primary-subtle text-primary">
+                                                        {{ term.owner.username|first|upper }}
+                                                    </span>
+                                                {% else %}
+                                                    <span class="text-muted small">Sin propietario</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% empty %}
+                                        <tr>
+                                            <td colspan="4" class="text-center py-5 bg-body-tertiary">
+                                                <i class="bi bi-search display-6 text-body-secondary mb-3 d-block"></i>
+                                                <p class="text-body-secondary mb-0">No hay términos en este glosario bajo estos filtros.</p>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+            {% else %}
+                <div class="text-center py-5 bg-body-tertiary border rounded shadow-sm">
+                    <i class="bi bi-journal-x display-4 text-body-secondary mb-3 d-block"></i>
+                    <h4 class="text-body-secondary">No se encontraron glosarios</h4>
+                    <p class="text-body-secondary mb-0">No existen glosarios registrados en la plataforma.</p>
+                </div>
+            {% endif %}
+
+        </div>
+
+        <aside class="col-lg-2 d-none d-lg-block bg-body-tertiary border-start p-3 m-0">
+
+            {% if glossary %}
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-3">Dominios</h6>
+
+                        {% if glossary.domain %}
+                            <span class="badge bg-primary-subtle text-primary">
+                                {{ glossary.domain.name }}
+                            </span>
+                        {% else %}
+                            <p class="text-muted small mb-0">No hay Dominios</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-3">Propietarios</h6>
+
+                        {% if glossary.owner %}
+                            <span class="badge rounded-pill bg-primary-subtle text-primary">
+                                {{ glossary.owner.username|first|upper }}
+                            </span>
+                            <span class="small text-muted ms-1">
+                                {{ glossary.owner.get_full_name|default:glossary.owner.username }}
+                            </span>
+                        {% else %}
+                            <p class="text-muted small mb-0">Sin propietario</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-3">Organización</h6>
+
+                        {% if glossary.organization %}
+                            <p class="mb-0 small">{{ glossary.organization.name }}</p>
+                        {% else %}
+                            <p class="text-muted small mb-0">Sin organización</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-3">Etiquetas</h6>
+
+                        {% if glossary.visibility_level %}
+                            <span class="badge bg-body border text-body-secondary">
+                                {{ glossary.visibility_level.name }}
+                            </span>
+                        {% else %}
+                            <span class="badge bg-body border text-body-secondary">
+                                Sin visibilidad definida
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+
+        </aside>
+    </div>
+</section>
+{% endblock %}

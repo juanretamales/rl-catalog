@@ -1,0 +1,92 @@
+{% extends "panel/base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-gear text-primary"></i> Artefactos</h2>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" class="d-flex w-100" style="max-width: 520px;">
+            <label for="panelArtifactSearch" class="visually-hidden">Buscar por código o nombre</label>
+            <input id="panelArtifactSearch" type="text" name="search" class="form-control me-2" placeholder="Buscar por código o nombre..." value="{{ search }}">
+            <button type="submit" class="btn btn-brand" aria-label="Buscar"><i class="bi bi-search"></i></button>
+            {% if search %}
+            <a href="?" class="btn btn-outline-secondary ms-2"><i class="bi bi-x-lg"></i></a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Tipo</th>
+                        <th>Estado</th>
+                        <th>Responsable</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for artifact in artifacts %}
+                    <tr>
+                        <td><code>{{ artifact.code }}</code></td>
+                        <td>{{ artifact.name }}</td>
+                        <td>{{ artifact.get_artifact_type_display }}</td>
+                        <td>
+                            <span class="badge bg-secondary">{{ artifact.get_status_display }}</span>
+                        </td>
+                        <td>
+                            {% if artifact.owner %}{{ artifact.owner.get_full_name|default:artifact.owner.username }}{% else %}<span class="text-muted">-</span>{% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{% url 'artifact_detail' artifact.pk %}" class="btn btn-sm btn-outline-info" target="_blank" title="Ver en Site"><i class="bi bi-box-arrow-up-right"></i></a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">No se encontraron Artefactos.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% if artifacts.has_other_pages %}
+    <div class="card-footer bg-body-tertiary">
+        {% if artifacts.paginator.num_pages > 1 %}
+        <nav aria-label="Paginación de Artefactos" class="p-3">
+            <ul class="pagination justify-content-center mb-0">
+                {% if artifacts.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ artifacts.previous_page_number }}">Anterior</a>
+                    </li>
+                {% endif %}
+
+                {% for num in artifacts.paginator.page_range %}
+                    {% if artifacts.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% elif num > artifacts.number|add:'-3' and num < artifacts.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ num }}">{{ num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if artifacts.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ artifacts.next_page_number }}">Siguiente</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

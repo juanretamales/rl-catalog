@@ -1,0 +1,219 @@
+{% extends "panel/base.html" %}
+
+{% block title %}Gobernanza - {{ datasource.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="page-shell" style="max-width: 1200px; margin: 0 auto;">
+
+        <h2>Gobernanza de {{ datasource.name }}</h2>
+        <a href="{% url 'panel_datasource_detail' datasource.code %}" class="btn btn-outline-secondary btn-sm mb-4"><i class="bi bi-arrow-left"></i> Volver al panel</a>
+        <a href="{% url 'datasource_detail' datasource.code %}" class="btn btn-outline-info btn-sm mb-4" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Ver Site</a>
+
+        {% if form %}
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-body-tertiary">
+                <h5 class="mb-0"><i class="bi bi-person-plus"></i> Asignar Responsable</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'panel_datasource_governance' datasource.code %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="grant">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">{{ form.user.label }}</label>
+                            {{ form.user }}
+                            <div class="text-danger small">{{ form.user.errors }}</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">{{ form.role.label }}</label>
+                            {{ form.role }}
+                            <div class="text-danger small">{{ form.role.errors }}</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">{{ form.valid_from.label }}</label>
+                            {{ form.valid_from }}
+                            <div class="text-danger small">{{ form.valid_from.errors }}</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">{{ form.valid_until.label }}</label>
+                            {{ form.valid_until }}
+                            <div class="text-danger small">{{ form.valid_until.errors }}</div>
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label fw-bold">{{ form.reason.label }}</label>
+                            {{ form.reason }}
+                            <div class="text-danger small">{{ form.reason.errors }}</div>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary">Asignar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-body-tertiary">
+                <h5 class="mb-0"><i class="bi bi-shield-check"></i> Responsables Asignados</h5>
+            </div>
+            <div class="card-body">
+                {% if assignments %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Rol</th>
+                                    <th>Usuario</th>
+                                    <th>Vigencia</th>
+                                    <th>Observación</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for assignment in assignments %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ assignment.role.name }}</strong>
+                                            {% if assignment.role.description %}
+                                                <i class="bi bi-info-circle text-muted ms-1" data-bs-toggle="tooltip" title="{{ assignment.role.description }}"></i>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <strong>{{ assignment.user.username }}</strong>
+                                            {% if assignment.user.first_name or assignment.user.father_lastname %}
+                                                <span class="text-muted small d-block">{{ assignment.user.first_name }} {{ assignment.user.father_lastname }}</span>
+                                            {% endif %}
+                                            <span class="text-muted small d-block">{{ assignment.user.email }}</span>
+                                        </td>
+                                        <td>
+                                            <small>
+                                                Desde: {{ assignment.valid_from|date:"d M Y" }}
+                                                <br>
+                                                Hasta: {% if assignment.valid_until %}{{ assignment.valid_until|date:"d M Y" }}{% else %}Indefinida{% endif %}
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <span class="text-muted small">{{ assignment.reason|default:"-" }}</span>
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'panel_datasource_governance_edit' datasource.code assignment.id %}" class="btn btn-outline-primary btn-sm me-1" title="Editar Vigencia u Observaciones">
+                                                <i class="bi bi-pencil"></i> Editar
+                                            </a>
+                                            <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#revokeModal{{ assignment.id }}" title="Revocar Responsabilidad">
+                                                <i class="bi bi-x-circle"></i> Revocar
+                                            </button>
+                                            
+                                            <!-- Modal de Revocación -->
+                                            <div class="modal fade" id="revokeModal{{ assignment.id }}" tabindex="-1" aria-labelledby="revokeModalLabel{{ assignment.id }}" aria-hidden="true">
+                                                <div class="modal-dialog">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title" id="revokeModalLabel{{ assignment.id }}">Confirmar Revocación</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                        </div>
+                                                        <div class="modal-body text-wrap text-start">
+                                                            <p>¿Está seguro de que desea revocar la siguiente responsabilidad?</p>
+                                                            <ul class="mb-3">
+                                                                <li><strong>Usuario:</strong> {{ assignment.user.username }}</li>
+                                                                <li><strong>Rol:</strong> {{ assignment.role.name }}</li>
+                                                            </ul>
+                                                            <!--  <div class="alert alert-warning py-2 mb-0">
+                                                                <small><i class="bi bi-info-circle-fill me-1"></i> Esta acción es una <strong>revocación lógica</strong>. Solo afect.</small>
+                                                            </div> -->
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                                            <form method="post" action="{% url 'panel_datasource_governance' datasource.code %}" class="d-inline">
+                                                                {% csrf_token %}
+                                                                <input type="hidden" name="action" value="revoke">
+                                                                <input type="hidden" name="assignment_id" value="{{ assignment.id }}">
+                                                                <input type="hidden" name="reason" value="Revocación manual desde panel administrativo.">
+                                                                <button type="submit" class="btn btn-danger">
+                                                                    <i class="bi bi-x-circle"></i> Revocar
+                                                                </button>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">Sin responsables asignados actualmente.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Historial de Gobernanza -->
+        <div class="card shadow-sm mt-4">
+            <div class="card-header bg-body-tertiary">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Historial de Gobernanza</h5>
+            </div>
+            <div class="card-body">
+                {% if inactive_assignments %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Rol</th>
+                                    <th>Usuario</th>
+                                    <th>Vigencia</th>
+                                    <th>Asignado por</th>
+                                    <th>Revocado por/Fecha</th>
+                                    <th>Motivo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for assignment in inactive_assignments %}
+                                    <tr>
+                                        <td><span class="badge bg-secondary">{{ assignment.role.name }}</span></td>
+                                        <td>
+                                            <strong>{{ assignment.user.username }}</strong>
+                                        </td>
+                                        <td>
+                                            <small class="d-block text-nowrap">
+                                                <strong class="text-muted">Desde:</strong> {{ assignment.valid_from|date:"d M Y" }}
+                                            </small>
+                                            <small class="d-block text-nowrap">
+                                                <strong class="text-muted">Hasta:</strong> {% if assignment.valid_until %}{{ assignment.valid_until|date:"d M Y" }}{% else %}-{% endif %}
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">{{ assignment.assigned_by.username|default:"Sistema" }}</small>
+                                        </td>
+                                        <td>
+                                            {% if assignment.revoked_at %}
+                                                <small>
+                                                    {{ assignment.revoked_by.username|default:"Sistema" }}<br>
+                                                    <span class="text-muted">{{ assignment.revoked_at|date:"d M Y, H:i" }}</span>
+                                                </small>
+                                            {% else %}
+                                                <span class="badge bg-warning text-dark">Expirado</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">{{ assignment.reason|default:"No registrado" }}</small>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-clock-history fs-2 d-block mb-2"></i>
+                        <p class="mb-0">No hay historial de responsables inactivos.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

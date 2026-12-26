@@ -1,0 +1,95 @@
+{% extends 'portal/base.html' %}
+
+{% block title %}Detalle de Solicitud | RL Catalog{% endblock %}
+
+{% block content %}
+<section class="m-0 p-0">
+    <div class="row g-4 m-0 p-0">
+        {% include "portal/includes/sidebar.html" %}
+
+        <div class="col-12 col-lg-10 p-3">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'inicio' %}">Inicio</a></li>
+                    <li class="breadcrumb-item text-body-secondary">Acceso</li>
+                    <li class="breadcrumb-item"><a href="{% url 'servicedesk:request_list' %}" class="text-decoration-none">Mis solicitudes</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Solicitud #{{ request_obj.id }}</li>
+                </ol>
+            </nav>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 text-body">Solicitud #{{ request_obj.id }} - {{ request_obj.datasource.name }}</h1>
+                <a href="{% url 'servicedesk:request_list' %}" class="btn btn-outline-soft btn-sm">Volver</a>
+            </div>
+
+            <div class="card-soft p-4 mb-4">
+        <div>
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Solicitante:</strong> {{ request_obj.requester.username }}</p>
+                    <p><strong>Nivel Solicitado:</strong> {{ request_obj.get_requested_level_display }}</p>
+                    <p><strong>Estado:</strong> <span class="badge bg-info">{{ request_obj.get_status_display }}</span></p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Fecha de Creación:</strong> {{ request_obj.created_at|date:"d/m/Y H:i" }}</p>
+                    {% if request_obj.reviewed_by %}
+                        <p><strong>Revisado por:</strong> {{ request_obj.reviewed_by.username }} el {{ request_obj.reviewed_at|date:"d/m/Y H:i" }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            <hr>
+            <h6>Justificación:</h6>
+            <div class="p-3 bg-body-tertiary border rounded mb-3">
+                {{ request_obj.justification|linebreaks }}
+            </div>
+            
+            {% if request_obj.review_comment %}
+            <h6>Comentario de Revisión:</h6>
+            <div class="p-3 bg-body-tertiary border rounded border-start border-4 border-info">
+                {{ request_obj.review_comment|linebreaks }}
+            </div>
+            {% endif %}
+
+            {% if request_obj.provisioned_account %}
+            <h6>Cuenta Externa Asignada:</h6>
+            <div class="p-3 bg-body-tertiary border rounded border-start border-4 border-success mb-3">
+                {{ request_obj.provisioned_account }}
+            </div>
+            {% endif %}
+
+            {% if can_review %}
+            <hr>
+            <h5 class="text-warning">Revisar Solicitud</h5>
+            <form method="post" class="mt-3">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Acción</label>
+                    <div>
+                        {% for radio in form.action %}
+                        <div class="form-check form-check-inline">
+                            {{ radio.tag }}
+                            <label class="form-check-label" for="{{ radio.id_for_label }}">
+                                {{ radio.choice_label }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Cuenta Externa (Opcional, si aprueba)</label>
+                    {{ form.provisioned_account }}
+                    <div class="form-text">Si provees acceso externo, anota aquí la cuenta o email habilitado.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Comentario (Opcional)</label>
+                    {{ form.review_comment }}
+                </div>
+                <button type="submit" class="btn btn-brand">Procesar Solicitud</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

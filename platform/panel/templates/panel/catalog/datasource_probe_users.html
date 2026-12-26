@@ -1,0 +1,141 @@
+{% extends "panel/base.html" %}
+
+{% block title %}Usuarios del Probe - {{ datasource.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="page-shell" style="max-width: 1200px; margin: 0 auto;">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>Gestión de Usuarios Externos: {{ datasource.name }}</h2>
+            <div>
+                <a href="{% url 'panel_datasource_detail' datasource.code %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Volver al panel</a>
+                <a href="{% url 'datasource_detail' datasource.code %}" class="btn btn-outline-info btn-sm" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Ver Site</a>
+            </div>
+        </div>
+
+        {% if messages %}
+            <div class="mb-3">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="alert alert-info mb-4">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            <strong>Sincronización del Probe:</strong> Esta pantalla muestra los usuarios que el RL Probe ha detectado con acceso al origen de datos subyacente. 
+            Puedes asignar manualmente cada cuenta externa a un usuario de RL Catalog o usar la herramienta de sugerencia flexible.
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-body-tertiary">
+                <h5 class="mb-0"><i class="bi bi-magic"></i> Sugerencia de Mapeo Automático</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'panel_datasource_probe_users' datasource.code %}" class="row gx-3 align-items-center">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="suggest">
+                    
+                    <div class="col-md-7">
+                        <label for="suggestFormatInput" class="form-label small fw-bold text-muted">Fórmula de Mapeo</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-braces"></i></span>
+                            <input id="suggestFormatInput" type="text" class="form-control" name="suggest_format" value="{{ suggest_format }}" placeholder="Ej: [nombre][1][apellido][:8] o [nombre][:6].[apellido][:8]">
+                        </div>
+                        <div class="form-text">
+                            Sintaxis: <code>[nombre]</code>, <code>[apellido]</code>, <code>[:N]</code> (primeras N letras). Ejemplo: <code>[nombre][:1][apellido][:8]</code>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label d-none d-md-block">&nbsp;</label>
+                        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-lightbulb"></i> Generar Sugerencias</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-body-tertiary d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-people"></i> Usuarios Observados ({{ probe_users|length }})</h5>
+                <form method="get" action="{% url 'panel_datasource_probe_users' datasource.code %}" class="m-0">
+                    <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-clockwise"></i> Recargar del Probe</button>
+                </form>
+            </div>
+            <div class="card-body">
+                {% if probe_users %}
+                    <form method="post" action="{% url 'panel_datasource_probe_users' datasource.code %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="save_mappings">
+                        
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Usuario (Probe)</th>
+                                        <th>Estado</th>
+                                        <th>1er Avistamiento</th>
+                                        <th>Últ. Avistamiento</th>
+                                        <th>Usuario RL Catalog Mapeado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for pu in probe_users %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ pu.probe_username }}</strong>
+                                                {% if not pu.is_active %}
+                                                    <br><small class="text-danger"><i class="bi bi-exclamation-triangle"></i> Ya no existe en origen</small>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if pu.first_seen_at == pu.last_seen_at %}
+                                                    <span class="badge bg-success">Nuevo</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary">Visto</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <small class="text-muted">{{ pu.first_seen_at|date:"d M Y, H:i" }}</small>
+                                            </td>
+                                            <td>
+                                                <small class="text-muted">{{ pu.last_seen_at|date:"d M Y, H:i" }}</small>
+                                            </td>
+                                            <td>
+                                                <select name="user_mapping_{{ pu.id }}" class="form-select form-select-sm {% if pu.suggested_user_id %}border-success bg-success-subtle{% endif %}">
+                                                    <option value="none">-- Sin asignar --</option>
+                                                    {% for du in rl_users %}
+                                                        <option value="{{ du.id }}" 
+                                                            {% if pu.user_id == du.id or pu.suggested_user_id == du.id %}selected{% endif %}>
+                                                            {{ du.username }} ({{ du.first_name }} {{ du.last_name }})
+                                                        </option>
+                                                    {% endfor %}
+                                                </select>
+                                                {% if pu.suggested_user_id and pu.user_id != pu.suggested_user_id %}
+                                                    <small class="text-success"><i class="bi bi-check-circle"></i> Sugerencia aplicada</small>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-end mt-3">
+                            <button type="submit" class="btn btn-success"><i class="bi bi-floppy"></i> Guardar Asignaciones</button>
+                        </div>
+                    </form>
+                {% else %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-person-slash fs-1 d-block mb-3"></i>
+                        <p class="mb-0">No se encontraron usuarios en el Probe para este DataSource.</p>
+                        <small>Asegúrate de que el Probe esté online y el target exista.</small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

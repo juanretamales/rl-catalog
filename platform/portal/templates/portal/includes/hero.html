@@ -1,0 +1,62 @@
+<section class="hero p-4 p-lg-5 mb-4 mb-lg-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="badge badge-primary mb-3">Catálogo Institucional de Datos e IA</span>
+            <h1 class="display-6 fw-bold mb-3">Descubre y gobierna los activos de datos de tu organización</h1>
+            <p class="lead text-soft mb-4">
+                Explora fuentes de datos, linaje, glosarios de negocio y niveles de acceso en un catálogo centralizado.
+            </p>
+
+            <form action="{% url 'global_search' %}" method="get" class="row g-2">
+                <div class="col-12 col-md-8">
+                    <label for="searchInput" class="visually-hidden">Buscar en el catálogo</label>
+                    <input id="searchInput" name="q" type="search" class="form-control" placeholder="Buscar por nombre, organización, dominio o término..." />
+                </div>
+                <div class="col-12 col-md-4 d-grid">
+                    <button class="btn btn-brand" type="submit">
+                        <i class="bi bi-search me-2"></i>Buscar
+                    </button>
+                </div>
+            </form>
+
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                {% for dd in data_domains %}
+                    <a href="{% url 'datasource_list'  %}?domain={{ dd.code }}" class="tag-link"><i class="bi {{dd.icon}}"></i> {{ dd.name }}</a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="row g-3">
+                <div class="col-6">
+                    <div class="hero-kpi p-3 h-100">
+                        <div class="text-soft small mb-1">Fuentes de datos</div>
+                        <div class="fs-2 fw-bold">{{count_datasets}}</div>
+                        <div class="small text-soft">Registrados y organizados</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="hero-kpi p-3 h-100">
+                        <div class="text-soft small mb-1">Organizaciones</div>
+                        <div class="fs-2 fw-bold">{{ count_organizations }}</div>
+                        <div class="small text-soft">Organizaciones y departamentos</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="hero-kpi p-3 h-100">
+                        <div class="text-soft small mb-1">Recursos</div>
+                        <div class="fs-2 fw-bold">{{count_attachments}}</div>
+                        <div class="small text-soft">JSON, CSV, Otros</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="hero-kpi p-3 h-100">
+                        <div class="text-soft small mb-1">Artefactos</div>
+                        <div class="fs-2 fw-bold">{{count_artifacts}}</div>
+                        <div class="small text-soft">Procesos y modelos</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

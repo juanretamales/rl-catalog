@@ -1,0 +1,84 @@
+{% extends "portal/base.html" %}
+
+{% block title %}{{ datadomain.name }} | RL Catalog{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'inicio' %}" class="text-decoration-none text-body-secondary"><i class="bi bi-house"></i> Inicio</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'datadomain_list' %}" class="text-decoration-none text-body-secondary">Dominios de Datos</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ datadomain.name }}</li>
+    </ol>
+</nav>
+
+<section class="mb-4">
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <div class="sidebar-card p-3 p-lg-4 mb-3">
+                <span class="badge text-bg-secondary m-2 w-100">{{ datadomain.code }}</span>
+                <h2 class="h4 fw-bold mb-3"><i class="bi {{ datadomain.icon }}"></i> {{ datadomain.name }}</h2>
+                <p>{{ datadomain.description }}</p>
+
+                {% if user.is_staff %}
+                    {% if datadomain.status == "ACTIVE" %}
+                        <span class="badge text-bg-primary w-100">{{ datadomain.status }}</span>
+                    {% elif datadomain.status == "INACTIVE" %}
+                        <span class="badge text-bg-warning w-100">{{ datadomain.status }}</span>
+                    {% elif datadomain.status == "DELETED" %}
+                        <span class="badge text-bg-danger w-100">{{ datadomain.status }}</span>
+                    {% else %}
+                        <span class="badge text-bg-secondary w-100">{{ datadomain.status }}</span>
+                    {% endif %}
+                {% endif %}
+
+                {% if parent_domain or child_domains %}
+                <hr class="border-secondary-subtle my-3">
+                <div class="organization-hierarchy">
+                    {% if parent_domain %}
+                    <div class="mb-3">
+                        <span class="d-block text-body-secondary small fw-bold text-uppercase mb-2">Dominio Superior</span>
+                        <a href="{% url 'datadomain_details' parent_domain.code %}" class="text-decoration-none text-body d-flex align-items-center gap-2">
+                            <i class="bi bi-arrow-90deg-up text-body-secondary"></i> {{ parent_domain.name }}
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    {% if child_domains %}
+                    <div>
+                        <span class="d-block text-body-secondary small fw-bold text-uppercase mb-2">Subdominios</span>
+                        <ul class="list-unstyled mb-0 d-grid gap-2">
+                            {% for child in child_domains %}
+                            <li>
+                                <a href="{% url 'datadomain_details' child.code %}" class="text-decoration-none text-body d-flex align-items-center gap-2">
+                                    <i class="bi bi-diagram-2 text-body-secondary"></i> {{ child.name }}
+                                </a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            {% include "portal/includes/filters.html" %}
+        </aside>
+
+        <div class="col-lg-9">
+            <div class="d-grid gap-3">
+                {% for ds in datasources %}
+                    {% include "portal/includes/datasource_card.html" with ds=ds %}
+                {% empty %}
+                    <div class="text-center py-5 bg-body-tertiary border rounded shadow-sm">
+                        <i class="bi bi-search display-4 text-body-secondary mb-3 d-block"></i>
+                        <h4 class="text-body-secondary">No se encontraron datasets</h4>
+                        <p class="text-body-secondary mb-0">Este dominio aún no tiene activos de datos publicados bajo estos filtros.</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% include "portal/includes/pagination.html" with page_obj=datasources pagination_label="Paginacion de datasets" %}
+        </div>
+    </div>
+</section>
+{% endblock %}

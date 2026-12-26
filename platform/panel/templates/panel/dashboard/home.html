@@ -1,0 +1,124 @@
+{% extends "panel/base.html" %}
+
+{% block title %}Dashboard - Panel de Administración{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item active" aria-current="page"><i class="bi bi-house"></i> Dashboard</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h2 fw-bold mb-1">Dashboard del Panel de Administración</h1>
+    <p class="text-soft mb-0">Gestiona el catálogo, taxonomías, usuarios y auditoría de RL Catalog.</p>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="card-soft p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="icon-box mb-3"><i class="bi bi-database"></i></div>
+                <h2 class="h5 fw-semibold">Data Sources</h2>
+                <p class="text-soft small mb-3">Administra fuentes de datos, estructuras, linaje y permisos.</p>
+            </div>
+            <div>
+                <a href="{% url 'panel_datasources' %}" class="btn btn-brand btn-sm">Ver Data Sources</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="card-soft p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="icon-box mb-3"><i class="bi bi-people"></i></div>
+                <h2 class="h5 fw-semibold">Usuarios</h2>
+                <p class="text-soft small mb-3">Gestionar usuarios del sistema y accesos.</p>
+            </div>
+            <div>
+                <a href="{% url 'panel_users' %}" class="btn btn-brand btn-sm">Ver Usuarios</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="card-soft p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="icon-box mb-3"><i class="bi bi-building"></i></div>
+                <h2 class="h5 fw-semibold">Organizaciones</h2>
+                <p class="text-soft small mb-3">Gestionar organizaciones y unidades institucionales.</p>
+            </div>
+            <div>
+                <a href="{% url 'panel_organizations' %}" class="btn btn-brand btn-sm">Ver Organizaciones</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="card-soft p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="icon-box mb-3"><i class="bi bi-globe2"></i></div>
+                <h2 class="h5 fw-semibold">Dominios de Datos</h2>
+                <p class="text-soft small mb-3">Gestionar dominios temáticos del catálogo.</p>
+            </div>
+            <div>
+                <a href="{% url 'panel_datadomains' %}" class="btn btn-brand btn-sm">Ver Dominios</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="card-soft p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="icon-box mb-3"><i class="bi bi-journal-bookmark"></i></div>
+                <h2 class="h5 fw-semibold">Glosarios</h2>
+                <p class="text-soft small mb-3">Gestionar glosarios y términos de negocio.</p>
+            </div>
+            <div>
+                <a href="{% url 'panel_glossaries' %}" class="btn btn-brand btn-sm">Ver Glosarios</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="card-soft p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="icon-box mb-3"><i class="bi bi-grid-3x3"></i></div>
+                <h2 class="h5 fw-semibold">Catálogos Base</h2>
+                <p class="text-soft small mb-3">Gestionar tipos de datos y niveles de visibilidad.</p>
+            </div>
+            <div>
+                <a href="{% url 'panel_datasourcetypes' %}" class="btn btn-brand btn-sm">Ver Tipos</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="card-soft p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="icon-box mb-3"><i class="bi bi-tags"></i></div>
+                <h2 class="h5 fw-semibold">Metadatos</h2>
+                <p class="text-soft small mb-3">Gestionar roles, etiquetas y licencias.</p>
+            </div>
+            <div>
+                <a href="{% url 'panel_tags' %}" class="btn btn-brand btn-sm">Ver Etiquetas</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="card-soft p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="icon-box mb-3"><i class="bi bi-shield-check"></i></div>
+                <h2 class="h5 fw-semibold">Auditoría</h2>
+                <p class="text-soft small mb-3">Revisar accesos y permisos del catálogo.</p>
+            </div>
+            <div>
+                <a href="{% url 'panel_audit_access' %}" class="btn btn-brand btn-sm">Ver Accesos</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

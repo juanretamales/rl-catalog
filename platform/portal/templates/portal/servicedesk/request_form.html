@@ -1,0 +1,52 @@
+{% extends 'portal/base.html' %}
+{% load i18n %}{% block title %}Nueva Solicitud | RL Catalog{% endblock %}
+
+{% block content %}
+<section class="m-0 p-0">
+    <div class="row g-4 m-0 p-0">
+        {% include "portal/includes/sidebar.html" %}
+
+        <div class="col-lg-10 p-3">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'inicio' %}">Inicio</a></li>
+                    <li class="breadcrumb-item text-muted">Acceso</li>
+                    <li class="breadcrumb-item active" aria-current="page">Nueva solicitud</li>
+                </ol>
+            </nav>
+
+            {% blocktrans asvar form_desc %}Permite iniciar una solicitud operativa relacionada con acceso, soporte o gestión del catálogo, según el flujo disponible.{% endblocktrans %}
+            {% if datasource %}
+                {% blocktrans with ds_name=datasource.name asvar form_title %}Solicitar Acceso a {{ ds_name }}{% endblocktrans %}
+            {% else %}
+                {% trans "Nueva Solicitud de Acceso" as form_title %}
+            {% endif %}
+            {% include "portal/includes/page_header_info.html" with title=form_title info_id="requestFormInfo" description=form_desc %}
+            
+            <div class="card shadow-sm">
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label fw-bold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                    <div class="form-text">{{ field.help_text }}</div>
+                    {% endif %}
+                    {% for error in field.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">Enviar Solicitud</button>
+                    <a href="{% if datasource %}{% url 'datasource_detail' datasource.code %}{% else %}{% url 'servicedesk:request_list' %}{% endif %}" class="btn btn-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+/* Dropdown */
+
+.dropdown-menu {
+    z-index: 1080;
+    background: var(--color-surface);
+    border-color: var(--color-border);
+    box-shadow: var(--shadow-soft);
+}
+
+.dropdown-item {
+    color: var(--color-text);
+}
+
+.dropdown-item:hover {
+    background: var(--color-surface-2);
+    color: var(--color-primary);
+}

@@ -1,0 +1,281 @@
+{% extends "panel/base.html" %}
+
+{% block title %}
+    {% if form_mode == 'create' %}Nuevo Adjunto - {{ artifact.name }}{% else %}Editar Adjunto - {{ artifact.name }}{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="page-shell" style="max-width: 800px; margin: 0 auto;">
+
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'panel_home' %}"><i class="bi bi-house"></i> Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'panel_artifacts' %}">Artifacts</a></li>
+                <li class="breadcrumb-item">{{ artifact.name }}</li>
+                <li class="breadcrumb-item"><a href="{% url 'panel_artifact_attachments' artifact.id %}">Adjuntos</a></li>
+                <li class="breadcrumb-item active" aria-current="page">
+                    {% if form_mode == 'edit' %}Editar adjunto
+                    {% elif form_mode == 'new_version' %}Nueva versión
+                    {% else %}Nuevo adjunto{% endif %}
+                </li>
+            </ol>
+        </nav>
+
+        <h2>
+            {% if form_mode == 'create' %}Agregar Adjunto
+            {% elif form_mode == 'new_version' %}Nueva Versión de Adjunto
+            {% else %}Editar Adjunto{% endif %}
+        </h2>
+        <p class="text-muted">Artifact: <strong>{{ artifact.name }}</strong></p>
+        
+        <div class="card shadow-sm mt-4">
+            <div class="card-body">
+                
+                <!-- SELECTOR DE TIPO -->
+                <div id="resource-type-selector" 
+                     {% if form_mode == 'create' and not has_errors %}
+                     style="display: block;"
+                     {% else %}
+                     style="display: none;"
+                     {% endif %}>
+                    <h5 class="text-center mb-4 mt-2">¿Qué deseas agregar?</h5>
+                    <div class="row px-md-5">
+                        <div class="col-md-6 mb-3">
+                            <button type="button" class="btn btn-outline-primary w-100 py-4 h-100" onclick="selectResourceType('file')">
+                                <i class="bi bi-file-earmark-arrow-up fs-1 d-block mb-2"></i>
+                                <span class="fw-bold fs-5">Archivo Local</span>
+                                <small class="d-block text-muted mt-2">Subir un documento, imagen, CSV, etc.</small>
+                            </button>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <button type="button" class="btn btn-outline-secondary w-100 py-4 h-100" onclick="selectResourceType('url')">
+                                <i class="bi bi-link-45deg fs-1 d-block mb-2"></i>
+                                <span class="fw-bold fs-5">Enlace Externo</span>
+                                <small class="d-block text-muted mt-2">Referenciar documentación en Wiki, Drive, etc.</small>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FORMULARIO UNIFICADO -->
+                <div id="attachment-form-container" 
+                     {% if form_mode == 'edit' or form_mode == 'new_version' or has_errors %}
+                     style="display: block;"
+                     {% else %}
+                     style="display: none;"
+                     {% endif %}>
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <input type="hidden" name="attachment_mode" id="attachment_mode" value="{{ attempted_type|default:'' }}">
+                        
+                        {% if form_mode == 'create' %}
+                        <div class="mb-3">
+                            <button type="button" class="btn btn-sm btn-link text-decoration-none px-0" onclick="showSelector()">
+                                <i class="bi bi-arrow-left"></i> Cambiar tipo de recurso
+                            </button>
+                        </div>
+                        {% endif %}
+
+                        {% if has_errors %}
+                            <div class="alert alert-danger mb-4">
+                                <strong><i class="bi bi-exclamation-triangle"></i> Hay errores en el formulario.</strong>
+                                {% if form.non_field_errors %}
+                                    <div class="mt-2">{{ form.non_field_errors }}</div>
+                                {% else %}
+                                    <div class="mt-2">Revisa los campos marcados en rojo a continuación.</div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                        <!-- CAMPOS CONDICIONALES -->
+                        <div id="field-file-container" class="row mb-4 bg-body-tertiary rounded p-3 border"
+                             {% if attempted_type == 'url' %}
+                             style="display: none;"
+                             {% else %}
+                             style="display: block;"
+                             {% endif %}>
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold text-primary" for="id_file"><i class="bi bi-file-earmark-arrow-up"></i> Archivo local</label>
+                                {% if form_mode == 'edit' and attachment and attachment.file %}
+                                    <div class="mb-2">
+                                        <small class="text-muted">Archivo actual: <a href="{% url 'panel_artifact_attachment_canonical' artifact.id attachment.attachment_code 'latest' %}" target="_blank">{{ attachment.original_name }}</a></small>
+                                    </div>
+                                {% endif %}
+                                {% if form.file %}
+                                    {{ form.file }}
+                                    {% if form.file.errors %}<div class="text-danger small">{{ form.file.errors }}</div>{% endif %}
+                                {% else %}
+                                    <input type="file" name="file" class="form-control" id="id_file">
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div id="field-url-container" class="row mb-4 bg-body-tertiary rounded p-3 border"
+                             {% if attempted_type == 'url' %}
+                             style="display: block;"
+                             {% else %}
+                             style="display: none;"
+                             {% endif %}>
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold text-secondary" for="id_external_url"><i class="bi bi-link-45deg"></i> URL externa</label>
+                                {% if form.external_url %}
+                                    {{ form.external_url }}
+                                    {% if form.external_url.errors %}<div class="text-danger small">{{ form.external_url.errors }}</div>{% endif %}
+                                {% else %}
+                                    <input type="url" name="external_url" class="form-control" id="id_external_url" placeholder="Ej: https://docs.example.com/diccionario">
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- CAMPOS COMUNES -->
+                        <div class="row mb-3 mt-4">
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold">{{ form.title.label }}</label>
+                                {{ form.title }}
+                                {% if form.title.errors %}<div class="text-danger small">{{ form.title.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">{{ form.attachment_code.label }}</label>
+                                {{ form.attachment_code }}
+                                {% if form.attachment_code.help_text %}<small class="text-muted d-block">{{ form.attachment_code.help_text }}</small>{% endif %}
+                                {% if form.attachment_code.errors %}<div class="text-danger small">{{ form.attachment_code.errors }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">{{ form.version_label.label }}</label>
+                                {{ form.version_label }}
+                                {% if form.version_label.help_text %}<small class="text-muted d-block">{{ form.version_label.help_text }}</small>{% endif %}
+                                {% if form.version_label.errors %}<div class="text-danger small">{{ form.version_label.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">{{ form.purpose.label }}</label>
+                                {{ form.purpose }}
+                                {% if form.purpose.errors %}<div class="text-danger small">{{ form.purpose.errors }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">{{ form.status.label }}</label>
+                                {{ form.status }}
+                                {% if form.status.errors %}<div class="text-danger small">{{ form.status.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold">{{ form.description.label }}</label>
+                                {{ form.description }}
+                                {% if form.description.errors %}<div class="text-danger small">{{ form.description.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        {% if form_mode == 'new_version' %}
+                        <div class="row mb-4 bg-body-tertiary rounded p-3 border border-warning">
+                            <div class="col-md-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="mark_obsolete" id="mark_obsolete" value="1">
+                                    <label class="form-check-label fw-bold text-danger" for="mark_obsolete">
+                                        Marcar versión anterior como OBSOLETA
+                                    </label>
+                                    <small class="d-block text-muted">Si seleccionas esto, la versión anterior cambiará su estado a Obsoleto.</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                            <a href="{% url 'panel_artifact_attachments' artifact.id %}" class="btn btn-secondary">Cancelar</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> 
+                                {% if form_mode == 'create' %}Crear Adjunto
+                                {% elif form_mode == 'new_version' %}Crear Nueva Versión
+                                {% else %}Guardar Cambios{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const selectorDiv = document.getElementById('resource-type-selector');
+    const formDiv = document.getElementById('attachment-form-container');
+    const fileFieldContainer = document.getElementById('field-file-container');
+    const urlFieldContainer = document.getElementById('field-url-container');
+    
+    const fileInput = document.getElementById('{{ form.file.id_for_label }}');
+    const urlInput = document.getElementById('{{ form.external_url.id_for_label }}');
+    const titleInput = document.getElementById('{{ form.title.id_for_label }}');
+
+    const formMode = '{{ form_mode }}';
+    const hasErrors = {% if has_errors %}true{% else %}false{% endif %};
+    const attemptedType = '{{ attempted_type|default:"" }}';
+    
+    if (hasErrors) {
+        if (attemptedType === 'file') {
+            selectorDiv.style.display = 'none';
+            formDiv.style.display = 'block';
+            fileFieldContainer.style.display = 'block';
+            urlFieldContainer.style.display = 'none';
+        } else if (attemptedType === 'url') {
+            selectorDiv.style.display = 'none';
+            formDiv.style.display = 'block';
+            fileFieldContainer.style.display = 'none';
+            urlFieldContainer.style.display = 'block';
+        } else {
+            selectorDiv.style.display = 'block';
+            formDiv.style.display = 'none';
+        }
+    }
+    
+    window.selectResourceType = function(type) {
+        selectorDiv.style.display = 'none';
+        formDiv.style.display = 'block';
+        document.getElementById('attachment_mode').value = type;
+        
+        if (type === 'file') {
+            fileFieldContainer.style.display = 'block';
+            urlFieldContainer.style.display = 'none';
+            if (urlInput) urlInput.value = ''; // limpiar URL
+        } else {
+            fileFieldContainer.style.display = 'none';
+            urlFieldContainer.style.display = 'block';
+            if (fileInput) fileInput.value = ''; // limpiar File
+        }
+    };
+
+    window.showSelector = function() {
+        selectorDiv.style.display = 'block';
+        formDiv.style.display = 'none';
+    };
+    
+    // Autocompletar título
+    if (fileInput && titleInput) {
+        fileInput.addEventListener('change', function() {
+            if (fileInput.files.length > 0 && !titleInput.value) {
+                let fileName = fileInput.files[0].name;
+                let nameWithoutExt = fileName.substring(0, fileName.lastIndexOf('.')) || fileName;
+                titleInput.value = nameWithoutExt;
+            }
+        });
+    }
+    
+    if (urlInput && titleInput) {
+        urlInput.addEventListener('blur', function() {
+            if (urlInput.value && !titleInput.value) {
+                titleInput.value = urlInput.value;
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

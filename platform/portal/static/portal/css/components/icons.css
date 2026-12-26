@@ -1,0 +1,38 @@
+/* Icon boxes */
+
+.icon-box {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.9rem;
+    display: inline-grid;
+    place-items: center;
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    color: var(--color-primary);
+    font-size: 1.15rem;
+}
+
+/* RL Catalog brand isotipo & orbital animation */
+.rl-brand-orbit .rl-orbit-nodes {
+    transform-origin: 32px 32px;
+    animation: rl-orbit-spin 12s linear infinite;
+}
+
+.rl-brand-orbit--fast .rl-orbit-nodes {
+    animation-duration: 2.6s;
+}
+
+@keyframes rl-orbit-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rl-brand-orbit .rl-orbit-nodes {
+        animation: none;
+    }
+}

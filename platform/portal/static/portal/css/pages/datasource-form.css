@@ -1,0 +1,142 @@
+.page-shell {
+    max-width: 1700px;
+    margin: 0 auto;
+}
+
+.left-panel {
+    position: sticky;
+    top: 1rem;
+}
+
+.left-panel .card,
+.editor-card,
+.preview-panel {
+    border-radius: 1rem;
+    overflow: hidden;
+}
+
+.scroll-wrapper {
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.85rem;
+    padding: 0.75rem;
+    background: var(--bs-body-bg);
+}
+
+.field-scroll {
+    max-height: 190px;
+    overflow-y: auto;
+}
+
+.form-section-label {
+    font-size: 0.85rem;
+    color: var(--bs-secondary-color);
+    margin-bottom: 0.5rem;
+    display: block;
+    font-weight: 600;
+}
+
+.left-panel .form-control,
+.left-panel .form-select {
+    border-radius: 0.85rem;
+}
+
+.editor-card {
+    border: 1px solid var(--bs-border-color);
+    background: var(--bs-body-bg);
+}
+
+.editor-card + .editor-card {
+    margin-top: 1.5rem;
+}
+
+.editor-card .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.editor-wrapper {
+    min-width: 0;
+}
+
+.editor-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.btn-soft-preview {
+    border-radius: 0.75rem;
+}
+
+.preview-panel {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    width: 540px;
+    max-width: calc(100vw - 2rem);
+    height: calc(100vh - 2rem);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    z-index: 1080;
+    box-shadow: var(--shadow-panel);
+    transform: translateX(calc(100% + 2rem));
+    transition: transform 0.25s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.preview-panel.open {
+    transform: translateX(0);
+}
+
+.preview-panel-header {
+    padding: 1rem 1rem 0.85rem;
+    border-bottom: 1px solid var(--bs-border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    cursor: move;
+    user-select: none;
+}
+
+.preview-panel-body {
+    padding: 1rem;
+    overflow-y: auto;
+    flex: 1;
+    background: var(--bs-body-bg);
+}
+
+.preview-panel-content {
+    min-height: 100%;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.save-btn {
+    border-radius: 0.85rem;
+}
+
+@media (max-width: 1199.98px) {
+    .left-panel {
+        position: static;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .preview-panel {
+        width: calc(100vw - 1rem);
+        height: calc(100vh - 1rem);
+        top: 0.5rem;
+        right: 0.5rem;
+        max-width: none;
+        transform: translateX(calc(100% + 1.5rem));
+    }
+
+    .preview-panel.open {
+        transform: translateX(0);
+    }
+}

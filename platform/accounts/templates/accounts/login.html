@@ -1,0 +1,54 @@
+{% extends "accounts/auth_base.html" %}
+
+{% block title %}Iniciar sesión | RL Catalog{% endblock %}
+
+{% block auth_content %}
+<div class="text-center mb-4">
+    <div class="d-flex justify-content-center mb-3">
+        {% include "core/includes/brand_orbit.html" with size="72" %}
+    </div>
+    <h1 class="h4 fw-bold mb-1">Iniciar sesión</h1>
+    <p class="text-soft small mb-0">Accede al catálogo institucional de datos</p>
+</div>
+
+{% if form.non_field_errors %}
+<div class="alert alert-danger" role="alert">
+    {% for error in form.non_field_errors %}
+        <div>{{ error }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<form method="post" novalidate>
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="mb-3">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        <input
+            type="{{ field.field.widget.input_type|default:'text' }}"
+            name="{{ field.html_name }}"
+            id="{{ field.id_for_label }}"
+            value="{{ field.value|default_if_none:'' }}"
+            class="form-control{% if field.errors %} is-invalid{% endif %}"
+            {% if field.field.required %}required{% endif %}
+            {% if forloop.first %}autofocus{% endif %}
+        >
+        {% for error in field.errors %}
+            <div class="invalid-feedback">{{ error }}</div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+
+    <div class="d-grid mb-3">
+        <button type="submit" class="btn btn-brand">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Ingresar
+        </button>
+    </div>
+
+    <div class="text-center">
+        <a href="{% url 'accounts_password_reset' %}" class="text-soft small text-decoration-none">
+            ¿Olvidó su contraseña?
+        </a>
+    </div>
+</form>
+{% endblock %}

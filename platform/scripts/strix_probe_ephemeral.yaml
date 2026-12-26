@@ -1,0 +1,45 @@
+# Configuración efímera de rl-probe exclusiva para docker-compose.strix.yml
+probe:
+  id: probe-strix-ephemeral
+
+server:
+  listen_address: 0.0.0.0
+  port: 8080
+
+security:
+  allowed_sources:
+    - 127.0.0.1/32
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+    - 10.0.0.0/8
+  authentication:
+    mode: hmac-sha256
+    max_clock_skew_seconds: 300
+    keys:
+      - id: strix-key-1
+        algorithm: hmac-sha256
+        secret_env: STRIX_PROBE_HMAC_SECRET
+
+audit:
+  mode: metadata
+  failure_mode: fail_closed
+  archive_dir: /tmp/rl-probe-archive
+  log_dir: /tmp/rl-probe-logs
+  shadow_dir: /tmp/rl-probe-shadow
+
+targets:
+  - id: strix-ephemeral-pg
+    connector: postgresql
+    host: strix-postgres
+    port: 5432
+    database_env: STRIX_DB_NAME
+    user_env: STRIX_DB_USER
+    password_env: STRIX_DB_PASSWORD
+    scope:
+      mode: unrestricted
+    capabilities:
+      metadata: true
+      structures: true
+      fields: true
+      statistics: true
+      users: true

@@ -1,0 +1,37 @@
+{% extends "portal/base.html" %}
+{% load i18n %}{% block title %}Visibilidad | RL Catalog{% endblock %}
+
+{% block content %}
+<section class="m-0 p-0">
+    <div class="row g-4 m-0 p-0">
+        {% include "portal/includes/sidebar.html" %}
+
+        <div class="col-lg-10 p-3">
+            {% blocktrans asvar visibility_desc %}Controlan quién puede descubrir o visualizar un activo dentro del catálogo de datos.{% endblocktrans %}
+            {% trans "Niveles de Visibilidad" as visibility_title %}
+            {% include "portal/includes/page_header_info.html" with title=visibility_title info_id="visibilityInfo" description=visibility_desc %}
+            <div class="row g-3">
+                {% for obj in visibility_levels %}
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ obj.name }}</h5>
+                                <h6 class="card-subtitle mb-2 text-muted">{{ obj.get_code_display }}</h6>
+                                <p class="card-text small">{{ obj.description|default:"Sin descripción" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <div class="alert alert-light border">
+                            <i class="bi bi-info-circle me-2"></i>No se encontraron niveles de visibilidad.
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% include "portal/includes/pagination.html" with page_obj=visibility_levels pagination_label="Paginación de niveles de visibilidad" %}
+        </div>
+    </div>
+</section>
+{% endblock %}

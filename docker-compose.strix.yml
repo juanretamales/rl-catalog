@@ -1,0 +1,146 @@
+# ==============================================================================
+# RL Catalog Security Gate (OWASP ZAP / Strix) — Stack Efímero en Modo Dev / Pruebas
+# ==============================================================================
+# Uso (OWASP ZAP local sin LLM):
+#   1. Levantar plataforma + probe + BD efímera:
+#        docker compose -f docker-compose.strix.yml --env-file .env.strix up -d --wait
+#   2. Ejecutar auditoría OWASP ZAP (Web + OpenAPI):
+#        docker compose -f docker-compose.strix.yml --env-file .env.strix --profile zap run --rm zap
+#   3. Destruir todo al finalizar (sin residuos):
+#        docker compose -f docker-compose.strix.yml down -v --remove-orphans
+# ==============================================================================
+
+name: rl-strix-gate
+
+services:
+  strix-postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: ${STRIX_DB_NAME:-rl_strix_ephemeral}
+      POSTGRES_USER: ${STRIX_DB_USER:-rl_strix}
+      POSTGRES_PASSWORD: ${STRIX_DB_PASSWORD:-strix_ephemeral_db_pass}
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${STRIX_DB_USER:-rl_strix} -d ${STRIX_DB_NAME:-rl_strix_ephemeral}"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    networks:
+      - strix-ephemeral-net
+
+  strix-probe:
+    image: golang:1.26-alpine
+    working_dir: /probe-src
+    volumes:
+      - ${RL_PROBE_DIR:-../ProyectoGo/rl-probe}:/probe-src:ro
+      - ./platform/scripts/strix_probe_ephemeral.yaml:/etc/rl-probe/config.yaml:ro
+    environment:
+      STRIX_PROBE_HMAC_SECRET: ${STRIX_PROBE_HMAC_SECRET:-strix-ephemeral-hmac-secret-do-not-use-in-prod}
+      STRIX_DB_NAME: ${STRIX_DB_NAME:-rl_strix_ephemeral}
+      STRIX_DB_USER: ${STRIX_DB_USER:-rl_strix}
+      STRIX_DB_PASSWORD: ${STRIX_DB_PASSWORD:-strix_ephemeral_db_pass}
+    command: >
+      sh -c "go build -o /tmp/rl-probe ./cmd/rl-probe &&
+             /tmp/rl-probe serve --config /etc/rl-probe/config.yaml"
+    depends_on:
+      strix-postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8080"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 120s
+    ports:
+      - "18080:8080"
+    networks:
+      - strix-ephemeral-net
+
+  strix-platform:
+    image: python:3.12-slim
+    working_dir: /app
+    volumes:
+      - ./platform:/app
+    environment:
+      STRIX_EPHEMERAL_ENV: "1"
+      PYTHONUTF8: "1"
+      DATABASE_ENGINE: django.db.backends.postgresql
+      DATABASE_HOST: strix-postgres
+      DATABASE_PORT: "5432"
+      DATABASE_NAME: ${STRIX_DB_NAME:-rl_strix_ephemeral}
+      DATABASE_USER: ${STRIX_DB_USER:-rl_strix}
+      DATABASE_PASSWORD: ${STRIX_DB_PASSWORD:-strix_ephemeral_db_pass}
+      SECRET_KEY: ${STRIX_DJANGO_SECRET_KEY:-strix-ephemeral-django-secret-key-only-for-local-container-testing-1234567890}
+      RL_PROBE_SECRETS: '{"probe-strix-ephemeral":"${STRIX_PROBE_HMAC_SECRET:-strix-ephemeral-hmac-secret-do-not-use-in-prod}"}'
+    command: >
+      sh -c "pip install --no-cache-dir -r requirements.txt &&
+             python manage.py migrate --noinput &&
+             python scripts/seed_strix_ephemeral.py &&
+             python manage.py runserver 0.0.0.0:8000"
+    depends_on:
+      strix-postgres:
+        condition: service_healthy
+      strix-probe:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; s=socket.create_connection(('127.0.0.1', 8000), 2); s.close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 180s
+    ports:
+      - "18000:8000"
+    networks:
+      - strix-ephemeral-net
+
+  strix:
+    image: python:3.12-slim
+    profiles: ["run"]
+    env_file:
+      - .env.strix
+    environment:
+      LLM_PREFLIGHT_TIMEOUT: ${LLM_PREFLIGHT_TIMEOUT:-240}
+      LLM_TIMEOUT: ${LLM_TIMEOUT:-300}
+    working_dir: /workspace
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./platform:/workspace/platform:ro
+      - ${RL_PROBE_DIR:-../ProyectoGo/rl-probe}:/workspace/rl-probe:ro
+      - ./tmp/strix_runs:/workspace/strix_runs
+    depends_on:
+      strix-platform:
+        condition: service_healthy
+      strix-probe:
+        condition: service_healthy
+    command: >
+      sh -c "apt-get update -qq &&
+             apt-get install -y -qq --no-install-recommends ca-certificates curl >/dev/null &&
+             curl -fsSL https://download.docker.com/linux/static/stable/x86_64/docker-27.5.1.tgz | tar xz --strip-components=1 -C /usr/local/bin docker/docker &&
+             pip install -q --no-cache-dir strix-agent &&
+             strix -n -m quick -t http://host.docker.internal:18000 -t http://host.docker.internal:18080"
+    networks:
+      - strix-ephemeral-net
+
+  zap:
+    image: ghcr.io/zaproxy/zaproxy:stable
+    profiles: ["zap"]
+    user: "0:0"
+    working_dir: /zap/wrk
+    volumes:
+      - ./platform/docs/openapi.yaml:/zap/openapi.yaml:ro
+      - ./tmp/zap_reports:/zap/wrk
+    depends_on:
+      strix-platform:
+        condition: service_healthy
+      strix-probe:
+        condition: service_healthy
+    command: >
+      sh -c "zap-baseline.py -t http://strix-platform:8000 -r zap_web_report.html -J zap_web_report.json -I &&
+             zap-api-scan.py -t /zap/openapi.yaml -f openapi -O http://strix-platform:8000 -r zap_api_report.html -J zap_api_report.json -I"
+    networks:
+      - strix-ephemeral-net
+
+networks:
+  strix-ephemeral-net:
+    driver: bridge

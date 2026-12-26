@@ -1,0 +1,20 @@
+from portal.views.site.datadomain_details_view import datadomain_details_view
+from portal.views.site.datadomains_view import datadomains_view
+from portal.views.site.datasource_view import datasource_view
+from portal.views.site.datasource_detail_view import datasource_detail_view
+
+from portal.views.site.home_view import home_view
+from portal.views.site.organization_details_view import organization_details_view
+from portal.views.site.organizations_view import organizations_view
+from portal.views.site.glossary_detail_view import glossary_detail_view
+from portal.views.site.glossary_term_detail_view import glossary_term_detail_view
+
+from portal.views.site.site_concepts_view import site_concepts_view
+from portal.views.site.artifacts_view import artifacts_view
+from portal.views.site.artifact_detail_view import artifact_detail_view
+from portal.views.site.site_datasource_permissions_view import site_datasource_permissions_view
+from portal.views.site.site_datasource_governance_view import site_datasource_governance_view
+from portal.views.site.datasource_attachment_views import site_datasource_attachment_download_canonical, site_datasource_attachment_download_friendly
+from portal.views.site.artifact_attachment_views import site_artifact_attachment_download_canonical, site_artifact_attachment_download_friendly
+from portal.views.site.site_lineage_global_view import site_lineage_global_view
+from portal.views.site.star_map_view import star_map_view

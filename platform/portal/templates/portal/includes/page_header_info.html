@@ -1,0 +1,14 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center gap-2">
+        <h2 class="mb-0">{{ title }}</h2>
+        <button class="btn btn-link text-body-secondary p-0 border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#{{ info_id }}" aria-expanded="false" aria-controls="{{ info_id }}" title="Ver información de esta página" aria-label="Ver información de esta página">
+            <i class="bi bi-info-circle fs-5"></i>
+        </button>
+    </div>
+</div>
+
+<div class="collapse mb-4" id="{{ info_id }}">
+    <div class="card card-body bg-body-tertiary border text-body-secondary shadow-sm">
+        {{ description }}
+    </div>
+</div>

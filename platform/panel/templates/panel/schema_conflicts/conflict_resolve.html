@@ -1,0 +1,188 @@
+{% extends "panel/base.html" %}
+{% block title %}Resolver Conflicto #{{ conflict.pk }} | Panel{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'panel_home' %}"><i class="bi bi-house"></i> Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'panel_schema_conflicts' %}">Conflictos de Esquema</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Resolver #{{ conflict.pk }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-git text-primary me-2"></i>
+                Resolución 3-Way: {{ structure.name }}{% if conflict.field_name %}.<code>{{ conflict.field_name }}</code>{% endif %}
+            </h2>
+            <p class="text-body-secondary small mb-0">
+                DataSource: <strong>{{ ds.name }}</strong> (<code>{{ ds.code }}</code>)
+                · Tipo: <span class="badge badge-soft">{{ conflict.get_conflict_type_display }}</span>
+                · Estado:
+                {% if conflict.status == 'PENDING' %}
+                    <span class="badge badge-warning">{{ conflict.get_status_display }}</span>
+                {% elif conflict.status == 'RESOLVED' %}
+                    <span class="badge badge-success">{{ conflict.get_status_display }}</span>
+                {% else %}
+                    <span class="badge badge-soft">{{ conflict.get_status_display }}</span>
+                {% endif %}
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'panel_structure_history' structure.pk %}" class="btn btn-outline-soft btn-sm">
+                <i class="bi bi-clock-history me-1"></i> Ver Historial
+            </a>
+            <a href="{% url 'panel_schema_conflicts' %}" class="btn btn-outline-soft btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Volver
+            </a>
+        </div>
+    </div>
+
+    <!-- Comparación 3-Way -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-lg-4">
+            <div class="card card-soft h-100 shadow-sm">
+                <div class="card-header bg-body-tertiary d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold"><i class="bi bi-journal-bookmark me-1 text-primary"></i> Catálogo RL Catalog (Ours)</span>
+                    <span class="badge badge-soft">Snapshot Conflicto</span>
+                </div>
+                <div class="card-body">
+                    {% if conflict.catalog_value %}
+                        <pre class="bg-body-tertiary p-3 rounded border small mb-0">{{ conflict.catalog_value|pprint }}</pre>
+                    {% else %}
+                        <p class="text-body-secondary small mb-0">Sin payload de catálogo registrado.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="card card-soft h-100 shadow-sm">
+                <div class="card-header bg-body-tertiary d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold"><i class="bi bi-hdd-network me-1 text-primary"></i> Motor Origen / BD (Theirs)</span>
+                    <span class="badge badge-soft">Probe</span>
+                </div>
+                <div class="card-body">
+                    {% if conflict.source_value %}
+                        <pre class="bg-body-tertiary p-3 rounded border small mb-0">{{ conflict.source_value|pprint }}</pre>
+                    {% else %}
+                        <p class="text-body-secondary small mb-0">Ausente en origen (<code>null</code>).</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="card card-soft h-100 shadow-sm">
+                <div class="card-header bg-body-tertiary d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold"><i class="bi bi-sliders me-1 text-primary"></i> Estado Vigente en Catálogo</span>
+                    <span class="badge badge-soft">Actual</span>
+                </div>
+                <div class="card-body">
+                    {% if field %}
+                        <dl class="row small mb-0">
+                            <dt class="col-sm-5 text-body-secondary">Campo</dt>
+                            <dd class="col-sm-7"><code>{{ field.name }}</code></dd>
+                            <dt class="col-sm-5 text-body-secondary">Tipo de dato</dt>
+                            <dd class="col-sm-7">{{ field.get_data_type_display }}</dd>
+                            <dt class="col-sm-5 text-body-secondary">Admite NULL</dt>
+                            <dd class="col-sm-7">{% if field.is_nullable %}Sí{% else %}No{% endif %}</dd>
+                            <dt class="col-sm-5 text-body-secondary">Estado</dt>
+                            <dd class="col-sm-7"><span class="badge badge-soft">{{ field.get_status_display }}</span></dd>
+                            <dt class="col-sm-5 text-body-secondary">Descripción</dt>
+                            <dd class="col-sm-7">{{ field.description|default:"-" }}</dd>
+                        </dl>
+                    {% else %}
+                        <dl class="row small mb-0">
+                            <dt class="col-sm-5 text-body-secondary">Estructura</dt>
+                            <dd class="col-sm-7"><code>{{ structure.name }}</code></dd>
+                            <dt class="col-sm-5 text-body-secondary">Estado</dt>
+                            <dd class="col-sm-7"><span class="badge badge-soft">{{ structure.get_status_display }}</span></dd>
+                            <dt class="col-sm-5 text-body-secondary">Versión</dt>
+                            <dd class="col-sm-7">{{ structure.current_version }}</dd>
+                            <dt class="col-sm-5 text-body-secondary">Eliminada en BD</dt>
+                            <dd class="col-sm-7">{% if structure.is_dropped_in_source %}Sí{% else %}No{% endif %}</dd>
+                        </dl>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formulario de Resolución -->
+    <div class="card card-soft shadow-sm">
+        <div class="card-header bg-body-tertiary fw-semibold">
+            <i class="bi bi-check2-square me-1 text-primary"></i> Decisión de Gobernanza
+        </div>
+        <div class="card-body">
+            {% if conflict.resolved_at %}
+            <div class="alert alert-info small mb-4">
+                <i class="bi bi-info-circle me-1"></i>
+                Resuelto el <strong>{{ conflict.resolved_at|date:"d/m/Y H:i" }}</strong>
+                {% if conflict.resolved_by %}por <strong>{{ conflict.resolved_by.username }}</strong>{% endif %}
+                {% if conflict.resolution_strategy %}
+                    · Estrategia: <strong>{{ conflict.get_resolution_strategy_display }}</strong>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label for="resolution-strategy" class="form-label fw-semibold">Estrategia de resolución</label>
+                        <select id="resolution-strategy" name="resolution_strategy" class="form-select" required>
+                            {% for value, label in strategy_choices %}
+                                <option value="{{ value }}" {% if conflict.resolution_strategy == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                            <option value="IGNORE" {% if conflict.status == 'IGNORED' %}selected{% endif %}>Ignorar / Descartar conflicto</option>
+                        </select>
+                    </div>
+
+                    {% if field %}
+                    <div class="col-12 col-md-6">
+                        <label for="hybrid-data-type" class="form-label fw-semibold">Tipo de dato (para edición híbrida)</label>
+                        <select id="hybrid-data-type" name="hybrid_data_type" class="form-select">
+                            {% for dt_val, dt_label in data_type_choices %}
+                                <option value="{{ dt_val }}" {% if field.data_type == dt_val %}selected{% endif %}>{{ dt_label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="hybrid-is-nullable" class="form-label fw-semibold">Admite NULL (para edición híbrida)</label>
+                        <select id="hybrid-is-nullable" name="hybrid_is_nullable" class="form-select">
+                            <option value="true" {% if field.is_nullable %}selected{% endif %}>Sí (admite NULL)</option>
+                            <option value="false" {% if not field.is_nullable %}selected{% endif %}>No (NOT NULL)</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="hybrid-description" class="form-label fw-semibold">Descripción de catálogo (para edición híbrida)</label>
+                        <input id="hybrid-description" type="text" name="hybrid_description" class="form-control"
+                               value="{{ field.description }}" placeholder="Descripción curada de negocio...">
+                    </div>
+                    {% endif %}
+
+                    <div class="col-12">
+                        <label for="resolution-notes" class="form-label fw-semibold">Justificación / Notas de auditoría</label>
+                        <textarea id="resolution-notes" name="resolution_notes" class="form-control" rows="3"
+                                  placeholder="Documenta el motivo de esta decisión para auditoría...">{{ conflict.resolution_notes }}</textarea>
+                    </div>
+
+                    <div class="col-12 d-flex justify-content-end gap-2">
+                        <a href="{% url 'panel_schema_conflicts' %}" class="btn btn-outline-soft">Cancelar</a>
+                        <button type="submit" class="btn btn-brand">
+                            <i class="bi bi-check2-circle me-1"></i> Aplicar Resolución
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

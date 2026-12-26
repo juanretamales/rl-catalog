@@ -1,0 +1,76 @@
+{% extends 'portal/base.html' %}
+{% load i18n %}{% block title %}Mis Solicitudes | RL Catalog{% endblock %}
+
+{% block content %}
+<section class="m-0 p-0">
+    <div class="row g-4 m-0 p-0">
+        {% include "portal/includes/sidebar.html" %}
+
+        <div class="col-12 col-lg-10 p-3">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'inicio' %}">Inicio</a></li>
+                    <li class="breadcrumb-item text-body-secondary">Acceso</li>
+                    <li class="breadcrumb-item active" aria-current="page">Mis solicitudes</li>
+                </ol>
+            </nav>
+
+            {% blocktrans asvar list_desc %}Permite revisar el estado de las solicitudes de acceso o requerimientos enviados.{% endblocktrans %}
+            {% trans "Mis Solicitudes" as list_title %}
+            {% include "portal/includes/page_header_info.html" with title=list_title info_id="requestsListInfo" description=list_desc %}
+            
+            <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card-soft mb-4">
+                <div class="p-3 border-bottom">
+                    <h6 class="m-0 fw-bold text-primary">Mis Solicitudes</h6>
+                </div>
+                <div class="p-3">
+                    {% if my_requests %}
+                    <div class="list-group">
+                        {% for req in my_requests %}
+                        <a href="{% url 'servicedesk:request_detail' req.id %}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h5 class="mb-1">{{ req.datasource.name }}</h5>
+                                <small>{{ req.created_at|date:"d M Y" }}</small>
+                            </div>
+                            <p class="mb-1">Nivel: {{ req.get_requested_level_display }} | Estado: {{ req.get_status_display }}</p>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No tienes solicitudes.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card-soft mb-4">
+                <div class="p-3 border-bottom">
+                    <h6 class="m-0 fw-bold text-warning">Pendientes de Revisión (Owner/Steward)</h6>
+                </div>
+                <div class="p-3">
+                    {% if pending_reviews %}
+                    <div class="list-group">
+                        {% for req in pending_reviews %}
+                        <a href="{% url 'servicedesk:request_detail' req.id %}" class="list-group-item list-group-item-action list-group-item-warning">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h5 class="mb-1">{{ req.datasource.name }}</h5>
+                                <small>{{ req.created_at|date:"d M Y" }}</small>
+                            </div>
+                            <p class="mb-1">De: {{ req.requester.username }} | Nivel: {{ req.get_requested_level_display }}</p>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No tienes solicitudes pendientes por revisar.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,202 @@
+{% extends "panel/base.html" %}
+
+{% block title %}Observabilidad y Salud Operativa - Panel RL Catalog{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h1 class="h3 mb-1">
+            <i class="bi bi-activity me-2"></i>Observabilidad y Salud Operativa
+        </h1>
+        <p class="text-body-secondary mb-0">
+            Disponibilidad diaria, latencia promedio y frescura de sincronización de DataSources vinculados a RL Probe.
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'panel_probenodes' %}" class="btn btn-soft">
+            <i class="bi bi-hdd-network me-1"></i>Probes Activos
+        </a>
+    </div>
+</div>
+
+<!-- KPI Summary -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card-soft p-3 h-100">
+            <div class="text-body-secondary small mb-1">Registros Monitoreados</div>
+            <div class="h3 mb-1">{{ aggregates.total_records }}</div>
+            <div class="d-flex gap-2 flex-wrap">
+                <span class="badge badge-success">{{ aggregates.up_count }} UP</span>
+                <span class="badge badge-danger">{{ aggregates.down_count }} DOWN</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card-soft p-3 h-100">
+            <div class="text-body-secondary small mb-1">Uptime Promedio</div>
+            <div class="h3 mb-1">{{ aggregates.avg_uptime|floatformat:2 }}%</div>
+            <div class="small text-body-secondary">Disponibilidad consolidada</div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card-soft p-3 h-100">
+            <div class="text-body-secondary small mb-1">Latencia Promedio</div>
+            <div class="h3 mb-1">{{ aggregates.avg_latency|floatformat:2 }} ms</div>
+            <div class="small text-body-secondary">Tiempo de respuesta del target</div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card-soft p-3 h-100">
+            <div class="text-body-secondary small mb-1">Frescura de Catálogo</div>
+            <div class="d-flex gap-2 flex-wrap mt-2">
+                <span class="badge badge-success">{{ aggregates.fresh_count }} Fresh</span>
+                <span class="badge badge-warning">{{ aggregates.stale_count }} Stale</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card-soft p-3 mb-4">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-12 col-md-4">
+            <label for="obsSearchInput" class="form-label small text-body-secondary">Buscar</label>
+            <input
+                id="obsSearchInput"
+                type="text"
+                name="q"
+                class="form-control"
+                placeholder="DataSource, target o probe..."
+                value="{{ q }}"
+            >
+        </div>
+        <div class="col-12 col-sm-6 col-md-2">
+            <label for="obsStatusSelect" class="form-label small text-body-secondary">Estado</label>
+            <select id="obsStatusSelect" name="status" class="form-select">
+                <option value="">Todos</option>
+                <option value="up" {% if status_filter == "up" %}selected{% endif %}>Operativo (UP)</option>
+                <option value="down" {% if status_filter == "down" %}selected{% endif %}>Caído (DOWN)</option>
+            </select>
+        </div>
+        <div class="col-12 col-sm-6 col-md-2">
+            <label for="obsFreshnessSelect" class="form-label small text-body-secondary">Frescura</label>
+            <select id="obsFreshnessSelect" name="freshness" class="form-select">
+                <option value="">Todas</option>
+                {% for value, label in freshness_choices %}
+                    <option value="{{ value }}" {% if freshness == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-12 col-sm-6 col-md-2">
+            <label for="obsDateInput" class="form-label small text-body-secondary">Fecha</label>
+            <input
+                id="obsDateInput"
+                type="date"
+                name="metric_date"
+                class="form-control"
+                value="{{ metric_date }}"
+            >
+        </div>
+        <div class="col-12 col-sm-6 col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">
+                <i class="bi bi-funnel me-1"></i>Filtrar
+            </button>
+            <a href="{% url 'panel_observability' %}" class="btn btn-soft" title="Limpiar filtros">
+                <i class="bi bi-x-lg"></i>
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Tabla de Métricas -->
+<div class="card-soft p-0 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>DataSource</th>
+                    <th>Target / Probe</th>
+                    <th>Estado</th>
+                    <th>Uptime</th>
+                    <th>Latencia Prom.</th>
+                    <th>Muestras</th>
+                    <th>Frescura</th>
+                    <th>Última Verificación</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in metrics %}
+                    <tr>
+                        <td class="text-nowrap">{{ item.metric_date|date:"Y-m-d" }}</td>
+                        <td>
+                            <a href="{% url 'panel_datasource_detail' item.datasource.code %}" class="text-decoration-none fw-semibold">
+                                {{ item.datasource.name }}
+                            </a>
+                            <div class="small text-body-secondary">{{ item.datasource.code }}</div>
+                        </td>
+                        <td>
+                            <span class="badge badge-soft">{{ item.target_id }}</span>
+                            {% if item.probe_node %}
+                                <div class="small text-body-secondary mt-1">{{ item.probe_node.code }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.is_up %}
+                                <span class="badge badge-success">UP</span>
+                            {% else %}
+                                <span class="badge badge-danger">DOWN</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-nowrap">{{ item.uptime_percentage|floatformat:2 }}%</td>
+                        <td class="text-nowrap">{{ item.avg_latency_ms|floatformat:2 }} ms</td>
+                        <td>{{ item.total_samples }}</td>
+                        <td>
+                            {% if item.freshness_status == "FRESH" %}
+                                <span class="badge badge-success">Fresh</span>
+                            {% elif item.freshness_status == "STALE" %}
+                                <span class="badge badge-warning">Stale</span>
+                            {% else %}
+                                <span class="badge badge-soft">Unknown</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-nowrap small text-body-secondary">
+                            {% if item.last_checked_at %}
+                                {{ item.last_checked_at|date:"Y-m-d H:i" }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center py-4 text-body-secondary">
+                            No hay métricas operativas registradas con los filtros seleccionados.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if metrics.has_other_pages %}
+<nav aria-label="Paginación de métricas" class="mt-3">
+    <ul class="pagination justify-content-center mb-0">
+        {% if metrics.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ metrics.previous_page_number }}&q={{ q|urlencode }}&status={{ status_filter|urlencode }}&freshness={{ freshness|urlencode }}&metric_date={{ metric_date|urlencode }}">Anterior</a>
+            </li>
+        {% endif %}
+        <li class="page-item disabled">
+            <span class="page-link">Página {{ metrics.number }} de {{ metrics.paginator.num_pages }}</span>
+        </li>
+        {% if metrics.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ metrics.next_page_number }}&q={{ q|urlencode }}&status={{ status_filter|urlencode }}&freshness={{ freshness|urlencode }}&metric_date={{ metric_date|urlencode }}">Siguiente</a>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

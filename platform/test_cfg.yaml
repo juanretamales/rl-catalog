@@ -1,0 +1,49 @@
+probe:
+  id: "probe-rl-test"
+
+server:
+  listen_address: "0.0.0.0"
+  port: 8080
+
+security:
+  allowed_sources:
+    - "127.0.0.1/32"
+    - "192.168.100.0/24" # Asegura conectividad si la peticion viene de esa red
+  authentication:
+    # keys:
+    #   - id: "key-dev"
+    #     algorithm: "hmac-sha256"
+    #     secret_env: "RL_SECRET"
+    # # Para facilitar las pruebas manuales locales, habilitamos dev mode:
+    # mode: "dev"
+    
+    keys:
+      - id: "key-hmac-v1"
+        algorithm: "hmac-sha256"
+        secret_env: "RL_SECRET" 
+    max_clock_skew_seconds: 300
+
+audit:
+  mode: "metadata"
+  failure_mode: "fail_open"
+  log_dir: "logs"
+  shadow_dir: "audit_shadow"
+
+targets:
+  - id: "rl-db-target"
+    connector: "postgresql"
+    host_env: "DATABASE_HOST"
+    port_env: "DATABASE_PORT"
+    database_env: "DATABASE_NAME"
+    user_env: "DATABASE_USER"
+    password_env: "DATABASE_PASSWORD"
+    scope:
+      mode: "unrestricted"
+    capabilities:
+      metadata: true
+      structures: true
+      fields: true
+      statistics: true
+      users: true
+  - id: mysql-sakila
+    connector: mysql

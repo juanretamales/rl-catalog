@@ -1,0 +1,310 @@
+{% extends "panel/base.html" %}
+{% load i18n %}{% block title %}{% trans "Editor de Linaje Global" %} | Panel{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-shell {
+        margin: 0 auto;
+    }
+
+    #vue-lineage-global {
+        height: 75vh;
+        width: 100%;
+        border: 1px solid var(--bs-border-color, #dee2e6);
+        border-radius: 8px;
+        background: var(--bs-body-bg, #fafafa);
+    }
+    
+    .vue-flow__node-default.node-artifact {
+        background-color: var(--bs-warning-bg-subtle, #fff3cd) !important;
+        border: 2px solid var(--bs-warning, #ffc107) !important;
+        color: var(--bs-body-color, #000) !important;
+        border-radius: 8px !important;
+    }
+
+    .vue-flow__node-default.node-datasource {
+        background-color: var(--bs-primary-bg-subtle, #e3f2fd) !important;
+        border: 2px solid var(--bs-primary, #0d6efd) !important;
+        color: var(--bs-body-color, #000) !important;
+        border-radius: 8px !important;
+    }
+    .vue-flow-basic-example {
+        background-color: var(--bs-body-bg, #fafafa);
+        height: 100%;
+        width: 100%;
+    }
+</style>
+<link rel="stylesheet" href="https://unpkg.com/@vue-flow/core@1.42.0/dist/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@vue-flow/core@1.42.0/dist/theme-default.css">
+<link rel="stylesheet" href="https://unpkg.com/@vue-flow/controls@1.1.2/dist/style.css">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">{% trans "Editor de Linaje" %}</h1>
+    </div>
+    
+    <div class="alert alert-info py-2 shadow-sm">
+        <i class="bi bi-info-circle me-2"></i> <strong>Modo Editor:</strong> Arrastra desde el punto de anclaje de un nodo hacia otro para crear una nueva relación. Las relaciones se guardan automáticamente.
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-0">
+            <div id="vue-lineage-global"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Información del Nodo -->
+<div class="modal fade" id="nodeInfoModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-body-tertiary border-bottom">
+        <h6 class="modal-title text-body fw-bold" id="nodeInfoTitle">
+            <i class="bi bi-info-circle me-1"></i> Detalle del Elemento
+        </h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-2 text-muted small text-uppercase fw-semibold" id="nodeInfoType"></p>
+        <p class="mb-3 fw-bold fs-6" id="nodeInfoName"></p>
+      </div>
+      <div class="modal-footer border-top-0 pt-0">
+        <a href="#" id="nodeInfoLink" class="btn btn-primary btn-sm w-100 shadow-sm">
+            Ir al elemento <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+    "imports": {
+    "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.js",
+    "@vue-flow/core": "https://unpkg.com/@vue-flow/core@1.42.0/dist/vue-flow-core.mjs",
+    "@vue-flow/background": "https://unpkg.com/@vue-flow/background@1.3.0/dist/vue-flow-background.mjs",
+    "@vue-flow/controls": "https://unpkg.com/@vue-flow/controls@1.1.2/dist/vue-flow-controls.mjs"
+    }
+}
+</script>
+
+<script>
+    window.process = { env: { NODE_ENV: 'production' } };
+    const csrfToken = "{{ csrf_token }}";
+</script>
+<script src="https://cdn.jsdelivr.net/npm/dagre@0.8.5/dist/dagre.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script type="module">
+import { createApp, ref, onMounted } from 'vue';
+import { VueFlow, useVueFlow } from '@vue-flow/core';
+import { Background } from '@vue-flow/background';
+import { Controls } from '@vue-flow/controls';
+
+const App = {
+    components: { VueFlow, Background, Controls },
+    template: `
+        <VueFlow 
+            :nodes="nodes" 
+            :edges="edges" 
+            @connect="onConnect"
+            @node-click="onNodeClick"
+            @edge-click="onEdgeClick"
+            fit-view-on-init 
+            class="vue-flow-basic-example">
+            
+            <Background pattern-color="#aaa" :gap="20" />
+            <Controls />
+        </VueFlow>
+    `,
+    setup() {
+        const nodes = ref([]);
+        const edges = ref([]);
+        
+        const applyLayout = (nodesData, edgesData) => {
+            const g = new dagre.graphlib.Graph();
+            g.setGraph({ rankdir: 'LR', nodesep: 50, ranksep: 100 });
+            g.setDefaultEdgeLabel(() => ({}));
+            
+            nodesData.forEach(n => {
+                g.setNode(n.id, { width: 160, height: 60 });
+            });
+            
+            edgesData.forEach(e => {
+                g.setEdge(e.source, e.target);
+            });
+            
+            dagre.layout(g);
+            
+            nodesData.forEach(n => {
+                const nodeWithPosition = g.node(n.id);
+                n.position = { 
+                    x: nodeWithPosition.x - 80, 
+                    y: nodeWithPosition.y - 30
+                };
+            });
+            
+            return { layoutedNodes: nodesData, layoutedEdges: edgesData };
+        };
+        
+        onMounted(() => {
+            try {
+                const data = JSON.parse('{{ lineage_data_json|escapejs }}');
+                
+                if (data && data.nodes && data.nodes.length > 0) {
+                    data.nodes.forEach(n => {
+                        if (n.data && n.data.is_artifact) {
+                            n.class = 'node-artifact';
+                        } else {
+                            n.class = 'node-datasource';
+                        }
+                    });
+                    
+                    const { layoutedNodes, layoutedEdges } = applyLayout(data.nodes, data.edges);
+                    nodes.value = layoutedNodes;
+                    edges.value = layoutedEdges;
+                }
+            } catch (e) {
+                console.error("Error loading panel lineage data", e);
+            }
+        });
+
+        const onNodeClick = (event) => {
+            const node = event.node;
+            
+            document.getElementById('nodeInfoName').innerText = node.data.label || node.label;
+            document.getElementById('nodeInfoType').innerText = node.data.type || 'Desconocido';
+            
+            const linkEl = document.getElementById('nodeInfoLink');
+            if (node.data.is_artifact) {
+                linkEl.href = '/panel/artifacts/' + node.id.replace('art-', '') + '/';
+            } else {
+                linkEl.href = '/panel/datasources/' + node.id.replace('ds-', '') + '/';
+            }
+            
+            const modalEl = document.getElementById('nodeInfoModal');
+            if (window.bootstrap) {
+                const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                modal.show();
+            } else {
+                window.location.href = linkEl.href;
+            }
+        };
+
+        const getCsrfToken = () => {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, 'csrftoken'.length + 1) === ('csrftoken' + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring('csrftoken'.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        };
+
+        const onConnect = async (params) => {
+            const { source, target } = params;
+            
+            try {
+                const response = await fetch('/panel/lineage/save-edge/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCsrfToken() || csrfToken
+                    },
+                    body: JSON.stringify({ source, target })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok && result.success) {
+                    edges.value.push({
+                        id: `e-${source}-${target}`,
+                        source: source,
+                        target: target
+                    });
+                    
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Conexión creada',
+                        text: result.message,
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 3000
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: result.error || 'No se pudo crear la conexión',
+                    });
+                }
+            } catch (error) {
+                console.error("Error saving edge:", error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error de red',
+                    text: 'Ocurrió un error al procesar la solicitud.',
+                });
+            }
+        };
+        
+        const onEdgeClick = (event) => {
+            const edge = event.edge;
+            Swal.fire({
+                title: '¿Eliminar conexión?',
+                text: "Esta acción removerá la relación de la base de datos.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Sí, eliminar',
+                cancelButtonText: 'Cancelar'
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    try {
+                        const response = await fetch('/panel/lineage/delete-edge/', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': getCsrfToken() || csrfToken
+                            },
+                            body: JSON.stringify({ source: edge.source, target: edge.target })
+                        });
+                        
+                        const res = await response.json();
+                        if (response.ok && res.success) {
+                            edges.value = edges.value.filter(e => e.id !== edge.id);
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Eliminado',
+                                text: res.message,
+                                toast: true,
+                                position: 'top-end',
+                                showConfirmButton: false,
+                                timer: 3000
+                            });
+                        } else {
+                            Swal.fire('Error', res.error || 'No se pudo eliminar', 'error');
+                        }
+                    } catch (error) {
+                        Swal.fire('Error de red', 'Ocurrió un problema al comunicarse con el servidor.', 'error');
+                    }
+                }
+            });
+        };
+        
+        return { nodes, edges, onConnect, onNodeClick, onEdgeClick };
+    }
+};
+
+createApp(App).mount('#vue-lineage-global');
+</script>
+{% endblock %}

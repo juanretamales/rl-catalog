@@ -1,0 +1,23 @@
+from django.test import TestCase
+from .base import APITestMixin
+
+class TestArtifact(APITestMixin, TestCase):
+    def test_list_access(self):
+        # Unauthenticated should be denied
+        response = self.client.get(self.get_endpoint('artifact'))
+        self.assertEqual(response.status_code, 401)
+
+        # Authenticated regular user can list
+        client = self.auth_client(self.user)
+        response = client.get(self.get_endpoint('artifact'))
+        self.assertEqual(response.status_code, 200)
+
+        # Staff can list
+        client = self.auth_client(self.staff)
+        response = client.get(self.get_endpoint('artifact'))
+        self.assertEqual(response.status_code, 200)
+
+        # Admin can list
+        client = self.auth_client(self.admin)
+        response = client.get(self.get_endpoint('artifact'))
+        self.assertEqual(response.status_code, 200)

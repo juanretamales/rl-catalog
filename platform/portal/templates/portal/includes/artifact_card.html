@@ -1,0 +1,72 @@
+{% load i18n %}
+<article class="base-card base-card--artifact">
+  <div class="base-card-header">
+    <div class="base-card-header-left">
+      <h3 class="base-card-title">
+        <a href="{% url 'artifact_detail' artifact.pk %}">{{ artifact.name }}</a>
+      </h3>
+      <span class="badge text-bg-success">
+        <i class="bi bi-gear-fill me-1"></i>{{ artifact.get_artifact_type_display }}
+      </span>
+      <span class="badge text-bg-primary">
+        {{ artifact.get_status_display|default:artifact.status }}
+      </span>
+    </div>
+    <div class="dropdown flex-shrink-0">
+      <button class="btn btn-sm btn-light border" type="button" data-bs-toggle="dropdown">
+        <i class="bi bi-three-dots"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li>
+          <a class="dropdown-item" href="{% url 'artifact_detail' artifact.pk %}">
+            <i class="bi bi-box-arrow-up-right me-2"></i>Ver detalle
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="base-card-body">
+    <p>
+      {% if artifact.description %}
+        {{ artifact.description }}
+      {% else %}
+        <span class="text-muted">{% trans "Sin descripción disponible." %}</span>
+      {% endif %}
+    </p>
+  </div>
+
+  <div class="base-card-context">
+    <span class="base-card-pill">
+      <i class="bi bi-person-circle"></i>
+      {{ artifact.owner.get_full_name|default:artifact.owner.username }}
+    </span>
+    <span class="base-card-pill" title="DataSources de entrada">
+      <i class="bi bi-box-arrow-in-right"></i>
+      {% trans "Inputs:" %} {{ artifact.inputs.count }}
+    </span>
+    <span class="base-card-pill" title="DataSources de salida">
+      <i class="bi bi-box-arrow-right"></i>
+      {% trans "Outputs:" %} {{ artifact.outputs.count }}
+    </span>
+  </div>
+
+  <div class="base-card-footer">
+    <span>
+      <i class="bi bi-cpu"></i> {% trans "Motor:" %}
+      {% if artifact.engine %}
+        {{ artifact.engine }}
+      {% else %}
+        <span class="text-muted">{% trans "Sin motor" %}</span>
+      {% endif %}
+    </span>
+    <span>
+      <i class="bi bi-clock-history"></i> {% trans "Programación:" %}
+      {% if artifact.schedule %}
+        {{ artifact.schedule }}
+      {% else %}
+        <span class="text-muted">{% trans "Manual/Sin definir" %}</span>
+      {% endif %}
+    </span>
+  </div>
+</article>

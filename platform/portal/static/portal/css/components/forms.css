@@ -1,0 +1,83 @@
+/* Inputs base */
+
+.form-control,
+.form-select,
+.form-check-input {
+    border-color: var(--color-border);
+}
+
+.form-control,
+.form-select {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border-radius: 0.85rem;
+    padding-top: 0.8rem;
+    padding-bottom: 0.8rem;
+}
+
+textarea.form-control {
+    min-height: 120px;
+}
+
+.form-control::placeholder {
+    color: var(--color-text-soft);
+}
+
+/* Focus */
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 0.2rem var(--color-focus-ring);
+}
+
+/* Input group */
+
+.input-group-text {
+    background: var(--color-surface);
+    color: var(--color-text-soft);
+    border-color: var(--color-border);
+}
+
+/* Labels y ayuda */
+
+.form-label {
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+.form-text {
+    color: var(--color-text-soft);
+}
+
+/* Checkboxes / radios */
+
+.form-check-input {
+    background-color: var(--color-surface);
+}
+
+.form-check-input:checked {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+/* Buscadores */
+
+.search-input {
+    position: relative;
+}
+
+.search-input .form-control {
+    padding-left: 2.6rem;
+}
+
+.search-input .bi-search {
+    position: absolute;
+    left: 0.95rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-soft);
+    z-index: 2;
+}

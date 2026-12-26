@@ -1,0 +1,93 @@
+<div class="filter-topnav mb-4 bg-body-tertiary p-3 rounded-3 border">
+    <form method="get" class="filter-topnav-form d-flex flex-column align-items-stretch gap-3">
+        {% if selected_type %}
+        <input type="hidden" name="type" value="{{ selected_type }}">
+        {% endif %}
+
+        {% if filter_search %}
+        <div class="filter-search w-100">
+            <label for="searchInput" class="visually-hidden">Buscar datasets, etiquetas u organización</label>
+            <i class="bi bi-search"></i>
+            <input
+                id="searchInput"
+                type="search"
+                name="search"
+                class="form-control"
+                placeholder="Buscar datasets, etiquetas, organización..."
+                value="{{ filters.search }}"
+            />
+        </div>
+        {% endif %}
+
+        <div class="filter-controls d-flex flex-wrap align-items-center gap-2 w-100">
+
+            {% if filter_organization %}
+            <select class="form-select form-select-sm filter-select bg-body border" name="organization" title="Organización">
+                <option value="">Organización</option>
+                {% for org in organizations %}
+                <option value="{{ org.code }}"
+                    {% if filters.organization == org.code %}selected{% endif %}>
+                    {{ org.name }}
+                </option>
+                {% endfor %}
+            </select>
+            {% endif %}
+
+            {% if filter_domain %}
+            <select class="form-select form-select-sm filter-select bg-body border" name="domain" title="Dominio">
+                <option value="">Dominio</option>
+                {% for dd in data_domains %}
+                <option value="{{ dd.code }}"
+                    {% if filters.domain == dd.code %}selected{% endif %}>
+                    {{ dd.name }}
+                </option>
+                {% endfor %}
+            </select>
+            {% endif %}
+
+            {% if user.is_authenticated %}
+                {% if filter_status %}
+                <select class="form-select form-select-sm filter-select bg-body border" name="status" title="Estado">
+                    <option value="">Estado</option>
+                    {% for value in datasource_status %}
+                    <option value="{{ value }}"
+                        {% if filters.status == value %}selected{% endif %}>
+                        {{ value }}
+                    </option>
+                    {% endfor %}
+                </select>
+                {% endif %}
+
+                {% if filter_visibility_level %}
+                <select class="form-select form-select-sm filter-select bg-body border" name="visibility_level" title="Clasificación">
+                    <option value="">Clasificación</option>
+                    {% for level in visibility_levels %}
+                    <option value="{{ level.code }}"
+                        {% if filters.visibility_level == level.code %}selected{% endif %}>
+                        {{ level.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+                {% endif %}
+            {% endif %}
+
+            {% if filter_page_size %}
+            <select class="form-select form-select-sm filter-select filter-page-size bg-body border" name="page_size" title="Cantidad por página">
+                <option value="10" {% if filters.page_size == "10" %}selected{% endif %}>10</option>
+                <option value="20" {% if filters.page_size == "20" %}selected{% endif %}>20</option>
+                <option value="50" {% if filters.page_size == "50" %}selected{% endif %}>50</option>
+                <option value="100" {% if filters.page_size == "100" %}selected{% endif %}>100</option>
+            </select>
+            {% endif %}
+
+            <button type="submit" class="btn btn-brand filter-btn">
+                <i class="bi bi-funnel me-1"></i> Filtrar
+            </button>
+            <a href="{% if clear_filters_url %}{{ clear_filters_url }}{% else %}{% url 'datasource_list' %}{% endif %}"
+               class="btn btn-outline-secondary filter-btn">
+                Limpiar
+            </a>
+
+        </div>
+    </form>
+</div>

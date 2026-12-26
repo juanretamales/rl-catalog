@@ -1,0 +1,17 @@
+<div class="catalog-filter-block">
+    <div class="catalog-sidebar-header">
+        <h6>Tipos de datos ({{ total_types|default:0 }})</h6>
+
+        <a href="{% url 'datasource_list' %}" class="catalog-clear-filter">
+            Limpiar
+        </a>
+    </div>
+
+    {% if nodes %}
+        {% include "portal/includes/datasource_type_tree_items.html" with nodes=nodes selected_type=selected_type %}
+    {% else %}
+        <div class="empty-filter-message">
+            Aún no defines ningún tipo de dato.
+        </div>
+    {% endif %}
+</div>

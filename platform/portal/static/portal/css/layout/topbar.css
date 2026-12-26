@@ -1,0 +1,12 @@
+.topbar {
+    min-height: var(--header-height);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
+.topbar-search {
+    max-width: 720px;
+}

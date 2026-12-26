@@ -1,0 +1,518 @@
+{% extends "portal/base.html" %}
+{% load i18n static %}{% block title %}Arquitectura y Conceptos | RL Catalog{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'portal/css/pages/concepts_architecture.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="m-0 p-0">
+    <div class="row g-4 m-0 p-0">
+        {% include "portal/includes/sidebar.html" %}
+
+        <div class="col-lg-10 p-3">
+            <div class="page-shell" style="max-width: 1080px; margin: 0 auto;">
+                {% blocktrans asvar concepts_desc %}Guía interactiva para comprender la arquitectura de RL Catalog, cómo funciona la ingesta de metadatos, sus componentes principales, el modelo de seguridad y los conceptos del dominio.{% endblocktrans %}
+                {% trans "Arquitectura, Seguridad y Conceptos" as concepts_title %}
+                {% include "portal/includes/page_header_info.html" with title=concepts_title info_id="conceptsInfo" description=concepts_desc %}
+
+                <!-- =========================================================
+                     1. DIAGRAMA ANIMADO DE ARQUITECTURA
+                     ========================================================= -->
+                <div class="arch-section-card p-3 p-md-4 mb-5">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h3 class="h5 mb-1 text-primary">
+                                <i class="bi bi-diagram-3-fill me-2"></i>Arquitectura Interactiva del Catálogo
+                            </h3>
+                            <p class="text-body-secondary small mb-0">
+                                Selecciona un flujo para inspeccionar cómo interactúan las capas, el agente Go y los controles de seguridad.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="arch-controls" role="group" aria-label="Selector de flujo arquitectónico">
+                        <button type="button" class="arch-flow-btn is-active" data-flow="all">
+                            <i class="bi bi-layers me-1"></i>Flujo completo
+                        </button>
+                        <button type="button" class="arch-flow-btn" data-flow="discovery">
+                            <i class="bi bi-search me-1"></i>1. Descubrimiento (Site / API)
+                        </button>
+                        <button type="button" class="arch-flow-btn" data-flow="probe">
+                            <i class="bi bi-shield-lock me-1"></i>2. Introspección HMAC (RL Probe)
+                        </button>
+                        <button type="button" class="arch-flow-btn" data-flow="governance">
+                            <i class="bi bi-sliders me-1"></i>3. Gobernanza y Permisos (Panel)
+                        </button>
+                    </div>
+
+                    <div class="arch-stage">
+                        <div class="arch-diagram-wrap">
+                            <svg class="arch-svg" viewBox="0 0 920 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama animado de arquitectura de RL Catalog">
+                                <defs>
+                                    <marker id="arrowPrimary" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                                        <path d="M0,0 L6,3 L0,6 Z" class="arch-pulse" />
+                                    </marker>
+                                    <marker id="arrowHmac" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                                        <path d="M0,0 L6,3 L0,6 Z" class="arch-pulse--hmac" />
+                                    </marker>
+                                    <marker id="arrowReadonly" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                                        <path d="M0,0 L6,3 L0,6 Z" class="arch-pulse--readonly" />
+                                    </marker>
+                                </defs>
+
+                                <!-- COLUMNA 1: USUARIOS / CLIENTES -->
+                                <g class="arch-group" data-flows="all discovery governance">
+                                    <rect x="18" y="34" width="168" height="78" rx="12" class="arch-node-box" />
+                                    <text x="102" y="60" text-anchor="middle" class="arch-node-title">Lectores y Analistas</text>
+                                    <text x="102" y="80" text-anchor="middle" class="arch-node-sub">Búsqueda y Linaje</text>
+                                    <text x="102" y="98" text-anchor="middle" class="arch-node-badge">SOLO LECTURA</text>
+                                </g>
+
+                                <g class="arch-group" data-flows="all governance">
+                                    <rect x="18" y="164" width="168" height="78" rx="12" class="arch-node-box" />
+                                    <text x="102" y="190" text-anchor="middle" class="arch-node-title">Stewards / Admins</text>
+                                    <text x="102" y="210" text-anchor="middle" class="arch-node-sub">Gobernanza y Aprobación</text>
+                                    <text x="102" y="228" text-anchor="middle" class="arch-node-badge">RBAC + STAFF</text>
+                                </g>
+
+                                <g class="arch-group" data-flows="all discovery">
+                                    <rect x="18" y="294" width="168" height="78" rx="12" class="arch-node-box" />
+                                    <text x="102" y="320" text-anchor="middle" class="arch-node-title">Clientes Externos</text>
+                                    <text x="102" y="340" text-anchor="middle" class="arch-node-sub">Scripts, BI, CI/CD</text>
+                                    <text x="102" y="358" text-anchor="middle" class="arch-node-badge">TOKEN / OPENAPI</text>
+                                </g>
+
+                                <!-- COLUMNA 2: PLATFORM (DJANGO + DRF) -->
+                                <g class="arch-group" data-flows="all discovery governance probe">
+                                    <rect x="248" y="20" width="290" height="390" rx="16" class="arch-node-box arch-node-box--core" />
+                                    <text x="393" y="45" text-anchor="middle" class="arch-node-title">RL Catalog Platform (Django 6 + DRF)</text>
+                                </g>
+
+                                <g class="arch-group" data-flows="all discovery">
+                                    <rect x="268" y="64" width="120" height="62" rx="10" class="arch-node-box" />
+                                    <text x="328" y="90" text-anchor="middle" class="arch-node-title">Site / Portal</text>
+                                    <text x="328" y="109" text-anchor="middle" class="arch-node-sub">Catálogo &amp; Mapa Estelar</text>
+                                </g>
+
+                                <g class="arch-group" data-flows="all governance probe">
+                                    <rect x="400" y="64" width="120" height="62" rx="10" class="arch-node-box" />
+                                    <text x="460" y="90" text-anchor="middle" class="arch-node-title">Panel</text>
+                                    <text x="460" y="109" text-anchor="middle" class="arch-node-sub">Gestión &amp; Probe Nodes</text>
+                                </g>
+
+                                <g class="arch-group" data-flows="all discovery governance">
+                                    <rect x="268" y="140" width="120" height="58" rx="10" class="arch-node-box" />
+                                    <text x="328" y="165" text-anchor="middle" class="arch-node-title">Accounts</text>
+                                    <text x="328" y="183" text-anchor="middle" class="arch-node-sub">Identidad y Sesión</text>
+                                </g>
+
+                                <g class="arch-group" data-flows="all governance">
+                                    <rect x="400" y="140" width="120" height="58" rx="10" class="arch-node-box" />
+                                    <text x="460" y="165" text-anchor="middle" class="arch-node-title">ServiceDesk</text>
+                                    <text x="460" y="183" text-anchor="middle" class="arch-node-sub">Solicitudes de Acceso</text>
+                                </g>
+
+                                <g class="arch-group" data-flows="all discovery governance probe">
+                                    <rect x="268" y="212" width="252" height="74" rx="10" class="arch-node-box arch-node-box--security" />
+                                    <text x="394" y="236" text-anchor="middle" class="arch-node-title">Core Domain + Reglas de Visibilidad</text>
+                                    <text x="394" y="255" text-anchor="middle" class="arch-node-sub">DataSource · Structure · Field · Artifact</text>
+                                    <text x="394" y="273" text-anchor="middle" class="arch-node-badge">IOR · RSI · RES + AUDITORÍA + PROBECLIENT</text>
+                                </g>
+
+                                <g class="arch-group" data-flows="all discovery probe">
+                                    <rect x="268" y="298" width="120" height="92" rx="10" class="arch-node-box" />
+                                    <text x="328" y="330" text-anchor="middle" class="arch-node-title">API REST</text>
+                                    <text x="328" y="349" text-anchor="middle" class="arch-node-sub">DRF + OpenAPI</text>
+                                    <text x="328" y="368" text-anchor="middle" class="arch-node-badge">PARIDAD CON SITE</text>
+                                </g>
+
+                                <g class="arch-group" data-flows="all discovery governance probe">
+                                    <rect x="400" y="298" width="120" height="92" rx="10" class="arch-node-box arch-node-box--db" />
+                                    <text x="460" y="330" text-anchor="middle" class="arch-node-title">PostgreSQL</text>
+                                    <text x="460" y="349" text-anchor="middle" class="arch-node-sub">rl_catalog_db</text>
+                                    <text x="460" y="368" text-anchor="middle" class="arch-node-badge">CATÁLOGO Y LOGS</text>
+                                </g>
+
+                                <!-- COLUMNA 3: RL PROBE (GO EDGE GATEWAY) -->
+                                <g class="arch-group" data-flows="all probe">
+                                    <rect x="598" y="102" width="150" height="226" rx="14" class="arch-node-box arch-node-box--probe" />
+                                    <text x="673" y="132" text-anchor="middle" class="arch-node-title">RL Probe (Go)</text>
+                                    <text x="673" y="152" text-anchor="middle" class="arch-node-sub">Edge Gateway</text>
+                                    <text x="673" y="182" text-anchor="middle" class="arch-node-sub">• Firma HMAC-SHA256</text>
+                                    <text x="673" y="202" text-anchor="middle" class="arch-node-sub">• Nonce Anti-Replay</text>
+                                    <text x="673" y="222" text-anchor="middle" class="arch-node-sub">• allowed_sources</text>
+                                    <text x="673" y="242" text-anchor="middle" class="arch-node-sub">• Fail-Closed Audit</text>
+                                    <text x="673" y="280" text-anchor="middle" class="arch-node-badge">ESTRICTO READ-ONLY</text>
+                                    <text x="673" y="302" text-anchor="middle" class="arch-node-sub">/v1/* HTTPS</text>
+                                </g>
+
+                                <!-- COLUMNA 4: MOTORES DE DATOS ORIGEN -->
+                                <g class="arch-group" data-flows="all probe">
+                                    <rect x="790" y="64" width="114" height="62" rx="10" class="arch-node-box arch-node-box--db" />
+                                    <text x="847" y="91" text-anchor="middle" class="arch-node-title">PostgreSQL</text>
+                                    <text x="847" y="109" text-anchor="middle" class="arch-node-sub">MySQL / MSSQL</text>
+                                </g>
+
+                                <g class="arch-group" data-flows="all probe">
+                                    <rect x="790" y="184" width="114" height="62" rx="10" class="arch-node-box arch-node-box--db" />
+                                    <text x="847" y="211" text-anchor="middle" class="arch-node-title">Oracle / NoSQL</text>
+                                    <text x="847" y="229" text-anchor="middle" class="arch-node-sub">MongoDB</text>
+                                </g>
+
+                                <g class="arch-group" data-flows="all probe">
+                                    <rect x="790" y="304" width="114" height="62" rx="10" class="arch-node-box arch-node-box--db" />
+                                    <text x="847" y="331" text-anchor="middle" class="arch-node-title">APIs OpenAPI</text>
+                                    <text x="847" y="349" text-anchor="middle" class="arch-node-sub">Swagger / JSON</text>
+                                </g>
+
+                                <!-- CONEXIONES ANIMADAS -->
+                                <!-- Lectores -> Site -->
+                                <g class="arch-group" data-flows="all discovery">
+                                    <path id="edge-user-site" d="M 186 73 L 262 92" class="arch-edge arch-edge--animated" marker-end="url(#arrowPrimary)" />
+                                    <circle r="4" class="arch-pulse">
+                                        <animateMotion dur="2.2s" repeatCount="indefinite" path="M 186 73 L 262 92" />
+                                    </circle>
+                                </g>
+
+                                <!-- Stewards -> Panel -->
+                                <g class="arch-group" data-flows="all governance">
+                                    <path id="edge-admin-panel" d="M 186 203 C 220 203, 224 95, 394 95" class="arch-edge arch-edge--animated" marker-end="url(#arrowPrimary)" />
+                                    <circle r="4" class="arch-pulse">
+                                        <animateMotion dur="2.6s" repeatCount="indefinite" path="M 186 203 C 220 203, 224 95, 394 95" />
+                                    </circle>
+                                </g>
+
+                                <!-- Externos -> API -->
+                                <g class="arch-group" data-flows="all discovery">
+                                    <path id="edge-ext-api" d="M 186 333 L 262 344" class="arch-edge arch-edge--animated" marker-end="url(#arrowPrimary)" />
+                                    <circle r="4" class="arch-pulse">
+                                        <animateMotion dur="2.2s" repeatCount="indefinite" path="M 186 333 L 262 344" />
+                                    </circle>
+                                </g>
+
+                                <!-- Core <-> RL Probe (HMAC) -->
+                                <g class="arch-group" data-flows="all probe">
+                                    <path id="edge-core-probe" d="M 520 245 L 592 215" class="arch-edge arch-edge--hmac" marker-end="url(#arrowHmac)" />
+                                    <circle r="4.5" class="arch-pulse arch-pulse--hmac">
+                                        <animateMotion dur="1.8s" repeatCount="indefinite" path="M 520 245 L 592 215" />
+                                    </circle>
+                                    <path id="edge-probe-core" d="M 592 232 L 520 260" class="arch-edge arch-edge--hmac" marker-end="url(#arrowHmac)" />
+                                    <circle r="4.5" class="arch-pulse arch-pulse--hmac">
+                                        <animateMotion dur="1.8s" begin="0.9s" repeatCount="indefinite" path="M 592 232 L 520 260" />
+                                    </circle>
+                                </g>
+
+                                <!-- RL Probe -> Motores (Read-Only) -->
+                                <g class="arch-group" data-flows="all probe">
+                                    <path d="M 748 165 L 784 100" class="arch-edge arch-edge--readonly" marker-end="url(#arrowReadonly)" />
+                                    <circle r="4" class="arch-pulse arch-pulse--readonly">
+                                        <animateMotion dur="2.1s" repeatCount="indefinite" path="M 748 165 L 784 100" />
+                                    </circle>
+
+                                    <path d="M 748 215 L 784 215" class="arch-edge arch-edge--readonly" marker-end="url(#arrowReadonly)" />
+                                    <circle r="4" class="arch-pulse arch-pulse--readonly">
+                                        <animateMotion dur="2.1s" begin="0.4s" repeatCount="indefinite" path="M 748 215 L 784 215" />
+                                    </circle>
+
+                                    <path d="M 748 265 L 784 330" class="arch-edge arch-edge--readonly" marker-end="url(#arrowReadonly)" />
+                                    <circle r="4" class="arch-pulse arch-pulse--readonly">
+                                        <animateMotion dur="2.1s" begin="0.8s" repeatCount="indefinite" path="M 748 265 L 784 330" />
+                                    </circle>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <div id="archCaptionBar" class="arch-caption-bar">
+                            <strong>Flujo completo:</strong> Los usuarios consultan el catálogo en <strong>Site</strong> o vía <strong>API REST</strong>; los administradores operan desde <strong>Panel</strong>; y <strong>RL Probe</strong> recolecta metadatos en modo <em>Read-Only</em> bajo firma <strong>HMAC-SHA256</strong>.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- =========================================================
+                     2. CÓMO FUNCIONA (FLUJO OPERATIVO)
+                     ========================================================= -->
+                <div class="mb-5">
+                    <h3 class="h4 mb-3 border-bottom pb-2 text-primary">
+                        <i class="bi bi-arrow-repeat me-2"></i>¿Cómo funciona RL Catalog?
+                    </h3>
+                    <div class="row g-3">
+                        <div class="col-md-6 col-lg-3">
+                            <div class="arch-comp-card">
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <span class="arch-step-badge">1</span>
+                                    <h5 class="h6 mb-0 fw-bold">Registro del Probe</h5>
+                                </div>
+                                <p class="small text-body-secondary mb-0">
+                                    Un administrador registra un nodo <strong>RL Probe</strong> en el Panel asociando su URL, <code>probe_id</code>, <code>key_id</code> y secreto compartido HMAC-SHA256.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3">
+                            <div class="arch-comp-card">
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <span class="arch-step-badge">2</span>
+                                    <h5 class="h6 mb-0 fw-bold">Introspección Segura</h5>
+                                </div>
+                                <p class="small text-body-secondary mb-0">
+                                    <code>ProbeClient</code> envía solicitudes firmadas a <code>/v1/*</code>. El agente Go consulta únicamente metadatos (tablas, columnas, PK/FK) sin modificar ni extraer datos sensibles.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3">
+                            <div class="arch-comp-card">
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <span class="arch-step-badge">3</span>
+                                    <h5 class="h6 mb-0 fw-bold">Normalización en Core</h5>
+                                </div>
+                                <p class="small text-body-secondary mb-0">
+                                    El servicio de importación transforma el esquema recibido en entidades del dominio (<code>DataSource</code>, <code>Structure</code>, <code>Field</code>) y lo persiste en PostgreSQL.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3">
+                            <div class="arch-comp-card">
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <span class="arch-step-badge">4</span>
+                                    <h5 class="h6 mb-0 fw-bold">Descubrimiento y Gobierno</h5>
+                                </div>
+                                <p class="small text-body-secondary mb-0">
+                                    Los usuarios exploran el catálogo en <strong>Site</strong>, los stewards documentan y asignan permisos en <strong>Panel</strong>, y los accesos se tramitan en <strong>ServiceDesk</strong>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- =========================================================
+                     3. COMPONENTES DEL ECOSISTEMA
+                     ========================================================= -->
+                <div class="mb-5">
+                    <h3 class="h4 mb-3 border-bottom pb-2 text-success">
+                        <i class="bi bi-boxes me-2"></i>Componentes del Ecosistema
+                    </h3>
+                    <div class="row g-3">
+                        <div class="col-md-6 col-lg-4">
+                            <div class="arch-comp-card">
+                                <h5 class="h6 fw-bold text-primary"><i class="bi bi-cpu me-2"></i>Core (Dominio Único)</h5>
+                                <p class="small text-body-secondary mb-0">
+                                    Fuente única de verdad en Django. Contiene los modelos modulares, reglas de visibilidad, servicios de importación, linaje y <code>ProbeClient</code> compartidos por Site, Panel y API.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <div class="arch-comp-card">
+                                <h5 class="h6 fw-bold text-info"><i class="bi bi-compass me-2"></i>Site / Portal (Lectura)</h5>
+                                <p class="small text-body-secondary mb-0">
+                                    Interfaz de descubrimiento para analistas y usuarios finales: búsqueda transversal, fichas técnicas, glosario semántico, dominios y Mapa Estelar de linaje.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <div class="arch-comp-card">
+                                <h5 class="h6 fw-bold text-warning"><i class="bi bi-shield-check me-2"></i>Panel (Operación)</h5>
+                                <p class="small text-body-secondary mb-0">
+                                    Consola administrativa separada funcionalmente para crear/editar activos, asignar Data Owners/Stewards, gestionar permisos, adjuntos versionados y nodos Probe.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <div class="arch-comp-card">
+                                <h5 class="h6 fw-bold text-secondary"><i class="bi bi-braces me-2"></i>API REST &amp; OpenAPI</h5>
+                                <p class="small text-body-secondary mb-0">
+                                    Capa Django REST Framework con paridad funcional respecto al portal web y esquema OpenAPI validado para automatizaciones e integraciones externas.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <div class="arch-comp-card">
+                                <h5 class="h6 fw-bold text-danger"><i class="bi bi-person-badge me-2"></i>Accounts &amp; ServiceDesk</h5>
+                                <p class="small text-body-secondary mb-0">
+                                    Gestionan la identidad de usuarios, perfiles institucionales y el flujo transaccional de solicitud, aprobación o rechazo de acceso a fuentes de datos.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <div class="arch-comp-card">
+                                <h5 class="h6 fw-bold text-success"><i class="bi bi-hdd-network me-2"></i>RL Probe (Agente Go)</h5>
+                                <p class="small text-body-secondary mb-0">
+                                    Microservicio independiente de alto rendimiento con conectores nativos para PostgreSQL, MySQL, SQL Server, Oracle, MongoDB y especificaciones OpenAPI.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- =========================================================
+                     4. MODELO DE SEGURIDAD
+                     ========================================================= -->
+                <div class="mb-5">
+                    <h3 class="h4 mb-3 border-bottom pb-2 text-warning">
+                        <i class="bi bi-shield-lock-fill me-2"></i>Modelo de Seguridad por Capas
+                    </h3>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="arch-comp-card">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="h6 fw-bold mb-0"><i class="bi bi-key me-2 text-warning"></i>Firma HMAC-SHA256 y Anti-Replay</h5>
+                                    <span class="arch-sec-pill">Platform ↔ Probe</span>
+                                </div>
+                                <p class="small text-body-secondary mb-2">
+                                    Cada petición hacia <code>rl-probe</code> se autentica con cabeceras criptográficas:
+                                </p>
+                                <ul class="small text-body-secondary mb-0 ps-3">
+                                    <li><code>X-RL-Probe-ID</code> y <code>X-RL-Key-ID</code> para identificar el nodo y llave activa.</li>
+                                    <li><code>X-RL-Timestamp</code> (ventana de tiempo acotada) y <code>X-RL-Nonce</code> único anti-replay.</li>
+                                    <li><code>X-RL-Signature</code> verificada en Go antes de ejecutar cualquier introspección.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="arch-comp-card">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="h6 fw-bold mb-0"><i class="bi bi-eye-slash me-2 text-primary"></i>Niveles de Visibilidad y RBAC</h5>
+                                    <span class="arch-sec-pill">Site / Panel / API</span>
+                                </div>
+                                <p class="small text-body-secondary mb-2">
+                                    El acceso a cada <code>DataSource</code> se evalúa en <code>core</code> según su nivel de visibilidad y permisos:
+                                </p>
+                                <ul class="small text-body-secondary mb-0 ps-3">
+                                    <li><strong>IOR:</strong> visible para descubrimiento institucional.</li>
+                                    <li><strong>RSI / RES:</strong> restringidos a usuarios autorizados o con permiso concedido.</li>
+                                    <li>Separación estricta <strong>Site</strong> (solo lectura) vs <strong>Panel</strong> (solo staff/permisos operativos).</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="arch-comp-card">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="h6 fw-bold mb-0"><i class="bi bi-lock me-2 text-success"></i>Read-Only Estricto en RL Probe</h5>
+                                    <span class="arch-sec-pill">Edge Gateway</span>
+                                </div>
+                                <p class="small text-body-secondary mb-0">
+                                    El agente Go opera bajo política de solo lectura sin DDL/DML, valida payloads con <code>DisallowUnknownFields</code>, restringe orígenes mediante <code>allowed_sources</code> y evita exponer cadenas de conexión o secretos en respuestas HTTP o logs.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="arch-comp-card">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="h6 fw-bold mb-0"><i class="bi bi-journal-text me-2 text-danger"></i>Auditoría Fail-Closed y Trazabilidad</h5>
+                                    <span class="arch-sec-pill">Cumplimiento</span>
+                                </div>
+                                <p class="small text-body-secondary mb-0">
+                                    La plataforma registra eventos de acceso (<code>DataSourceAccessEvent</code>) y cambios de permisos (<code>DataSourcePermissionEvent</code>), mientras el Probe mantiene su propio registro de auditoría local con política <em>fail-closed</em>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- =========================================================
+                     5. CONCEPTOS DEL DOMINIO (ONBOARDING)
+                     ========================================================= -->
+                <div class="mb-4">
+                    <h3 class="h4 mb-4 border-bottom pb-2">
+                        <i class="bi bi-lightbulb me-2 text-primary"></i>Conceptos del Dominio
+                    </h3>
+                </div>
+
+                <!-- 1. DataSource -->
+                <div class="mb-5">
+                    <h4 class="mb-3 border-bottom pb-2 text-primary"><i class="bi bi-database me-2"></i>DataSource (Activo de Datos)</h4>
+                    <p><strong>Descripción:</strong> Es el elemento central del catálogo. Representa cualquier activo de datos registrado en la plataforma.</p>
+                    <p><strong>Propósito en RL Catalog:</strong> Centralizar la búsqueda, descubrimiento y gobernanza de la información. Un DataSource responde a la pregunta de <em>qué datos existen</em> en la institución, agrupando toda su documentación, dueños y permisos en un solo lugar.</p>
+                    <p class="text-muted small mb-0"><i class="bi bi-info-circle me-1"></i><strong>Ejemplos:</strong> Una base de datos, un servicio API, un dashboard financiero, un reporte o un archivo CSV compartido.</p>
+                </div>
+
+                <!-- 2. Artifact -->
+                <div class="mb-5">
+                    <h4 class="mb-3 border-bottom pb-2 text-success"><i class="bi bi-gear me-2"></i>Artifact (Artefacto / Proceso)</h4>
+                    <p><strong>Descripción:</strong> Representa un proceso, tarea o sistema operativo que interactúa con los datos.</p>
+                    <p><strong>Propósito en RL Catalog:</strong> Mientras que el DataSource define el activo en sí, el Artifact representa <em>qué proceso usa o produce</em> ese activo. Permite conectar los puntos y generar el "linaje de datos", mostrando cómo la información viaja o se transforma a través de la organización.</p>
+                    <p class="text-muted small mb-0"><i class="bi bi-info-circle me-1"></i><strong>Ejemplos:</strong> Un proceso ETL, un script programado en Python, una canalización de datos en Airflow, o un trabajo de sincronización nocturna.</p>
+                </div>
+
+                <!-- 3. Attachment -->
+                <div class="mb-5">
+                    <h4 class="mb-3 border-bottom pb-2 text-warning"><i class="bi bi-paperclip me-2"></i>Attachment (Adjunto / Evidencia)</h4>
+                    <p><strong>Descripción:</strong> Archivos, documentos o enlaces asociados como apoyo a un activo de datos.</p>
+                    <p><strong>Propósito en RL Catalog:</strong> Complementar la descripción del activo con material externo que facilite su uso y comprensión, o que sirva como evidencia técnica y contractual.</p>
+                    <p class="text-muted small mb-0"><i class="bi bi-info-circle me-1"></i><strong>Ejemplos:</strong> Un diccionario de datos en PDF, un manual de usuario, capturas de pantalla, un contrato de confidencialidad o un enlace externo a la wiki corporativa.</p>
+                </div>
+
+                <!-- 4. DataSourceStructure -->
+                <div class="mb-5">
+                    <h4 class="mb-3 border-bottom pb-2 text-info"><i class="bi bi-diagram-2 me-2"></i>DataSourceStructure (Estructura Técnica)</h4>
+                    <p><strong>Descripción:</strong> Representa un componente técnico interno dentro de un activo de datos más grande.</p>
+                    <p><strong>Propósito en RL Catalog:</strong> Permite documentar el detalle técnico de un activo complejo sin perder el enfoque de negocio. El catálogo se centra en el activo principal (DataSource), dejando esta estructura como un nivel de detalle adicional para quienes necesitan conocer la composición técnica exacta.</p>
+                    <p class="text-muted small mb-0"><i class="bi bi-info-circle me-1"></i><strong>Ejemplos:</strong> Una tabla o vista dentro de una base de datos, un endpoint específico de una API, o una hoja particular dentro de un archivo Excel.</p>
+                </div>
+
+                <!-- 5. DataSourceField -->
+                <div class="mb-5">
+                    <h4 class="mb-3 border-bottom pb-2 text-secondary"><i class="bi bi-input-cursor-text me-2"></i>DataSourceField (Campo de Datos)</h4>
+                    <p><strong>Descripción:</strong> Es el nivel de detalle más granular de un dato; representa una columna o atributo específico dentro de una estructura.</p>
+                    <p><strong>Propósito en RL Catalog:</strong> Permite documentar el significado exacto de una pieza de información, su tipo y sus características relevantes dentro de una estructura técnica. Ayuda a comprender qué representa cada campo y cómo debe interpretarse.</p>
+                    <p class="text-muted small mb-0"><i class="bi bi-info-circle me-1"></i><strong>Ejemplos:</strong> Una columna de "RUT" en una tabla, un campo "email" en una respuesta JSON, o una columna "monto_total" en un reporte.</p>
+                </div>
+
+                <!-- 6. Organization -->
+                <div class="mb-5">
+                    <h4 class="mb-3 border-bottom pb-2 text-danger"><i class="bi bi-building me-2"></i>Organization (Organización / Equipo)</h4>
+                    <p><strong>Descripción:</strong> Representa una unidad, área o equipo dentro de la jerarquía institucional.</p>
+                    <p><strong>Propósito en RL Catalog:</strong> Indicar qué unidad, área o equipo tiene responsabilidad institucional sobre un activo de datos. Facilita la navegación del catálogo por estructura organizacional y deja clara la relación entre los activos y las unidades responsables.</p>
+                    <p class="text-muted small mb-0"><i class="bi bi-info-circle me-1"></i><strong>Ejemplos:</strong> Gerencia Comercial, Departamento de Recursos Humanos, Equipo de Infraestructura IT.</p>
+                </div>
+
+                <!-- 7. DataDomain -->
+                <div class="mb-5">
+                    <h4 class="mb-3 border-bottom pb-2 text-body"><i class="bi bi-globe2 me-2"></i>DataDomain (Dominio de Datos)</h4>
+                    <p><strong>Descripción:</strong> Una agrupación temática o de negocio que aglomera distintos datos relacionados.</p>
+                    <p><strong>Propósito en RL Catalog:</strong> A diferencia de la Organización (que responde a <em>quién es responsable</em>), el Dominio responde a <em>de qué trata</em> la información. Facilita descubrir datos agrupándolos por áreas de interés común o temáticas estratégicas transversales.</p>
+                    <p class="text-muted small mb-0"><i class="bi bi-info-circle me-1"></i><strong>Ejemplos:</strong> Dominio Financiero, Dominio Académico, Dominio de Clientes.</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const captions = {
+        all: "<strong>Flujo completo:</strong> Los usuarios consultan el catálogo en <strong>Site</strong> o vía <strong>API REST</strong>; los administradores operan desde <strong>Panel</strong>; y <strong>RL Probe</strong> recolecta metadatos en modo <em>Read-Only</em> bajo firma <strong>HMAC-SHA256</strong>.",
+        discovery: "<strong>1. Descubrimiento:</strong> Lectores y clientes externos consultan <strong>Site</strong> o <strong>API REST</strong>; <code>core</code> filtra los resultados según el nivel de visibilidad (<code>IOR</code>, <code>RSI</code>, <code>RES</code>) y registra la auditoría en PostgreSQL.",
+        probe: "<strong>2. Introspección HMAC:</strong> <code>ProbeClient</code> firma peticiones con <code>X-RL-Signature</code>, <code>Timestamp</code> y <code>Nonce</code> hacia <strong>RL Probe (Go)</strong>, que inspecciona los motores origen en modo estrictamente <em>Read-Only</em>.",
+        governance: "<strong>3. Gobernanza y Permisos:</strong> Stewards y administradores gestionan activos, roles, adjuntos y solicitudes de acceso (<strong>ServiceDesk</strong>) desde <strong>Panel</strong>, aplicando todas las reglas desde <code>core</code>."
+    };
+
+    const buttons = document.querySelectorAll(".arch-flow-btn");
+    const groups = document.querySelectorAll(".arch-group");
+    const captionBar = document.getElementById("archCaptionBar");
+
+    buttons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            const flow = btn.getAttribute("data-flow");
+
+            buttons.forEach(function (b) {
+                b.classList.toggle("is-active", b === btn);
+            });
+
+            groups.forEach(function (g) {
+                const flows = (g.getAttribute("data-flows") || "").split(/\s+/);
+                const active = flow === "all" || flows.includes(flow);
+                g.classList.toggle("is-dimmed", !active);
+                g.classList.toggle("is-highlighted", flow !== "all" && active);
+            });
+
+            if (captionBar && captions[flow]) {
+                captionBar.innerHTML = captions[flow];
+            }
+        });
+    });
+})();
+</script>
+{% endblock %}

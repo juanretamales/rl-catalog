@@ -1,0 +1,223 @@
+{% extends "portal/base.html" %}
+{% load i18n %}{% block title %}{% trans "Mapa de Linaje Global" %} | RL Catalog{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-shell {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    #vue-lineage-global {
+        height: 75vh;
+        width: 100%;
+        border: 1px solid var(--bs-border-color, #dee2e6);
+        border-radius: 8px;
+        background: var(--bs-body-bg, #fafafa);
+    }
+    
+    .vue-flow__node-default.node-artifact {
+        background-color: var(--bs-warning-bg-subtle, #fff3cd) !important;
+        border: 2px solid var(--bs-warning, #ffc107) !important;
+        color: var(--bs-body-color, #000) !important;
+        border-radius: 8px !important;
+    }
+
+    .vue-flow__node-default.node-datasource {
+        background-color: var(--bs-primary-bg-subtle, #e3f2fd) !important;
+        border: 2px solid var(--bs-primary, #0d6efd) !important;
+        color: var(--bs-body-color, #000) !important;
+        border-radius: 8px !important;
+    }
+    .vue-flow-basic-example {
+        background-color: var(--bs-body-bg, #fafafa);
+        height: 100%;
+        width: 100%;
+    }
+</style>
+<link rel="stylesheet" href="https://unpkg.com/@vue-flow/core@1.42.0/dist/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@vue-flow/core@1.42.0/dist/theme-default.css">
+<link rel="stylesheet" href="https://unpkg.com/@vue-flow/controls@1.1.2/dist/style.css">
+{% endblock %}
+
+{% block content %}
+<section class="m-0 p-0">
+    <div class="row g-4 m-0 p-0">
+        {% include "portal/includes/sidebar.html" %}
+
+        <div class="col-lg-10 p-3">
+            <div class="page-shell">
+
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
+                            <div>
+                                <h2 class="mb-1">{% trans "Mapa de Linaje Global" %}</h2>
+                                <p class="text-muted mb-0">{% trans "Vista interactiva de todas las relaciones entre DataSources y Artefactos (Procesos)." %}</p>
+                            </div>
+                            <a href="{% url 'star_map' %}" class="btn btn-soft btn-sm">
+                                <i class="bi bi-stars me-1"></i>{% trans "Abrir Mapa Estelar" %}
+                            </a>
+                        </div>
+
+                        <div id="vue-lineage-global"></div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Modal de Información del Nodo -->
+<div class="modal fade" id="nodeInfoModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-body-tertiary border-bottom">
+        <h6 class="modal-title text-body fw-bold" id="nodeInfoTitle">
+            <i class="bi bi-info-circle me-1"></i> Detalle del Elemento
+        </h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-2 text-muted small text-uppercase fw-semibold" id="nodeInfoType"></p>
+        <p class="mb-3 fw-bold fs-6" id="nodeInfoName"></p>
+      </div>
+      <div class="modal-footer border-top-0 pt-0">
+        <a href="#" id="nodeInfoLink" class="btn btn-primary btn-sm w-100 shadow-sm">
+            Ir al elemento <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="importmap">
+{
+    "imports": {
+    "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.js",
+    "@vue-flow/core": "https://unpkg.com/@vue-flow/core@1.42.0/dist/vue-flow-core.mjs",
+    "@vue-flow/background": "https://unpkg.com/@vue-flow/background@1.3.0/dist/vue-flow-background.mjs",
+    "@vue-flow/controls": "https://unpkg.com/@vue-flow/controls@1.1.2/dist/vue-flow-controls.mjs"
+    }
+}
+</script>
+
+<script>
+    // Polyfill process para evitar el error "process is not defined" de VueFlow en el navegador
+    window.process = { env: { NODE_ENV: 'production' } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/dagre@0.8.5/dist/dagre.min.js"></script>
+
+<script type="module">
+import { createApp, ref, onMounted } from 'vue';
+import { VueFlow } from '@vue-flow/core';
+import { Background } from '@vue-flow/background';
+import { Controls } from '@vue-flow/controls';
+
+const App = {
+    components: { VueFlow, Background, Controls },
+    template: `
+        <VueFlow :nodes="nodes" :edges="edges" @node-click="onNodeClick" fit-view-on-init class="vue-flow-basic-example">
+            <Background pattern-color="#aaa" :gap="20" />
+            <Controls />
+        </VueFlow>
+    `,
+    setup() {
+        const nodes = ref([]);
+        const edges = ref([]);
+        
+        const applyLayout = (nodesData, edgesData) => {
+            // Configurar Dagre
+            const g = new dagre.graphlib.Graph();
+            g.setGraph({ rankdir: 'LR', nodesep: 50, ranksep: 100 }); // Left to Right layout
+            g.setDefaultEdgeLabel(() => ({}));
+            
+            nodesData.forEach(n => {
+                // Agregamos el nodo al grafo de dagre. Asumimos dimensiones promedio
+                g.setNode(n.id, { width: 160, height: 60 });
+            });
+            
+            edgesData.forEach(e => {
+                g.setEdge(e.source, e.target);
+            });
+            
+            // Calcular posiciones
+            dagre.layout(g);
+            
+            // Aplicar posiciones calculadas
+            nodesData.forEach(n => {
+                const nodeWithPosition = g.node(n.id);
+                n.position = { 
+                    x: nodeWithPosition.x - 80, // Centrar
+                    y: nodeWithPosition.y - 30
+                };
+            });
+            
+            return { layoutedNodes: nodesData, layoutedEdges: edgesData };
+        };
+        
+        onMounted(() => {
+            try {
+                // Parse the JSON data provided by the Django view context
+                const data = JSON.parse('{{ lineage_data_json|escapejs }}');
+                console.log("Lineage data from Django:", data);
+                
+                if (data && data.nodes && data.nodes.length > 0) {
+                    data.nodes.forEach(n => {
+                        if (n.data && n.data.is_artifact) {
+                            n.class = 'node-artifact';
+                        } else {
+                            n.class = 'node-datasource';
+                        }
+                    });
+                    
+                    const { layoutedNodes, layoutedEdges } = applyLayout(data.nodes, data.edges);
+                    
+                    nodes.value = layoutedNodes;
+                    edges.value = layoutedEdges;
+                } else {
+                    console.warn("No nodes found in lineage_data_json. Using fallback.");
+                    nodes.value = [
+                        { id: 'fallback-1', type: 'default', label: 'Sin Datos', position: { x: 250, y: 250 }, class: 'node-datasource' }
+                    ];
+                }
+            } catch (e) {
+                console.error("Error loading global lineage data", e);
+            }
+        });
+
+        const onNodeClick = (event) => {
+            const node = event.node;
+            
+            document.getElementById('nodeInfoName').innerText = node.data.label || node.label;
+            document.getElementById('nodeInfoType').innerText = node.data.type || 'Desconocido';
+            
+            const linkEl = document.getElementById('nodeInfoLink');
+            if (node.data.is_artifact) {
+                linkEl.href = '/artifacts/' + node.id.replace('art-', '') + '/';
+            } else {
+                linkEl.href = '/datasource/' + node.id.replace('ds-', '');
+            }
+            
+            const modalEl = document.getElementById('nodeInfoModal');
+            // Asumiendo que bootstrap está disponible globalmente en la plantilla base
+            if (window.bootstrap) {
+                const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                modal.show();
+            } else {
+                // Fallback si no está cargado bootstrap JS
+                window.location.href = linkEl.href;
+            }
+        };
+        
+        return { nodes, edges, onNodeClick };
+    }
+};
+
+createApp(App).mount('#vue-lineage-global');
+</script>
+{% endblock %}

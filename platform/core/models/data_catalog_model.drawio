@@ -1,0 +1,103 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Data Catalog Model">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- DataSource -->
+        <mxCell id="ds" value="DataSource" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;" vertex="1" parent="1">
+          <mxGeometry x="600" y="300" width="140" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- Core relations -->
+        <mxCell id="dstype" value="DataSourceType" style="rounded=1;fillColor=#fff2cc;" vertex="1" parent="1">
+          <mxGeometry x="600" y="150" width="140" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="tag" value="Tag" style="rounded=1;fillColor=#fff2cc;" vertex="1" parent="1">
+          <mxGeometry x="450" y="300" width="120" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="license" value="Licence" style="rounded=1;fillColor=#fff2cc;" vertex="1" parent="1">
+          <mxGeometry x="750" y="300" width="120" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="visibility" value="VisibilityLevel" style="rounded=1;fillColor=#f8cecc;" vertex="1" parent="1">
+          <mxGeometry x="600" y="450" width="150" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- Organization & Domain -->
+        <mxCell id="org" value="Organization" style="rounded=1;fillColor=#d5e8d4;" vertex="1" parent="1">
+          <mxGeometry x="300" y="150" width="140" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="domain" value="DataDomain" style="rounded=1;fillColor=#d5e8d4;" vertex="1" parent="1">
+          <mxGeometry x="900" y="150" width="140" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- Governance -->
+        <mxCell id="gov" value="GovernanceRole" style="rounded=1;fillColor=#e1d5e7;" vertex="1" parent="1">
+          <mxGeometry x="300" y="450" width="150" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="resp" value="ResponsibilityAssignment" style="rounded=1;fillColor=#e1d5e7;" vertex="1" parent="1">
+          <mxGeometry x="300" y="550" width="170" height="70" as="geometry"/>
+        </mxCell>
+
+        <!-- Contribution -->
+        <mxCell id="contribRole" value="ContributionRole" style="rounded=1;fillColor=#e1d5e7;" vertex="1" parent="1">
+          <mxGeometry x="900" y="450" width="150" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="contrib" value="DataSourceContribution" style="rounded=1;fillColor=#e1d5e7;" vertex="1" parent="1">
+          <mxGeometry x="900" y="550" width="170" height="70" as="geometry"/>
+        </mxCell>
+
+        <!-- Permissions -->
+        <mxCell id="grant" value="PermissionGrant" style="rounded=1;fillColor=#f8cecc;" vertex="1" parent="1">
+          <mxGeometry x="600" y="600" width="160" height="70" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="event" value="PermissionEvent" style="rounded=1;fillColor=#f8cecc;" vertex="1" parent="1">
+          <mxGeometry x="500" y="700" width="150" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="access" value="AccessEvent" style="rounded=1;fillColor=#f8cecc;" vertex="1" parent="1">
+          <mxGeometry x="700" y="700" width="150" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- Artifact -->
+        <mxCell id="artifact" value="Artifact" style="rounded=1;fillColor=#ffe6cc;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="300" width="140" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- Relations -->
+        <mxCell id="rel" value="DataSourceRelation" style="rounded=1;fillColor=#fff2cc;" vertex="1" parent="1">
+          <mxGeometry x="600" y="800" width="170" height="70" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="artrel" value="ArtifactRelation" style="rounded=1;fillColor=#fff2cc;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="450" width="170" height="70" as="geometry"/>
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="e1" style="endArrow=block;" edge="1" parent="1" source="ds" target="dstype"/>
+        <mxCell id="e2" style="endArrow=block;" edge="1" parent="1" source="ds" target="tag"/>
+        <mxCell id="e3" style="endArrow=block;" edge="1" parent="1" source="ds" target="license"/>
+        <mxCell id="e4" style="endArrow=block;" edge="1" parent="1" source="ds" target="visibility"/>
+        <mxCell id="e5" style="endArrow=block;" edge="1" parent="1" source="ds" target="grant"/>
+        <mxCell id="e6" style="endArrow=block;" edge="1" parent="1" source="grant" target="event"/>
+        <mxCell id="e7" style="endArrow=block;" edge="1" parent="1" source="ds" target="access"/>
+        <mxCell id="e8" style="endArrow=block;" edge="1" parent="1" source="ds" target="artifact"/>
+        <mxCell id="e9" style="endArrow=block;" edge="1" parent="1" source="artifact" target="artrel"/>
+        <mxCell id="e10" style="endArrow=block;" edge="1" parent="1" source="ds" target="rel"/>
+        <mxCell id="e11" style="endArrow=block;" edge="1" parent="1" source="ds" target="resp"/>
+        <mxCell id="e12" style="endArrow=block;" edge="1" parent="1" source="resp" target="gov"/>
+        <mxCell id="e13" style="endArrow=block;" edge="1" parent="1" source="ds" target="contrib"/>
+        <mxCell id="e14" style="endArrow=block;" edge="1" parent="1" source="contrib" target="contribRole"/>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

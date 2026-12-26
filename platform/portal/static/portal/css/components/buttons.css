@@ -1,0 +1,86 @@
+/* Base tweak (opcional) */
+.btn {
+    border-radius: 0.85rem;
+    font-weight: 600;
+}
+
+/* Botón principal (hereda color institucional desde variables.css) */
+.btn-brand,
+.btn-primary {
+    --bs-btn-color: var(--color-on-primary);
+    --bs-btn-bg: var(--color-primary);
+    --bs-btn-border-color: var(--color-primary);
+    --bs-btn-hover-color: var(--color-on-primary);
+    --bs-btn-hover-bg: var(--color-primary-hover);
+    --bs-btn-hover-border-color: var(--color-primary-hover);
+    --bs-btn-active-color: var(--color-on-primary);
+    --bs-btn-active-bg: var(--color-primary-hover);
+    --bs-btn-active-border-color: var(--color-primary-hover);
+    --bs-btn-focus-shadow-rgb: var(--color-primary-rgb);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--color-primary);
+    --bs-btn-border-color: var(--color-primary);
+    --bs-btn-hover-color: var(--color-on-primary);
+    --bs-btn-hover-bg: var(--color-primary);
+    --bs-btn-hover-border-color: var(--color-primary);
+    --bs-btn-active-color: var(--color-on-primary);
+    --bs-btn-active-bg: var(--color-primary-hover);
+    --bs-btn-active-border-color: var(--color-primary-hover);
+    --bs-btn-focus-shadow-rgb: var(--color-primary-rgb);
+}
+
+/* Botón secundario suave */
+.btn-soft {
+    background: var(--color-surface-2);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+}
+
+.btn-soft:hover {
+    background: var(--color-surface);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+/* Outline más consistente que bootstrap default */
+.btn-outline-soft {
+    background: transparent;
+    color: var(--color-text-soft);
+    border: 1px solid var(--color-border);
+}
+
+.btn-outline-soft:hover {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+    background: var(--color-surface-2);
+}
+
+/* Botones solo icono */
+.icon-btn {
+    width: 40px;
+    height: 40px;
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
+}
+
+/* Tamaños */
+.btn-sm {
+    padding: 0.3rem 0.6rem;
+}
+
+.btn-lg {
+    padding: 0.6rem 1rem;
+}
+
+/* Botón tipo link moderno */
+.btn-link-soft {
+    color: var(--color-text-soft);
+    text-decoration: none;
+}
+
+.btn-link-soft:hover {
+    color: var(--color-primary);
+}

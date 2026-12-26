@@ -1,0 +1,52 @@
+<article class="base-card base-card--datadomain">
+  <div class="base-card-header">
+    <div class="base-card-header-left">
+      <h3 class="base-card-title">
+        <a href="{% url 'datadomain_details' datadomain.code %}">
+          {% if datadomain.icon %}<i class="bi {{datadomain.icon}}"></i>{% endif %} {{ datadomain.name }}
+        </a>
+      </h3>
+    </div>
+    <div class="dropdown flex-shrink-0">
+      <button class="btn btn-sm btn-light border" type="button" data-bs-toggle="dropdown">
+        <i class="bi bi-three-dots"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li>
+          <a class="dropdown-item" href="{% url 'datadomain_details' datadomain.code %}">
+            <i class="bi bi-box-arrow-up-right me-2"></i>Ver detalle
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="base-card-body">
+    <p>
+      {% if datadomain.description %}
+        {{ datadomain.description }}
+      {% else %}
+        <span class="text-muted">Sin descripción.</span>
+      {% endif %}
+    </p>
+  </div>
+
+  <div class="base-card-context">
+    {% if datadomain.parent %}
+    <span class="base-card-pill">
+      <i class="bi bi-diagram-2"></i> Parent: {{ datadomain.parent.name }}
+    </span>
+    {% endif %}
+  </div>
+
+  <div class="base-card-footer">
+    <span>
+      <i class="bi bi-upc-scan"></i> Código: {{ datadomain.code }}
+    </span>
+    {% if user.is_staff %}
+    <span>
+      <i class="bi bi-circle-half"></i> Estado: {{ datadomain.status }}
+    </span>
+    {% endif %}
+  </div>
+</article>

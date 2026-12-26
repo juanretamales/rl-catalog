@@ -1,0 +1,133 @@
+{% extends "portal/base.html" %}
+
+{% block title %}Resultados de búsqueda - RL Catalog{% endblock %}
+
+{% block content %}
+<section class="m-0 p-0">
+    <div class="row g-4 m-0 p-0">
+        {% include "portal/includes/sidebar.html" %}
+        
+        <div class="col-12 col-lg-10 p-3">
+            <div class="container py-5">
+    <div class="mb-4">
+        <h2>Búsqueda global</h2>
+        <form action="{% url 'global_search' %}" method="get" class="d-flex w-100 mt-3" style="max-width: 520px;">
+            <label for="globalSearchPageInput" class="visually-hidden">Buscar en el catálogo</label>
+            <input id="globalSearchPageInput" type="search" name="q" class="form-control form-control-lg" placeholder="Buscar en el catálogo..." value="{{ query }}">
+            <button type="submit" class="btn btn-brand ms-2" aria-label="Buscar"><i class="bi bi-search"></i></button>
+        </form>
+    </div>
+
+    {% if not query %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i> Ingresa un término para buscar en el catálogo.
+        </div>
+    {% else %}
+        <p class="text-muted">Se encontraron {{ results.total }} resultados aproximados para "<strong>{{ query }}</strong>"</p>
+
+        {% if results.total == 0 %}
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-search d-block fs-1 mb-3"></i>
+                <h5>No se encontraron resultados</h5>
+                <p>Intenta con otros términos o palabras clave.</p>
+            </div>
+        {% else %}
+            
+            <div class="row mt-4">
+                <div class="col-md-8">
+                    <!-- DataSources -->
+                    {% if results.datasources %}
+                        <h4 class="mb-3 text-primary"><i class="bi bi-database me-2"></i> DataSources ({{ results.datasources|length }})</h4>
+                        <div class="mb-5">
+                            {% for ds in results.datasources %}
+                                <div class="card mb-2 shadow-sm border-0">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h5 class="card-title mb-1">
+                                                    <a href="{% url 'datasource_detail' ds.code %}" class="text-decoration-none">{{ ds.name }}</a>
+                                                </h5>
+                                                <p class="text-muted small mb-2"><code>{{ ds.code }}</code></p>
+                                                <p class="card-text small text-muted text-truncate" style="max-width: 600px;">
+                                                    {{ ds.description|default:"Sin descripción" }}
+                                                </p>
+                                            </div>
+                                            <span class="badge bg-secondary">{{ ds.data_source_type.name }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                            {% if results.datasources|length == 10 %}
+                                <div class="text-end mt-2"><a href="{% url 'datasource_list' %}?search={{ query }}" class="small text-decoration-none">Ver todos los DataSources <i class="bi bi-arrow-right"></i></a></div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+
+                    <!-- Glossaries -->
+                    {% if results.glossary %}
+                        <h4 class="mb-3 text-success"><i class="bi bi-book me-2"></i> Términos de Glosario ({{ results.glossary|length }})</h4>
+                        <div class="mb-5">
+                            {% for term in results.glossary %}
+                                <div class="card mb-2 shadow-sm border-0 border-start border-4 border-success">
+                                    <div class="card-body py-2">
+                                        <h6 class="mb-1"><a href="{% url 'glossary_term_detail' term.id %}" class="text-decoration-none text-success">{{ term.name }}</a></h6>
+                                        <p class="small text-muted mb-0 text-truncate" style="max-width: 600px;">{{ term.definition }}</p>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4">
+                    <!-- DataDomains -->
+                    {% if results.domains %}
+                        <h5 class="mb-3"><i class="bi bi-bounding-box me-2"></i> Dominios</h5>
+                        <ul class="list-group mb-4 shadow-sm">
+                            {% for domain in results.domains %}
+                                <li class="list-group-item">
+                                    <a href="{% url 'datadomain_details' domain.code %}" class="text-decoration-none d-block">
+                                        {% if domain.icon %}<i class="bi {{ domain.icon }} me-2 text-muted"></i>{% endif %}
+                                        {{ domain.name }}
+                                        <br><small class="text-muted">{{ domain.code }}</small>
+                                    </a>
+                                </li>
+                            {% endfor %}
+                            {% if results.domains|length == 10 %}
+                                <li class="list-group-item text-center bg-body-tertiary">
+                                    <a href="{% url 'datadomain_list' %}" class="small text-decoration-none">Ver todos</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    {% endif %}
+
+                    <!-- Organizations -->
+                    {% if results.organizations %}
+                        <h5 class="mb-3"><i class="bi bi-building me-2"></i> Organizaciones</h5>
+                        <ul class="list-group mb-4 shadow-sm">
+                            {% for org in results.organizations %}
+                                <li class="list-group-item">
+                                    <a href="{% url 'organization_details' org.code %}" class="text-decoration-none d-block">
+                                        {{ org.name }}
+                                        <br><small class="text-muted">{{ org.code }}</small>
+                                    </a>
+                                </li>
+                            {% endfor %}
+                            {% if results.organizations|length == 10 %}
+                                <li class="list-group-item text-center bg-body-tertiary">
+                                    <a href="{% url 'organization_list' %}" class="small text-decoration-none">Ver todas</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    {% endif %}
+                </div>
+            </div>
+
+        {% endif %}
+    {% endif %}
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

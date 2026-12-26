@@ -1,0 +1,11 @@
+.vscode/
+*bak*
+*copy*
+__pycache__/
+/graphify-out/
+/vscode
+/.agents
+.env
+*.bak_migrate 
+plans/
+/plans/

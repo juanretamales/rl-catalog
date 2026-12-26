@@ -1,0 +1,32 @@
+{% extends "panel/base.html" %}
+
+{% block title %}
+    {% if form_mode == 'create' %}Crear Dominio de Datos{% else %}Editar Dominio de Datos{% endif %} - Panel de Administración
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <h1>{% if form_mode == 'create' %}Crear Dominio de Datos{% else %}Editar Dominio de Datos{% endif %}</h1>
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="code" class="form-label">Código *</label>
+                <input type="text" class="form-control" id="code" name="code" value="{% if datadomain %}{{ datadomain.code }}{% else %}{{ code }}{% endif %}" required>
+            </div>
+            <div class="mb-3">
+                <label for="name" class="form-label">Nombre *</label>
+                <input type="text" class="form-control" id="name" name="name" value="{% if datadomain %}{{ datadomain.name }}{% else %}{{ name }}{% endif %}" required>
+            </div>
+            <div class="mb-3">
+                <label for="description" class="form-label">Descripción</label>
+                <textarea class="form-control" id="description" name="description" rows="3">{% if datadomain %}{{ datadomain.description }}{% else %}{{ description }}{% endif %}</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                {% if form_mode == 'create' %}Crear{% else %}Actualizar{% endif %}
+            </button>
+            <a href="{% url 'panel_datadomains' %}" class="btn btn-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

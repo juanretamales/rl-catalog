@@ -1,0 +1,215 @@
+{% extends "panel/base.html" %}
+{% block title %}Historial: {{ structure.display_name|default:structure.name }} | Panel{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'panel_home' %}"><i class="bi bi-house"></i> Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'panel_datasources' %}">Data Sources</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'panel_datasource_detail' ds.code %}">{{ ds.name }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'panel_datasource_structures' ds.code %}">Estructuras</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Historial: {{ structure.name }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                <h2 class="mb-0">
+                    <i class="bi bi-clock-history text-primary me-2"></i>
+                    {{ structure.display_name|default:structure.name }}
+                </h2>
+                <span class="badge badge-primary">{{ structure.current_version }}</span>
+                <span class="badge badge-soft">{{ structure.get_kind_display }}</span>
+                <span class="badge badge-soft">{{ structure.get_status_display }}</span>
+            </div>
+            <p class="text-body-secondary small mb-0">
+                Nombre técnico: <code>{{ structure.name }}</code>
+                {% if structure.parent %} · Schema: <code>{{ structure.parent.name }}</code>{% endif %}
+                · DataSource: <strong>{{ ds.name }}</strong>
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'panel_datasource_structures' ds.code %}{% if structure.is_dropped_in_source %}?show_archived=1{% endif %}" class="btn btn-outline-soft btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Volver a estructuras
+            </a>
+        </div>
+    </div>
+
+    {% if structure.is_dropped_in_source or structure.status == 'DELETED' %}
+    <div class="alert alert-warning d-flex align-items-start gap-3 mb-4" role="alert">
+        <i class="bi bi-archive-fill fs-4 mt-1"></i>
+        <div>
+            <h5 class="alert-heading mb-1">Estructura archivada / eliminada en el motor origen</h5>
+            <p class="mb-0 small">
+                Esta estructura fue marcada como eliminada en la base de datos origen
+                {% if structure.dropped_at %}el <strong>{{ structure.dropped_at|date:"d/m/Y H:i" }}</strong>{% endif %}.
+                RL Catalog conserva su definición, historial de volumetría y linaje para auditoría y cumplimiento.
+            </p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- KPIs de Volumetría y Esquema -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card card-soft h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="small text-body-secondary text-uppercase mb-1">Filas registradas</div>
+                    <div class="fs-4 fw-semibold">
+                        {% if latest_row_count is not None %}{{ latest_row_count }}{% else %}-{% endif %}
+                    </div>
+                    <div class="small text-body-secondary mt-1">
+                        {% if latest_delta_rows > 0 %}
+                            <span class="badge badge-success">+{{ latest_delta_rows }} Δ filas</span>
+                        {% elif latest_delta_rows < 0 %}
+                            <span class="badge badge-warning">{{ latest_delta_rows }} Δ filas</span>
+                        {% else %}
+                            <span>Sin variación reciente</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card card-soft h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="small text-body-secondary text-uppercase mb-1">Tamaño en disco</div>
+                    <div class="fs-4 fw-semibold">
+                        {% if latest_size_bytes is not None %}{{ latest_size_bytes|filesizeformat }}{% else %}-{% endif %}
+                    </div>
+                    <div class="small text-body-secondary mt-1">
+                        {% if latest_delta_bytes > 0 %}
+                            <span class="badge badge-success">+{{ latest_delta_bytes|filesizeformat }} Δ</span>
+                        {% elif latest_delta_bytes < 0 %}
+                            <span class="badge badge-warning">{{ latest_delta_bytes }} B Δ</span>
+                        {% else %}
+                            <span>Sin variación reciente</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card card-soft h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="small text-body-secondary text-uppercase mb-1">Campos actuales</div>
+                    <div class="fs-4 fw-semibold">{{ active_field_count }}</div>
+                    <div class="small text-body-secondary mt-1">
+                        {% if missing_field_count %}
+                            <span class="badge badge-warning">{{ missing_field_count }} ausentes en BD</span>
+                        {% else %}
+                            <span>Todos presentes en origen</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card card-soft h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="small text-body-secondary text-uppercase mb-1">Snapshots / Conflictos</div>
+                    <div class="fs-4 fw-semibold">{{ snapshots|length }} / {{ conflicts|length }}</div>
+                    <div class="small text-body-secondary mt-1">Versión vigente: <strong>{{ structure.current_version }}</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Línea de tiempo cronológica -->
+    <div class="card card-soft shadow-sm mb-4">
+        <div class="card-header bg-body-tertiary d-flex justify-content-between align-items-center">
+            <span class="fw-semibold"><i class="bi bi-activity me-1 text-primary"></i> Línea de Tiempo (Snapshots &amp; Conflictos)</span>
+            <span class="badge badge-soft">{{ timeline_events|length }} eventos</span>
+        </div>
+        <div class="card-body">
+            {% if timeline_events %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Evento / Versión</th>
+                            <th>Detalle</th>
+                            <th>Volumetría / Estado</th>
+                            <th class="text-end">Referencia</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in timeline_events %}
+                        {% if event.kind == 'snapshot' %}
+                        {% with snap=event.obj %}
+                        <tr>
+                            <td class="small text-body-secondary text-nowrap">{{ snap.created_at|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                <span class="badge badge-primary me-1">{{ snap.version_label }}</span>
+                                <span class="badge badge-soft">{{ snap.get_change_type_display }}</span>
+                            </td>
+                            <td class="small">
+                                {{ snap.change_summary|default:"Captura de instantánea técnica." }}
+                            </td>
+                            <td class="small text-body-secondary">
+                                {% if snap.row_count is not None %}
+                                    <span>{{ snap.row_count }} filas</span>
+                                    {% if snap.delta_rows %}<span class="ms-1">({% if snap.delta_rows > 0 %}+{% endif %}{{ snap.delta_rows }})</span>{% endif %}
+                                {% endif %}
+                                {% if snap.size_bytes is not None %}
+                                    <div>{{ snap.size_bytes|filesizeformat }}</div>
+                                {% endif %}
+                            </td>
+                            <td class="text-end small text-body-secondary">
+                                {{ snap.field_count }} campos
+                            </td>
+                        </tr>
+                        {% endwith %}
+                        {% else %}
+                        {% with conf=event.obj %}
+                        <tr>
+                            <td class="small text-body-secondary text-nowrap">{{ conf.created_at|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                <span class="badge badge-warning me-1">Conflicto</span>
+                                <span class="badge badge-soft">{{ conf.get_conflict_type_display }}</span>
+                            </td>
+                            <td class="small">
+                                {% if conf.field_name %}Campo <code>{{ conf.field_name }}</code>{% else %}Estructura completa{% endif %}
+                                {% if conf.resolution_notes %}
+                                    <div class="text-body-secondary">{{ conf.resolution_notes }}</div>
+                                {% endif %}
+                            </td>
+                            <td class="small">
+                                {% if conf.status == 'PENDING' %}
+                                    <span class="badge badge-warning">{{ conf.get_status_display }}</span>
+                                {% elif conf.status == 'RESOLVED' %}
+                                    <span class="badge badge-success">{{ conf.get_status_display }}</span>
+                                {% else %}
+                                    <span class="badge badge-soft">{{ conf.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'panel_schema_conflict_resolve' conf.pk %}" class="btn btn-outline-soft btn-sm">
+                                    <i class="bi bi-git me-1"></i> {% if conf.status == 'PENDING' %}Resolver{% else %}Ver{% endif %}
+                                </a>
+                            </td>
+                        </tr>
+                        {% endwith %}
+                        {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-4 bg-body-tertiary rounded">
+                <i class="bi bi-clock-history display-6 text-body-secondary mb-2 d-block"></i>
+                <p class="text-body-secondary small mb-0">Aún no existen snapshots ni conflictos registrados para esta estructura.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

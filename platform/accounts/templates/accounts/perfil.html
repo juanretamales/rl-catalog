@@ -1,0 +1,83 @@
+{% extends "portal/base.html" %}
+{% load static %}
+
+{% block title %}Mi Perfil{% endblock %}
+
+{% block content %}
+<section class="m-0 p-0">
+    <div class="row g-4 m-0 p-0">
+        {% include "portal/includes/sidebar.html" %}
+
+        <div class="col-12 col-lg-10 p-3">
+            <div style="max-width: 760px;">
+                <h2 class="mb-4"><i class="bi bi-person-circle text-primary me-2"></i>Mi Perfil</h2>
+
+                <div class="card-soft p-4">
+                    <h4 class="mb-3 border-bottom pb-2">Información del Usuario</h4>
+
+                    <div class="mb-3">
+                        <span class="form-label d-block text-soft small mb-1">Usuario</span>
+                        <div class="fw-medium">{{ user.username }}</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <span class="form-label d-block text-soft small mb-1">Correo electrónico</span>
+                        <div>{{ user.email|default:"No especificado" }}</div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <span class="form-label d-block text-soft small mb-1">Primer nombre</span>
+                            <div>{{ user.first_name|default:"No especificado" }}</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <span class="form-label d-block text-soft small mb-1">Segundo nombre</span>
+                            <div>{{ user.second_name|default:"No especificado" }}</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <span class="form-label d-block text-soft small mb-1">Apellido paterno</span>
+                            <div>{{ user.father_lastname|default:"No especificado" }}</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <span class="form-label d-block text-soft small mb-1">Apellido materno</span>
+                            <div>{{ user.mother_lastname|default:"No especificado" }}</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <span class="form-label d-block text-soft small mb-1">Organización</span>
+                        <div>{{ user.organization|default:"No especificado" }}</div>
+                    </div>
+                    
+                    <h4 class="mb-3 border-bottom pb-2 mt-4">Permisos del Sistema</h4>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="badge {% if user.login_habilitado %}badge-success{% else %}badge-soft{% endif %}">
+                            {% if user.login_habilitado %}Login Habilitado{% else %}Login Deshabilitado{% endif %}
+                        </span>
+                        {% if user.is_staff %}
+                        <span class="badge badge-primary">Staff</span>
+                        {% endif %}
+                        {% if user.is_superuser %}
+                        <span class="badge badge-danger">Superusuario</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="mt-4 d-flex justify-content-end gap-2">
+                        {% if PORTAL_PROFILE_PASSWORD_CHANGE_ENABLED %}
+                        <a href="{% url 'password_change' %}" class="btn btn-outline-soft">
+                            <i class="bi bi-key me-2"></i>Cambiar contraseña
+                        </a>
+                        {% endif %}
+                        
+                        {% if PORTAL_PROFILE_EDIT_ENABLED %}
+                        <a href="{% url 'profile_edit' %}" class="btn btn-brand">
+                            <i class="bi bi-pencil me-2"></i>Editar perfil
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

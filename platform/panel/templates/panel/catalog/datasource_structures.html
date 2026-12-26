@@ -1,0 +1,322 @@
+{% extends "panel/base.html" %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'panel_home' %}"><i class="bi bi-house"></i> Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'panel_datasources' %}">Data Sources</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'panel_datasource_detail' ds.code %}">{{ ds.name }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Estructuras y Campos</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="mb-1"><i class="bi bi-diagram-3 text-primary me-2"></i>Estructura técnica de {{ ds.name }}</h2>
+            <p class="text-muted small mb-0">
+                Edita los nombres legibles y descripciones curadas de negocio. El comentario técnico original (<code>COMMENT DDL</code>) permanece en solo lectura.
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'datasource_detail' ds.code %}#estructura" class="btn btn-outline-secondary btn-sm" target="_blank">
+                <i class="bi bi-box-arrow-up-right me-1"></i> Ver en Site
+            </a>
+            <a href="{% url 'panel_datasource_detail' ds.code %}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Volver al detalle
+            </a>
+        </div>
+    </div>
+
+    {% if total_structures_count or schema_roots or archived_count %}
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <form method="get" class="d-flex align-items-center gap-2 flex-wrap flex-grow-1">
+            <div class="input-group input-group-sm" style="max-width: 380px;">
+                <label for="structures-search" class="visually-hidden">Filtrar tablas o estructuras</label>
+                <input id="structures-search" type="search" name="q" value="{{ q }}" class="form-control"
+                       placeholder="Filtrar tablas o estructuras...">
+                <button type="submit" class="btn btn-soft btn-sm" title="Buscar">
+                    <i class="bi bi-search"></i>
+                </button>
+                {% if q %}
+                <a href="{% url 'panel_datasource_structures' ds.code %}{% if show_archived %}?show_archived=1{% endif %}" class="btn btn-soft btn-sm" title="Limpiar filtro">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+                {% endif %}
+            </div>
+            {% if show_archived %}
+            <input type="hidden" name="show_archived" value="1">
+            {% endif %}
+        </form>
+        <div class="d-flex align-items-center gap-2">
+            {% if show_archived %}
+                <a href="{% url 'panel_datasource_structures' ds.code %}{% if q %}?q={{ q|urlencode }}{% endif %}"
+                   class="btn btn-brand btn-sm">
+                    <i class="bi bi-archive me-1"></i> Ocultar archivadas
+                </a>
+            {% else %}
+                <a href="{% url 'panel_datasource_structures' ds.code %}?show_archived=1{% if q %}&q={{ q|urlencode }}{% endif %}"
+                   class="btn btn-outline-soft btn-sm">
+                    <i class="bi bi-archive me-1"></i> Mostrar archivadas{% if archived_count %} ({{ archived_count }}){% endif %}
+                </a>
+            {% endif %}
+            <span class="badge bg-body-secondary text-body border">
+                {% if q %}
+                    {{ page_obj.paginator.count }} / {{ total_structures_count }}
+                {% else %}
+                    {{ total_structures_count }} estructuras
+                {% endif %}
+            </span>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if schema_roots %}
+    <div class="accordion mb-3" id="panelSchemasAccordion">
+        <div class="accordion-item border rounded overflow-hidden">
+            <h2 class="accordion-header" id="heading-schemas-group">
+                <button class="accordion-button collapsed py-2" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#collapse-schemas-group"
+                        aria-expanded="false" aria-controls="collapse-schemas-group">
+                    <i class="bi bi-folder2-open me-2 text-secondary"></i>
+                    <span class="fw-semibold">Schemas raíz</span>
+                    <span class="badge bg-body-secondary text-body border ms-2">{{ schema_roots|length }}</span>
+                </button>
+            </h2>
+            <div id="collapse-schemas-group" class="accordion-collapse collapse" aria-labelledby="heading-schemas-group">
+                <div class="accordion-body">
+                    {% for schema in schema_roots %}
+                    <form method="post" action="{% url 'panel_datasource_structure_edit' ds.code schema.id %}" class="card bg-body-tertiary border {% if not forloop.last %}mb-3{% endif %}">
+                        {% csrf_token %}
+                        {% if page_obj.number > 1 %}<input type="hidden" name="page" value="{{ page_obj.number }}">{% endif %}
+                        {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="small fw-semibold text-uppercase text-muted">Metadatos de {{ schema.get_kind_display }}: <code>{{ schema.name }}</code></span>
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-check2 me-1"></i> Guardar schema
+                                </button>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold" for="schema-dn-{{ schema.id }}">Nombre visible</label>
+                                    <input type="text" id="schema-dn-{{ schema.id }}" name="display_name"
+                                           class="form-control form-control-sm"
+                                           value="{{ schema.display_name }}"
+                                           placeholder="{{ schema.name }}">
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="form-label small fw-semibold" for="schema-desc-{{ schema.id }}">Descripción de catálogo</label>
+                                    <textarea id="schema-desc-{{ schema.id }}" name="description"
+                                              class="form-control form-control-sm" rows="2"
+                                              placeholder="Descripción funcional o de negocio...">{{ schema.description }}</textarea>
+                                </div>
+                            </div>
+                            {% if schema.source_description %}
+                            <div class="mt-2 pt-2 border-top small text-muted">
+                                <i class="bi bi-database me-1"></i>
+                                <strong>Comentario de origen:</strong> {{ schema.source_description }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </form>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if page_obj.object_list %}
+    <div class="accordion" id="panelStructuresAccordion">
+        {% for struct in page_obj.object_list %}
+        <div class="accordion-item mb-3 border rounded overflow-hidden">
+            <h2 class="accordion-header" id="heading-struct-{{ struct.id }}">
+                <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#collapse-struct-{{ struct.id }}"
+                        aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}"
+                        aria-controls="collapse-struct-{{ struct.id }}">
+                    {% if struct.parent %}
+                        <span class="badge bg-body-secondary text-body border me-2">{{ struct.parent.display_name|default:struct.parent.name }}</span>
+                    {% endif %}
+                    <span class="badge bg-secondary me-2">{{ struct.get_kind_display }}</span>
+                    <strong class="me-2">{{ struct.display_name|default:struct.name }}</strong>
+                    {% if struct.display_name and struct.display_name != struct.name %}
+                        <code class="small text-muted me-2">{{ struct.name }}</code>
+                    {% endif %}
+                    {% if struct.is_dropped_in_source or struct.status == 'DELETED' %}
+                        <span class="badge badge-warning me-2">Archivada / Eliminada en BD</span>
+                    {% endif %}
+                    <span class="small text-muted ms-auto me-2">{{ struct.fields.all|length }} campos</span>
+                </button>
+            </h2>
+            <div id="collapse-struct-{{ struct.id }}"
+                 class="accordion-collapse collapse {% if forloop.first %}show{% endif %}"
+                 aria-labelledby="heading-struct-{{ struct.id }}">
+                <div class="accordion-body">
+                    <!-- Edición de la estructura -->
+                    <form method="post" action="{% url 'panel_datasource_structure_edit' ds.code struct.id %}" class="card bg-body-tertiary border mb-4">
+                        {% csrf_token %}
+                        {% if page_obj.number > 1 %}<input type="hidden" name="page" value="{{ page_obj.number }}">{% endif %}
+                        {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+                        {% if show_archived %}<input type="hidden" name="show_archived" value="1">{% endif %}
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                <span class="small fw-semibold text-uppercase text-muted">Metadatos de {{ struct.get_kind_display }}: <code>{{ struct.name }}</code></span>
+                                <div class="d-flex gap-2">
+                                    <a href="{% url 'panel_structure_history' struct.id %}" class="btn btn-outline-soft btn-sm">
+                                        <i class="bi bi-clock-history me-1"></i> Historial
+                                    </a>
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        <i class="bi bi-check2 me-1"></i> Guardar estructura
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold" for="struct-dn-{{ struct.id }}">Nombre visible</label>
+                                    <input type="text" id="struct-dn-{{ struct.id }}" name="display_name"
+                                           class="form-control form-control-sm"
+                                           value="{{ struct.display_name }}"
+                                           placeholder="{{ struct.name }}">
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="form-label small fw-semibold" for="struct-desc-{{ struct.id }}">Descripción de catálogo</label>
+                                    <textarea id="struct-desc-{{ struct.id }}" name="description"
+                                              class="form-control form-control-sm" rows="2"
+                                              placeholder="Descripción funcional o de negocio...">{{ struct.description }}</textarea>
+                                </div>
+                            </div>
+                            {% if struct.source_description %}
+                            <div class="mt-2 pt-2 border-top small text-muted">
+                                <i class="bi bi-database me-1"></i>
+                                <strong>Comentario de origen:</strong> {{ struct.source_description }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </form>
+
+                    {% if struct.fields.all %}
+                    <h6 class="fw-semibold mb-2"><i class="bi bi-list-columns me-1"></i> Campos ({{ struct.fields.all|length }})</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="cursor: help;" title="Nombre técnico del campo registrado en la fuente de datos (ej. base de datos o API).">
+                                        Campo <i class="bi bi-info-circle small text-muted ms-1"></i>
+                                    </th>
+                                    <th style="cursor: help;" title="Tipo de dato registrado para el campo.">
+                                        Tipo <i class="bi bi-info-circle small text-muted ms-1"></i>
+                                    </th>
+                                    <th style="cursor: help;" title="Nombre que se muestra en el catálogo. Por defecto es igual al campo; se usa cuando el nombre técnico es poco descriptivo o autogenerado.">
+                                        Nombre visible <i class="bi bi-info-circle small text-muted ms-1"></i>
+                                    </th>
+                                    <th style="cursor: help;" title="Descripción funcional o de negocio para lectura en el catálogo. Si está vacía, el sitio mostrará el comentario de origen.">
+                                        Descripción de catálogo <i class="bi bi-info-circle small text-muted ms-1"></i>
+                                    </th>
+                                    <th style="cursor: help;" title="Comentario registrado directamente en el datasource original (base de datos o API). Es de solo lectura.">
+                                        Comentario de origen <i class="bi bi-info-circle small text-muted ms-1"></i>
+                                    </th>
+                                    <th class="text-end">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for field in struct.fields.all %}
+                                <tr>
+                                    <td>
+                                        <code>{{ field.name }}</code>
+                                        {% if field.is_primary_key %}<span class="badge bg-primary ms-1">PK</span>{% endif %}
+                                        {% if field.is_foreign_key %}<span class="badge border border-primary text-primary ms-1">FK</span>{% endif %}
+                                    </td>
+                                    <td class="small text-muted">{{ field.data_type }}</td>
+                                    <form method="post" action="{% url 'panel_datasource_field_edit' ds.code field.id %}">
+                                        {% csrf_token %}
+                                        {% if page_obj.number > 1 %}<input type="hidden" name="page" value="{{ page_obj.number }}">{% endif %}
+                                        {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+                                        <td>
+                                            <input type="text" name="display_name" class="form-control form-control-sm"
+                                                   aria-label="Nombre visible para {{ field.name }}"
+                                                   value="{{ field.display_name }}" placeholder="{{ field.name }}">
+                                        </td>
+                                        <td>
+                                            <textarea name="description" class="form-control form-control-sm" rows="1"
+                                                      aria-label="Descripción de catálogo para {{ field.name }}"
+                                                      placeholder="Descripción de catálogo...">{{ field.description }}</textarea>
+                                        </td>
+                                        <td class="small text-muted">
+                                            {% if field.source_description %}
+                                                <i class="bi bi-database me-1"></i>{{ field.source_description }}
+                                            {% else %}
+                                                <span class="opacity-50">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-end">
+                                            <button type="submit" class="btn btn-outline-primary btn-sm">
+                                                <i class="bi bi-save"></i>
+                                            </button>
+                                        </td>
+                                    </form>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <nav aria-label="Paginación de estructuras" class="mt-4">
+        <ul class="pagination pagination-sm justify-content-center mb-0">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page=1">Primera</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">Primera</span></li>
+                <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if num == page_obj.number %}
+                    <li class="page-item active" aria-current="page"><span class="page-link">{{ num }}</span></li>
+                {% elif num >= page_obj.number|add:'-2' and num <= page_obj.number|add:'2' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ num }}">{{ num }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.next_page_number }}">Siguiente</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.paginator.num_pages }}">Última</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">Siguiente</span></li>
+                <li class="page-item disabled"><span class="page-link">Última</span></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    {% elif q %}
+    <div class="alert alert-light text-muted small border">
+        <i class="bi bi-search me-1"></i>No se encontraron estructuras que coincidan con "<strong>{{ q }}</strong>".
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>Este DataSource aún no tiene estructuras técnicas sincronizadas.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

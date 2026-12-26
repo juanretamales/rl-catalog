@@ -1,0 +1,37 @@
+{% load i18n %}
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="section-title text-secondary">
+            <i class="bi bi-paperclip"></i> {% trans "Recursos documentales adjuntos" %}
+        </div>
+
+        {% if attachments %}
+            <ul class="list-group list-group-flush">
+            {% for attachment in attachments %}
+                <li class="list-group-item px-0 pb-2 pt-2 border-bottom-0">
+                    <div class="mb-1">
+                        <strong class="d-block">{{ attachment.title|default:attachment.original_name|default:attachment.external_url|default:"Adjunto" }}</strong>
+                        <span class="badge bg-secondary text-light fw-normal mt-1">{{ attachment.get_purpose_display|default:attachment.purpose }}</span>
+                        <span class="badge border text-dark fw-normal mt-1">{{ attachment.get_kind_display }}</span>
+                        <span class="badge bg-info text-dark fw-normal mt-1">{% if attachment.version_label %}{{ attachment.version_label }}{% else %}v{{ attachment.version_number }}{% endif %}</span>
+                    </div>
+                    {% if attachment.description %}
+                        <p class="text-muted mb-2 small">{{ attachment.description }}</p>
+                    {% endif %}
+                    <div class="mt-2">
+                        <a href="{% url 'site_artifact_attachment_canonical' artifact.id attachment.attachment_code 'latest' %}" class="btn btn-sm btn-outline-primary text-nowrap w-100" target="_blank" rel="noopener noreferrer">
+                            {% if attachment.file %}
+                                <i class="bi bi-download me-1"></i> {% trans "Descargar" %}
+                            {% else %}
+                                <i class="bi bi-box-arrow-up-right me-1"></i> {% trans "Abrir Enlace" %}
+                            {% endif %}
+                        </a>
+                    </div>
+                </li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-muted mb-0 small">{% trans "No hay recursos documentales publicados para este activo." %}</p>
+        {% endif %}
+    </div>
+</div>

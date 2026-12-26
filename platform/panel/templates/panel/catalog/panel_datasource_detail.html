@@ -1,0 +1,173 @@
+{% extends "panel/base.html" %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'panel_home' %}"><i class="bi bi-house"></i> Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'panel_datasources' %}">Data Sources</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ ds.name }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2><i class="bi bi-database text-primary"></i> {{ ds.name }}</h2>
+        <div class="text-muted">
+            <code class="me-3">{{ ds.code }}</code>
+            <span class="badge bg-secondary me-2">{{ ds.data_source_type.name }}</span>
+            <span class="badge {% if ds.status == 'PUBLISHED' %}bg-success{% elif ds.status == 'DRAFT' %}bg-warning text-dark{% else %}bg-secondary{% endif %} me-2">{{ ds.get_status_display }}</span>
+            {% if ds.visibility_level %}
+            <span class="badge bg-info text-dark">{{ ds.visibility_level.name }}</span>
+            {% endif %}
+        </div>
+    </div>
+    <div>
+        <a href="{% url 'datasource_detail' ds.code %}" class="btn btn-outline-info me-2" target="_blank">
+            <i class="bi bi-box-arrow-up-right"></i> Ver Site
+        </a>
+        <a href="{% url 'panel_datasource_structures' ds.code %}" class="btn btn-outline-primary me-2">
+            <i class="bi bi-diagram-3"></i> Gestionar Estructura
+        </a>
+        <a href="{% url 'panel_datasource_edit' ds.code %}" class="btn btn-primary">
+            <i class="bi bi-pencil-square"></i> Editar Información General
+        </a>
+    </div>
+</div>
+
+<!-- Bloque de Estado Administrativo -->
+<div class="row mb-4">
+    <div class="col-md-2">
+        <div class="card text-center h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted">Estado</h6>
+                <div class="fs-5">{{ ds.get_status_display }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-center h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted">Visibilidad</h6>
+                <div class="fs-5">{% if ds.visibility_level %}{{ ds.visibility_level.name }}{% else %}-{% endif %}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-center h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted">Responsables</h6>
+                <div class="fs-5"><span class="text-muted small">Pendiente</span></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-center h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted">Permisos Activos</h6>
+                <div class="fs-5"><span class="text-muted small">Pendiente</span></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-center h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted">Recursos</h6>
+                <div class="fs-5"><span class="text-muted small">Pendiente</span></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-center h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted">Attachments</h6>
+                <div class="fs-5"><span class="text-muted small">Pendiente</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-body-tertiary fw-bold">
+                <i class="bi bi-info-circle text-primary"></i> Información General
+            </div>
+            <div class="card-body">
+                <p><strong>Descripción:</strong> {{ ds.description|default:"No especificada" }}</p>
+                <hr>
+                <div class="text-muted small">
+                    Creado por: {% if ds.created_by %}{{ ds.created_by.get_full_name|default:ds.created_by.username }}{% else %}-{% endif %}<br>
+                    Fecha: {{ ds.created_at|date:"d M Y H:i" }}
+                </div>
+            </div>
+        </div>
+        
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-body-tertiary fw-bold d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-shield-lock text-primary"></i> Gobernanza y Permisos</span>
+            </div>
+            <div class="card-body text-muted">
+                <p>Sección preparada para roles, responsabilidades y listado de accesos.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'panel_datasource_governance' ds.code %}" class="btn btn-sm btn-outline-secondary">Gestionar Gobernanza</a>
+                    <a href="{% url 'panel_datasource_permissions' ds.code %}" class="btn btn-sm btn-outline-secondary">Gestionar Permisos</a>
+                    <a href="{% url 'panel_datasource_probe_users' ds.code %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-people"></i> Usuarios del Probe</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-body-tertiary fw-bold d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-file-earmark-text text-primary"></i> Recursos y Attachments</span>
+            </div>
+            <div class="card-body text-muted">
+                <p>Gestione los archivos o enlaces externos asociados a este origen de datos.</p>
+                <a href="{% url 'panel_datasource_attachments' ds.code %}" class="btn btn-sm btn-outline-secondary">Gestionar Adjuntos</a>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-body-tertiary fw-bold">
+                <i class="bi bi-diagram-3 text-primary"></i> Relaciones y Lineage
+            </div>
+            <div class="card-body text-muted">
+                <p>Sección preparada para ver orígenes, destinos y dependencias.</p>
+                <a href="{% url 'panel_datasource_relations' ds.code %}" class="btn btn-sm btn-outline-secondary">Gestionar Relaciones</a>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-body-tertiary fw-bold">
+                <i class="bi bi-tags text-primary"></i> Clasificaciones y Tags
+            </div>
+            <div class="card-body text-muted">
+                <p>Gestione las dimensiones de clasificación del activo de datos.</p>
+                <a href="{% url 'panel_datasource_classifications' ds.code %}" class="btn btn-sm btn-outline-secondary">Gestionar Clasificaciones</a>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-body-tertiary fw-bold">
+                <i class="bi bi-code-square text-primary"></i> Metadata Técnica
+            </div>
+            <div class="card-body text-muted">
+                <p>Sección preparada para configuración específica según el tipo de origen.</p>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-body-tertiary fw-bold">
+                <i class="bi bi-clock-history text-primary"></i> Historial
+            </div>
+            <div class="card-body text-muted">
+                <p>Sección preparada para trazabilidad de cambios.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

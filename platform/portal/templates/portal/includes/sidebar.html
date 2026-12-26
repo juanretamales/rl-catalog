@@ -1,0 +1,160 @@
+{% with url_name=request.resolver_match.url_name %}
+<aside class="app-sidebar col-lg-2 d-none d-lg-flex flex-column p-3 m-0">
+
+    <nav class="sidebar-menu d-flex flex-column gap-2">
+
+        <a class="sidebar-main-link {% if url_name == 'inicio' %}active{% endif %}" href="{% url 'inicio' %}">
+            <i class="bi bi-house"></i>
+            <span>Inicio</span>
+        </a>
+
+        <!-- GRUPO: Catálogo -->
+        <div class="sidebar-group">
+            <button class="sidebar-group-header {% if url_name in 'datasource_list datasource_detail datasource_governance_view datasource_permissions_view artifact_list artifact_detail lineage_global star_map' %}{% else %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarDatos"
+                title="Exploración y relaciones entre datos" aria-expanded="{% if url_name in 'datasource_list datasource_detail datasource_governance_view datasource_permissions_view artifact_list artifact_detail lineage_global star_map' %}true{% else %}false{% endif %}">
+                <span>
+                    <i class="bi bi-collection"></i>
+                    Catálogo
+                </span>
+                <i class="bi bi-chevron-down sidebar-chevron"></i>
+            </button>
+
+            <div id="sidebarDatos" class="collapse {% if url_name in 'datasource_list datasource_detail datasource_governance_view datasource_permissions_view artifact_list artifact_detail lineage_global star_map' %}show{% endif %}">
+                <a class="sidebar-subitem {% if url_name in 'datasource_list datasource_detail datasource_governance_view datasource_permissions_view' %}active{% endif %}" href="{% url 'datasource_list' %}"
+                    title="Busca y navega los activos de datos">
+                    <i class="bi bi-compass"></i>
+                    <span>Activos de Datos</span>
+                </a>
+                <a class="sidebar-subitem {% if url_name in 'artifact_list artifact_detail' %}active{% endif %}" href="{% url 'artifact_list' %}" title="Busca y navega los procesos y artefactos">
+                    <i class="bi bi-cpu"></i>
+                    <span>Artefactos</span>
+                </a>
+                <a class="sidebar-subitem {% if url_name == 'lineage_global' %}active{% endif %}" href="{% url 'lineage_global' %}" title="Visualiza relaciones y dependencias entre datos">
+                    <i class="bi bi-diagram-3"></i>
+                    <span>Linaje</span>
+                </a>
+                <a class="sidebar-subitem {% if url_name == 'star_map' %}active{% endif %}" href="{% url 'star_map' %}" title="Explora el mapa estelar completo de sondas, activos, estructuras y artefactos">
+                    <i class="bi bi-stars"></i>
+                    <span>Mapa Estelar</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- GRUPO: Conocimiento -->
+        <div class="sidebar-group">
+            <button class="sidebar-group-header {% if url_name in 'glossary_list glossary_detail glossary_term_detail datadomain_list datadomain_details site_concepts' %}{% else %}collapsed{% endif %}" type="button" data-bs-toggle="collapse"
+                title="Definiciones y contexto de negocio" data-bs-target="#sidebarConocimiento" aria-expanded="{% if url_name in 'glossary_list glossary_detail glossary_term_detail datadomain_list datadomain_details site_concepts' %}true{% else %}false{% endif %}">
+                <span>
+                    <i class="bi bi-book"></i>
+                    Conocimiento
+                </span>
+                <i class="bi bi-chevron-down sidebar-chevron"></i>
+            </button>
+
+            <div id="sidebarConocimiento" class="collapse {% if url_name in 'glossary_list glossary_detail glossary_term_detail datadomain_list datadomain_details site_concepts' %}show{% endif %}">
+                <a class="sidebar-subitem {% if url_name in 'glossary_list glossary_detail glossary_term_detail' %}active{% endif %}" href="{% url 'glossary_list' %}" title="Consulta definiciones de términos de negocio">
+                    <i class="bi bi-journal-bookmark"></i>
+                    <span>Glosario</span>
+                </a>
+                <a class="sidebar-subitem {% if url_name in 'datadomain_list datadomain_details' %}active{% endif %}" href="{% url 'datadomain_list' %}" title="Agrupa datos por contexto de negocio">
+                    <i class="bi bi-globe2"></i>
+                    <span>Dominios</span>
+                </a>
+                {% if PORTAL_KNOWLEDGE_CONCEPTS_ENABLED %}
+                <a class="sidebar-subitem {% if url_name == 'site_concepts' %}active{% endif %}" href="{% url 'site_concepts' %}" title="Explora los conceptos fundamentales del catálogo">
+                    <i class="bi bi-lightbulb"></i>
+                    <span>Conceptos</span>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- GRUPO: Organización -->
+        <div class="sidebar-group">
+            <button class="sidebar-group-header {% if url_name in 'organization_list organization_details' %}{% else %}collapsed{% endif %}" type="button" data-bs-toggle="collapse"
+                title="Estructura de equipos y gestión de responsables de los datos"
+                data-bs-target="#sidebarOrganizacion" aria-expanded="{% if url_name in 'organization_list organization_details' %}true{% else %}false{% endif %}">
+
+                <span>
+                    <i class="bi bi-people"></i>
+                    Organización
+                </span>
+                <i class="bi bi-chevron-down sidebar-chevron"></i>
+            </button>
+
+            <div id="sidebarOrganizacion" class="collapse {% if url_name in 'organization_list organization_details' %}show{% endif %}">
+
+                <a class="sidebar-subitem {% if url_name in 'organization_list organization_details' %}active{% endif %}" href="{% url 'organization_list' %}" title="Visualiza y administra las organizaciones y equipos">
+                    <i class="bi bi-building"></i>
+                    <span>Organizaciones</span>
+                </a>
+
+            </div>
+        </div>
+
+        <!-- GRUPO: Acceso -->
+        <div class="sidebar-group">
+            <button class="sidebar-group-header {% if url_name in 'request_create request_list request_detail' %}{% else %}collapsed{% endif %}" type="button" data-bs-toggle="collapse"
+                title="Solicitudes y permisos de acceso a datos" data-bs-target="#sidebarAcceso" aria-expanded="{% if url_name in 'request_create request_list request_detail' %}true{% else %}false{% endif %}">
+                <span>
+                    <i class="bi bi-shield-lock"></i>
+                    Acceso
+                </span>
+                <i class="bi bi-chevron-down sidebar-chevron"></i>
+            </button>
+
+            <div id="sidebarAcceso" class="collapse {% if url_name in 'request_create request_list request_detail' %}show{% endif %}">
+                {% if FEATURE_SERVICEDESK_ENABLED %}
+                <a class="sidebar-subitem {% if url_name == 'request_create' and not request.GET.datasource %}active{% endif %}" href="{% url 'servicedesk:request_create' %}" title="Crear una nueva solicitud de acceso a datos">
+                    <i class="bi bi-plus-circle"></i>
+                    <span>Nueva solicitud</span>
+                </a>
+                <a class="sidebar-subitem {% if url_name in 'request_list request_detail' %}active{% endif %}" href="{% url 'servicedesk:request_list' %}" title="Gestiona las solicitudes de acceso">
+                    <i class="bi bi-lock"></i>
+                    <span>Mis solicitudes</span>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+
+
+        <!-- GRUPO: Observabilidad -->
+        <div class="sidebar-group">
+            <button class="sidebar-group-header collapsed" type="button" data-bs-toggle="collapse"
+                title="Monitoreo y control de calidad de datos" data-bs-target="#sidebarObservabilidad"
+                aria-expanded="false">
+                <span>
+                    <i class="bi bi-activity"></i>
+                    Observabilidad
+                </span>
+                <i class="bi bi-chevron-down sidebar-chevron"></i>
+            </button>
+
+            <div id="sidebarObservabilidad" class="collapse" title="Monitorea calidad y estado de los dato">
+                <a class="sidebar-subitem disabled" href="#">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a class="sidebar-subitem disabled" href="#" title="">
+                    <i class="bi bi-clipboard-data"></i>
+                    <span>Calidad</span>
+                </a>
+                <a class="sidebar-subitem disabled" href="#">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <span>Incidentes</span>
+                </a>
+                <a class="sidebar-subitem disabled" href="#">
+                    <i class="bi bi-bell"></i>
+                    <span>Alertas</span>
+                </a>
+                <a class="sidebar-subitem disabled" href="#">
+                    <i class="bi bi-ui-checks"></i>
+                    <span>Pruebas</span>
+                </a>
+            </div>
+        </div> 
+
+    </nav>
+</aside>
+{% endwith %}

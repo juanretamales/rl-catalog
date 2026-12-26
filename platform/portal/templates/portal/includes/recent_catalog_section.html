@@ -1,0 +1,76 @@
+{% load i18n %}
+
+{% if not recent_datasources and not recent_artifacts %}
+<!-- Empty State Global -->
+<div class="card bg-body-tertiary border-0 shadow-sm mt-2 mb-4">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-box-seam text-body-secondary mb-3 d-block" style="font-size: 3rem;"></i>
+        <h5 class="text-body-secondary fw-bold">No hay actividad reciente</h5>
+        <p class="text-body-secondary mb-0">Comienza publicando activos de datos o artefactos para que aparezcan aquí.</p>
+    </div>
+</div>
+{% else %}
+
+<div class="row g-4 mb-5">
+    <!-- DataSources Recientes -->
+    {% if recent_datasources %}
+    <div class="col-12 col-xl-6">
+        <div class="bg-body-tertiary rounded border p-3 p-xl-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0"><i class="bi bi-compass text-primary me-2"></i>Activos Recientes</h5>
+                <a href="{% url 'datasource_list' %}" class="btn btn-sm btn-link text-decoration-none">Ver todos &rarr;</a>
+            </div>
+            <div class="d-flex flex-column gap-3">
+                {% for ds in recent_datasources %}
+                <div class="card bg-body shadow-sm h-100 border-0">
+                    <div class="card-body">
+                        <h6 class="card-title fw-bold mb-1">
+                            <a href="{% url 'datasource_detail' ds.code %}" class="text-decoration-none text-body">{{ ds.name }}</a>
+                        </h6>
+                        <p class="card-text text-body-secondary small mb-2 text-truncate">{{ ds.short_description|default:"Sin descripción" }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-body-tertiary text-body-secondary border">{{ ds.data_source_type.name }}</span>
+                            {% if ds.organization %}
+                            <span class="small text-body-secondary"><i class="bi bi-building"></i> {{ ds.organization.name }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Artifacts Recientes -->
+    {% if recent_artifacts %}
+    <div class="col-12 col-xl-6">
+        <div class="bg-body-tertiary rounded border p-3 p-xl-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0"><i class="bi bi-cpu text-info me-2"></i>Artefactos Recientes</h5>
+                <a href="{% url 'artifact_list' %}" class="btn btn-sm btn-link text-decoration-none">Ver todos &rarr;</a>
+            </div>
+            <div class="d-flex flex-column gap-3">
+                {% for artifact in recent_artifacts %}
+                <div class="card bg-body shadow-sm h-100 border-0">
+                    <div class="card-body">
+                        <h6 class="card-title fw-bold mb-1">
+                            <a href="{% url 'artifact_detail' artifact.id %}" class="text-decoration-none text-body">{{ artifact.name }}</a>
+                        </h6>
+                        <p class="card-text text-body-secondary small mb-2 text-truncate">Estado: {{ artifact.get_status_display }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-body-tertiary text-body-secondary border">{{ artifact.get_artifact_type_display }}</span>
+                            {% if artifact.owner %}
+                            <span class="small text-body-secondary"><i class="bi bi-person"></i> {{ artifact.owner.get_full_name|default:artifact.owner.username }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% endif %}

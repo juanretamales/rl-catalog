@@ -1,0 +1,28 @@
+{% extends "portal/base.html" %}
+{% load i18n %}{% block title %}Organizaciones | RL Catalog{% endblock %}
+
+{% block content %}
+<section class="m-0 p-0">
+    <div class="row g-4 m-0 p-0">
+        {% include "portal/includes/sidebar.html" %}
+
+        <div class="col-lg-8 p-3">
+            {% blocktrans asvar orgs_desc %}Unidades, áreas o equipos responsables que actúan como dueños institucionales de los activos de datos.{% endblocktrans %}
+            {% trans "Organizaciones" as orgs_title %}
+            {% include "portal/includes/page_header_info.html" with title=orgs_title info_id="orgsInfo" description=orgs_desc %}
+
+            <div class="d-flex flex-column gap-3">
+                {% for org in organizations %}
+                    {% include "portal/includes/organization_card.html" with org=org %}
+                {% empty %}
+                    <div class="alert alert-light border">
+                        No se encontraron organizaciones.
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% include "portal/includes/pagination.html" with page_obj=organizations pagination_label="Paginacion de organizaciones" %}
+        </div>
+    </div>
+</section>
+{% endblock %}
