@@ -116,6 +116,124 @@
       </div>
     </section>
 
+    <!-- Núcleo del Catálogo: DataSource y Artifact -->
+    <section id="nucleo-catalogo" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>El núcleo del catálogo: DataSource y Artifact</h2>
+          <p>Todo en RL Catalog gira en torno a dos piezas simples: qué activos existen (<code>DataSource</code>) y qué
+            procesos o agentes los generan, transforman o consumen (<code>Artifact</code>).</p>
+        </div>
+
+        <div class="core-concept-stage">
+          <div class="core-svg-wrap">
+            <svg class="core-svg" viewBox="0 0 880 280" xmlns="http://www.w3.org/2000/svg" role="img"
+              aria-label="Animación de DataSource origen procesado por un robot Artifact hacia DataSource destino">
+              <defs>
+                <marker id="coreArrowIn" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                  <path d="M0,0 L6,3 L0,6 Z" class="arch-pulse" />
+                </marker>
+                <marker id="coreArrowOut" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                  <path d="M0,0 L6,3 L0,6 Z" class="arch-pulse--readonly" />
+                </marker>
+              </defs>
+
+              <!-- IZQUIERDA: DATASOURCE ORIGEN -->
+              <g>
+                <rect x="24" y="48" width="210" height="184" rx="16" class="arch-node-box arch-node-box--db" />
+                <text x="129" y="78" text-anchor="middle" class="arch-node-badge">ACTIVO DE DATOS</text>
+                <text x="129" y="102" text-anchor="middle" class="arch-node-title">DataSource (Origen)</text>
+
+                <ellipse cx="129" cy="128" rx="30" ry="9" class="core-db-shape" />
+                <path d="M99 128 v34 c0 5 13 9 30 9 s30 -4 30 -9 v-34" class="core-db-shape" />
+                <path d="M99 145 c0 5 13 9 30 9 s30 -4 30 -9" class="core-db-shape" />
+
+                <text x="129" y="194" text-anchor="middle" class="arch-node-sub">Structure · Field · Owners</text>
+                <text x="129" y="213" text-anchor="middle" class="arch-node-sub">Visibilidad IOR / RSI / RES</text>
+              </g>
+
+              <!-- FLECHA ENTRADA: DataSource -> Artifact (Robot) -->
+              <path d="M 240 140 L 326 140" class="arch-edge arch-edge--animated" marker-end="url(#coreArrowIn)" />
+              <circle r="4.5" class="arch-pulse">
+                <animateMotion dur="1.8s" repeatCount="indefinite" path="M 240 140 L 326 140" />
+              </circle>
+              <text x="283" y="126" text-anchor="middle" class="arch-node-sub">consume</text>
+
+              <!-- CENTRO: ARTIFACT (ROBOT ANIMADO) -->
+              <g>
+                <rect x="334" y="24" width="212" height="232" rx="18" class="arch-node-box arch-node-box--core" />
+                <text x="440" y="50" text-anchor="middle" class="arch-node-badge">PROCESO / AGENTE</text>
+                <text x="440" y="72" text-anchor="middle" class="arch-node-title">Artifact</text>
+
+                <g class="core-robot">
+                  <line x1="440" y1="88" x2="440" y2="104" class="core-robot-stroke" />
+                  <circle cx="440" cy="85" r="4.5" class="core-robot-beacon" />
+
+                  <rect x="408" y="104" width="64" height="38" rx="10" class="core-robot-body" />
+                  <rect x="417" y="114" width="46" height="16" rx="6" class="core-robot-visor" />
+                  <circle cx="430" cy="122" r="3.5" class="core-robot-eye" />
+                  <circle cx="450" cy="122" r="3.5" class="core-robot-eye" />
+
+                  <rect x="400" y="146" width="80" height="52" rx="12" class="core-robot-body" />
+                  <g class="core-robot-gear">
+                    <circle cx="440" cy="172" r="11" class="core-robot-gear-ring" />
+                    <line x1="440" y1="158" x2="440" y2="186" class="core-robot-stroke" />
+                    <line x1="426" y1="172" x2="454" y2="172" class="core-robot-stroke" />
+                  </g>
+
+                  <rect x="386" y="154" width="10" height="28" rx="5" class="core-robot-arm" />
+                  <rect x="484" y="154" width="10" height="28" rx="5" class="core-robot-arm" />
+                </g>
+
+                <text x="440" y="220" text-anchor="middle" class="arch-node-sub">ETL · Airflow · RAG · IA</text>
+                <text x="440" y="238" text-anchor="middle" class="arch-node-sub">Construye el Linaje</text>
+              </g>
+
+              <!-- FLECHA SALIDA: Artifact (Robot) -> DataSource Destino -->
+              <path d="M 552 140 L 638 140" class="arch-edge arch-edge--readonly" marker-end="url(#coreArrowOut)" />
+              <circle r="4.5" class="arch-pulse arch-pulse--readonly">
+                <animateMotion dur="1.8s" begin="0.7s" repeatCount="indefinite" path="M 552 140 L 638 140" />
+              </circle>
+              <text x="595" y="126" text-anchor="middle" class="arch-node-sub">genera</text>
+
+              <!-- DERECHA: DATASOURCE DESTINO -->
+              <g>
+                <rect x="646" y="48" width="210" height="184" rx="16" class="arch-node-box arch-node-box--probe" />
+                <text x="751" y="78" text-anchor="middle" class="arch-node-badge">ACTIVO DERIVADO</text>
+                <text x="751" y="102" text-anchor="middle" class="arch-node-title">DataSource (Destino)</text>
+
+                <rect x="713" y="118" width="76" height="50" rx="8" class="core-db-shape" />
+                <line x1="723" y1="134" x2="779" y2="134" class="core-robot-stroke" />
+                <line x1="723" y1="146" x2="765" y2="146" class="core-robot-stroke" />
+                <line x1="723" y1="158" x2="754" y2="158" class="core-robot-stroke" />
+
+                <text x="751" y="194" text-anchor="middle" class="arch-node-sub">Tablas · APIs · Dashboards</text>
+                <text x="751" y="213" text-anchor="middle" class="arch-node-sub">Modelos IA · Vector Stores</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 22px;">
+          <article class="card">
+            <span class="card-tag">DataSource · ¿Qué datos existen?</span>
+            <h3>El activo central gobernado</h3>
+            <p>Representa cualquier fuente o producto de datos e IA: una base PostgreSQL, un endpoint OpenAPI, un
+              dashboard, un Vector Store o un modelo LLM. Sobre el <code>DataSource</code> viven las estructuras, campos,
+              dueños, clasificaciones, visibilidad y permisos.</p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">Artifact · ¿Qué los usa o produce?</span>
+            <h3>El motor que conecta el ecosistema</h3>
+            <p>Representa los procesos, pipelines ETL, DAGs de Airflow/Prefect, entrenamientos ML o agentes IA. Al
+              vincular qué <code>DataSource</code> consume y cuál genera cada <code>Artifact</code>, RL Catalog traza
+              automáticamente el <strong>Mapa Estelar de linaje</strong> y el análisis de impacto.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- Showcase Interactivo de Pilares + Capturas Reales -->
     <section id="pilares" class="section">
       <div class="container">
@@ -410,129 +528,6 @@
       </div>
     </section>
 
-    <!-- Matriz de Conectores -->
-    <section id="conectores" class="section">
-      <div class="container">
-        <div class="section-header">
-          <h2>Conectores certificados Read-Only</h2>
-          <p>Cada conector en <code>rl-probe</code> cumple los 6 pilares de certificación para proteger tus motores
-            productivos y garantizar soberanía total.</p>
-        </div>
-
-        <!-- 6 Pilares de Certificación -->
-        <div class="conn-pillars-bar" aria-label="Pilares de certificación Read-Only">
-          <span class="conn-pillar-pill"><span class="gov-pulse-dot gov-pulse-dot--success"></span>Cero DDL / DML</span>
-          <span class="conn-pillar-pill"><span class="gov-pulse-dot gov-pulse-dot--primary"></span>Volumetría sin <code>COUNT(*)</code></span>
-          <span class="conn-pillar-pill"><span class="gov-pulse-dot gov-pulse-dot--primary"></span>Linaje de vistas y FK</span>
-          <span class="conn-pillar-pill"><span class="gov-pulse-dot gov-pulse-dot--warning"></span>Timeouts y paginación</span>
-          <span class="conn-pillar-pill"><span class="gov-pulse-dot gov-pulse-dot--success"></span>Filtro <code>effectiveScope</code></span>
-          <span class="conn-pillar-pill"><span class="gov-pulse-dot gov-pulse-dot--warning"></span>0 credenciales en Django</span>
-        </div>
-
-        <div class="grid-4 conn-matrix-grid">
-          <article class="card conn-matrix-card">
-            <div class="conn-matrix-head">
-              <span class="gov-icon-box gov-icon-box--primary" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <ellipse cx="12" cy="5" rx="9" ry="3" />
-                  <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
-                  <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3" />
-                </svg>
-              </span>
-              <span class="card-tag">SQL &amp; Warehouses</span>
-            </div>
-            <h3>Bases de Datos y Lakehouse</h3>
-            <p>Introspección de esquemas, tablas, vistas, PK/FK y estadísticas nativas sin escanear filas.</p>
-            <div class="connector-pills">
-              <span class="pill">postgresql</span>
-              <span class="pill">mysql</span>
-              <span class="pill">oracle</span>
-              <span class="pill">sqlserver</span>
-              <span class="pill">clickhouse</span>
-              <span class="pill">trino</span>
-              <span class="pill">duckdb</span>
-              <span class="pill">iceberg</span>
-            </div>
-            <a href="#catalogo-conectores" class="conn-matrix-link">Explorar SQL &amp; Warehouses →</a>
-          </article>
-
-          <article class="card conn-matrix-card">
-            <div class="conn-matrix-head">
-              <span class="gov-icon-box gov-icon-box--success" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M12 2L4 7v10l8 5 8-5V7l-8-5z" />
-                  <path d="M12 22V12" />
-                  <path d="M20 7l-8 5-8-5" />
-                </svg>
-              </span>
-              <span class="card-tag">NoSQL, Vector &amp; Storage</span>
-            </div>
-            <h3>Documentos, Vectores y Buckets</h3>
-            <p>Muestreo acotado JSON/BSON, colecciones vectoriales RAG y listado seguro de buckets.</p>
-            <div class="connector-pills">
-              <span class="pill">mongodb</span>
-              <span class="pill">redis</span>
-              <span class="pill">qdrant</span>
-              <span class="pill">neo4j</span>
-              <span class="pill">opensearch</span>
-              <span class="pill">s3</span>
-              <span class="pill">gcs</span>
-              <span class="pill">azure_blob</span>
-            </div>
-            <a href="#catalogo-conectores" class="conn-matrix-link">Explorar NoSQL &amp; Storage →</a>
-          </article>
-
-          <article class="card conn-matrix-card">
-            <div class="conn-matrix-head">
-              <span class="gov-icon-box gov-icon-box--warning" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-                </svg>
-              </span>
-              <span class="card-tag">Pipelines, BI &amp; Streams</span>
-            </div>
-            <h3>Orquestación, Dashboards y Eventos</h3>
-            <p>Trazabilidad de DAGs, flows, métricas, dashboards BI y tópicos de mensajería en tiempo real.</p>
-            <div class="connector-pills">
-              <span class="pill">kafka</span>
-              <span class="pill">rabbitmq</span>
-              <span class="pill">nats</span>
-              <span class="pill">prefect</span>
-              <span class="pill">superset</span>
-              <span class="pill">grafana</span>
-              <span class="pill">prometheus</span>
-            </div>
-            <a href="#catalogo-conectores" class="conn-matrix-link">Explorar Pipelines &amp; BI →</a>
-          </article>
-
-          <article class="card conn-matrix-card">
-            <div class="conn-matrix-head">
-              <span class="gov-icon-box gov-icon-box--primary" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="4" y="4" width="16" height="16" rx="3" />
-                  <rect x="9" y="9" width="6" height="6" />
-                  <line x1="9" y1="1" x2="9" y2="4" />
-                  <line x1="15" y1="1" x2="15" y2="4" />
-                  <line x1="9" y1="20" x2="9" y2="23" />
-                  <line x1="15" y1="20" x2="15" y2="23" />
-                </svg>
-              </span>
-              <span class="card-tag">APIs, Agentes &amp; IA</span>
-            </div>
-            <h3>Contratos OpenAPI, MCP y Modelos</h3>
-            <p>Endpoints REST, herramientas MCP vía <code>tools/list</code> y modelos locales o en MLflow sin inferencia.</p>
-            <div class="connector-pills">
-              <span class="pill">openapi</span>
-              <span class="pill">mcp</span>
-              <span class="pill">mlflow</span>
-              <span class="pill">ollama</span>
-            </div>
-            <a href="#catalogo-conectores" class="conn-matrix-link">Explorar APIs &amp; IA →</a>
-          </article>
-        </div>
-      </div>
-    </section>
-
     <!-- Gobernanza IA, Calidad y Seguridad -->
     <section id="gobernanza-ia" class="section">
       <div class="container">
@@ -667,6 +662,183 @@
             </ul>
           </article>
         </div>
+
+        <!-- Niveles de Visibilidad + ServiceDesk + Auditoría S3/SIEM/Syslog -->
+        <div class="card gov-visibility-box" style="margin-top: 20px;">
+          <div class="gov-vis-header">
+            <div>
+              <span class="card-tag">Control de Acceso Granular</span>
+              <h3>¿Qué significan los niveles de visibilidad?</h3>
+            </div>
+            <p class="gov-vis-sub">Cada <code>DataSource</code> define quién puede descubrirlo en <strong>Site</strong> y
+              <strong>API</strong>; si necesitas acceso a un activo restringido, puedes solicitarlo con vigencia
+              temporal en <strong>ServiceDesk</strong>.</p>
+          </div>
+
+          <div class="gov-vis-grid">
+            <div class="gov-vis-item">
+              <span class="gov-vis-code gov-vis-code--pub">PUB</span>
+              <strong>Público</strong>
+              <p>Visible para cualquier visitante del catálogo, incluso sin iniciar sesión.</p>
+            </div>
+            <div class="gov-vis-item">
+              <span class="gov-vis-code gov-vis-code--int">INT</span>
+              <strong>Interno</strong>
+              <p>Visible para cualquier usuario autenticado dentro de la plataforma.</p>
+            </div>
+            <div class="gov-vis-item">
+              <span class="gov-vis-code gov-vis-code--ior">IOR</span>
+              <strong>Interno a Organización</strong>
+              <p>Visible solo para miembros de la organización propietaria o asociada al activo.</p>
+            </div>
+            <div class="gov-vis-item">
+              <span class="gov-vis-code gov-vis-code--rsi">RSI</span>
+              <strong>Restringido a Involucrados</strong>
+              <p>Solo accesible para responsables asignados (Data Owners, Stewards o custodios).</p>
+            </div>
+            <div class="gov-vis-item">
+              <span class="gov-vis-code gov-vis-code--res">RES</span>
+              <strong>Restringido por Permiso</strong>
+              <p>Únicamente visible para usuarios o grupos con permiso explícito aprobado.</p>
+            </div>
+          </div>
+
+          <div class="gov-vis-footer">
+            <div>
+              <strong>⏳ Permisos temporales en ServiceDesk:</strong> cualquier usuario puede solicitar acceso a un
+              activo <code>IOR/RSI/RES</code>; un responsable o presidente de comité DAMA aprueba el acceso con fecha de
+              vencimiento y el sistema lo revoca automáticamente al expirar.
+            </div>
+            <div>
+              <strong>📡 Auditoría a S3 / SIEM / Syslog:</strong> cada operación de <code>rl-probe</code> se registra de
+              forma inmutable y puede enviarse a buckets <strong>Amazon S3</strong> (AWS SigV4), un <strong>SIEM</strong>
+              corporativo (HTTP NDJSON) o servidores <strong>Syslog</strong> (RFC 5424).
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Matriz de Conectores -->
+    <section id="conectores" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Conectores certificados Read-Only</h2>
+          <p>Cada conector en <code>rl-probe</code> cumple los 6 pilares de certificación para proteger tus motores
+            productivos y garantizar soberanía total.</p>
+        </div>
+
+        <!-- 6 Pilares de Certificación -->
+        <div class="conn-pillars-bar" aria-label="Pilares de certificación Read-Only">
+          <span class="conn-pillar-pill"><span class="gov-pulse-dot gov-pulse-dot--success"></span>Cero DDL / DML</span>
+          <span class="conn-pillar-pill"><span class="gov-pulse-dot gov-pulse-dot--primary"></span>Volumetría sin <code>COUNT(*)</code></span>
+          <span class="conn-pillar-pill"><span class="gov-pulse-dot gov-pulse-dot--primary"></span>Linaje de vistas y FK</span>
+          <span class="conn-pillar-pill"><span class="gov-pulse-dot gov-pulse-dot--warning"></span>Timeouts y paginación</span>
+          <span class="conn-pillar-pill"><span class="gov-pulse-dot gov-pulse-dot--success"></span>Filtro <code>effectiveScope</code></span>
+          <span class="conn-pillar-pill"><span class="gov-pulse-dot gov-pulse-dot--warning"></span>0 credenciales en Django</span>
+        </div>
+
+        <div class="grid-4 conn-matrix-grid">
+          <article class="card conn-matrix-card">
+            <div class="conn-matrix-head">
+              <span class="gov-icon-box gov-icon-box--primary" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <ellipse cx="12" cy="5" rx="9" ry="3" />
+                  <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+                  <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3" />
+                </svg>
+              </span>
+              <span class="card-tag">SQL &amp; Warehouses</span>
+            </div>
+            <h3>Bases de Datos y Lakehouse</h3>
+            <p>Introspección de esquemas, tablas, vistas, PK/FK y estadísticas nativas sin escanear filas.</p>
+            <div class="connector-pills">
+              <span class="pill">postgresql</span>
+              <span class="pill">mysql</span>
+              <span class="pill">oracle</span>
+              <span class="pill">sqlserver</span>
+              <span class="pill">clickhouse</span>
+              <span class="pill">trino</span>
+              <span class="pill">duckdb</span>
+              <span class="pill">iceberg</span>
+            </div>
+            <a href="#catalogo-conectores" class="conn-matrix-link">Explorar SQL &amp; Warehouses →</a>
+          </article>
+
+          <article class="card conn-matrix-card">
+            <div class="conn-matrix-head">
+              <span class="gov-icon-box gov-icon-box--success" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2L4 7v10l8 5 8-5V7l-8-5z" />
+                  <path d="M12 22V12" />
+                  <path d="M20 7l-8 5-8-5" />
+                </svg>
+              </span>
+              <span class="card-tag">NoSQL, Vector &amp; Storage</span>
+            </div>
+            <h3>Documentos, Vectores y Buckets</h3>
+            <p>Muestreo acotado JSON/BSON, colecciones vectoriales RAG y listado seguro de buckets.</p>
+            <div class="connector-pills">
+              <span class="pill">mongodb</span>
+              <span class="pill">redis</span>
+              <span class="pill">qdrant</span>
+              <span class="pill">neo4j</span>
+              <span class="pill">opensearch</span>
+              <span class="pill">s3</span>
+              <span class="pill">gcs</span>
+              <span class="pill">azure_blob</span>
+            </div>
+            <a href="#catalogo-conectores" class="conn-matrix-link">Explorar NoSQL &amp; Storage →</a>
+          </article>
+
+          <article class="card conn-matrix-card">
+            <div class="conn-matrix-head">
+              <span class="gov-icon-box gov-icon-box--warning" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                </svg>
+              </span>
+              <span class="card-tag">Pipelines, BI &amp; Streams</span>
+            </div>
+            <h3>Orquestación, Dashboards y Eventos</h3>
+            <p>Trazabilidad de DAGs, flows, métricas, dashboards BI y tópicos de mensajería en tiempo real.</p>
+            <div class="connector-pills">
+              <span class="pill">kafka</span>
+              <span class="pill">rabbitmq</span>
+              <span class="pill">nats</span>
+              <span class="pill">prefect</span>
+              <span class="pill">superset</span>
+              <span class="pill">grafana</span>
+              <span class="pill">prometheus</span>
+            </div>
+            <a href="#catalogo-conectores" class="conn-matrix-link">Explorar Pipelines &amp; BI →</a>
+          </article>
+
+          <article class="card conn-matrix-card">
+            <div class="conn-matrix-head">
+              <span class="gov-icon-box gov-icon-box--primary" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="4" y="4" width="16" height="16" rx="3" />
+                  <rect x="9" y="9" width="6" height="6" />
+                  <line x1="9" y1="1" x2="9" y2="4" />
+                  <line x1="15" y1="1" x2="15" y2="4" />
+                  <line x1="9" y1="20" x2="9" y2="23" />
+                  <line x1="15" y1="20" x2="15" y2="23" />
+                </svg>
+              </span>
+              <span class="card-tag">APIs, Agentes &amp; IA</span>
+            </div>
+            <h3>Contratos OpenAPI, MCP y Modelos</h3>
+            <p>Endpoints REST, herramientas MCP vía <code>tools/list</code> y modelos locales o en MLflow sin inferencia.</p>
+            <div class="connector-pills">
+              <span class="pill">openapi</span>
+              <span class="pill">mcp</span>
+              <span class="pill">mlflow</span>
+              <span class="pill">ollama</span>
+            </div>
+            <a href="#catalogo-conectores" class="conn-matrix-link">Explorar APIs &amp; IA →</a>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -722,124 +894,6 @@
               No se encontraron conectores que coincidan con tu búsqueda.
             </p>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Núcleo del Catálogo: DataSource y Artifact -->
-    <section id="nucleo-catalogo" class="section">
-      <div class="container">
-        <div class="section-header">
-          <h2>El núcleo del catálogo: DataSource y Artifact</h2>
-          <p>Todo en RL Catalog gira en torno a dos piezas simples: qué activos existen (<code>DataSource</code>) y qué
-            procesos o agentes los generan, transforman o consumen (<code>Artifact</code>).</p>
-        </div>
-
-        <div class="core-concept-stage">
-          <div class="core-svg-wrap">
-            <svg class="core-svg" viewBox="0 0 880 280" xmlns="http://www.w3.org/2000/svg" role="img"
-              aria-label="Animación de DataSource origen procesado por un robot Artifact hacia DataSource destino">
-              <defs>
-                <marker id="coreArrowIn" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                  <path d="M0,0 L6,3 L0,6 Z" class="arch-pulse" />
-                </marker>
-                <marker id="coreArrowOut" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                  <path d="M0,0 L6,3 L0,6 Z" class="arch-pulse--readonly" />
-                </marker>
-              </defs>
-
-              <!-- IZQUIERDA: DATASOURCE ORIGEN -->
-              <g>
-                <rect x="24" y="48" width="210" height="184" rx="16" class="arch-node-box arch-node-box--db" />
-                <text x="129" y="78" text-anchor="middle" class="arch-node-badge">ACTIVO DE DATOS</text>
-                <text x="129" y="102" text-anchor="middle" class="arch-node-title">DataSource (Origen)</text>
-
-                <ellipse cx="129" cy="128" rx="30" ry="9" class="core-db-shape" />
-                <path d="M99 128 v34 c0 5 13 9 30 9 s30 -4 30 -9 v-34" class="core-db-shape" />
-                <path d="M99 145 c0 5 13 9 30 9 s30 -4 30 -9" class="core-db-shape" />
-
-                <text x="129" y="194" text-anchor="middle" class="arch-node-sub">Structure · Field · Owners</text>
-                <text x="129" y="213" text-anchor="middle" class="arch-node-sub">Visibilidad IOR / RSI / RES</text>
-              </g>
-
-              <!-- FLECHA ENTRADA: DataSource -> Artifact (Robot) -->
-              <path d="M 240 140 L 326 140" class="arch-edge arch-edge--animated" marker-end="url(#coreArrowIn)" />
-              <circle r="4.5" class="arch-pulse">
-                <animateMotion dur="1.8s" repeatCount="indefinite" path="M 240 140 L 326 140" />
-              </circle>
-              <text x="283" y="126" text-anchor="middle" class="arch-node-sub">consume</text>
-
-              <!-- CENTRO: ARTIFACT (ROBOT ANIMADO) -->
-              <g>
-                <rect x="334" y="24" width="212" height="232" rx="18" class="arch-node-box arch-node-box--core" />
-                <text x="440" y="50" text-anchor="middle" class="arch-node-badge">PROCESO / AGENTE</text>
-                <text x="440" y="72" text-anchor="middle" class="arch-node-title">Artifact</text>
-
-                <g class="core-robot">
-                  <line x1="440" y1="88" x2="440" y2="104" class="core-robot-stroke" />
-                  <circle cx="440" cy="85" r="4.5" class="core-robot-beacon" />
-
-                  <rect x="408" y="104" width="64" height="38" rx="10" class="core-robot-body" />
-                  <rect x="417" y="114" width="46" height="16" rx="6" class="core-robot-visor" />
-                  <circle cx="430" cy="122" r="3.5" class="core-robot-eye" />
-                  <circle cx="450" cy="122" r="3.5" class="core-robot-eye" />
-
-                  <rect x="400" y="146" width="80" height="52" rx="12" class="core-robot-body" />
-                  <g class="core-robot-gear">
-                    <circle cx="440" cy="172" r="11" class="core-robot-gear-ring" />
-                    <line x1="440" y1="158" x2="440" y2="186" class="core-robot-stroke" />
-                    <line x1="426" y1="172" x2="454" y2="172" class="core-robot-stroke" />
-                  </g>
-
-                  <rect x="386" y="154" width="10" height="28" rx="5" class="core-robot-arm" />
-                  <rect x="484" y="154" width="10" height="28" rx="5" class="core-robot-arm" />
-                </g>
-
-                <text x="440" y="220" text-anchor="middle" class="arch-node-sub">ETL · Airflow · RAG · IA</text>
-                <text x="440" y="238" text-anchor="middle" class="arch-node-sub">Construye el Linaje</text>
-              </g>
-
-              <!-- FLECHA SALIDA: Artifact (Robot) -> DataSource Destino -->
-              <path d="M 552 140 L 638 140" class="arch-edge arch-edge--readonly" marker-end="url(#coreArrowOut)" />
-              <circle r="4.5" class="arch-pulse arch-pulse--readonly">
-                <animateMotion dur="1.8s" begin="0.7s" repeatCount="indefinite" path="M 552 140 L 638 140" />
-              </circle>
-              <text x="595" y="126" text-anchor="middle" class="arch-node-sub">genera</text>
-
-              <!-- DERECHA: DATASOURCE DESTINO -->
-              <g>
-                <rect x="646" y="48" width="210" height="184" rx="16" class="arch-node-box arch-node-box--probe" />
-                <text x="751" y="78" text-anchor="middle" class="arch-node-badge">ACTIVO DERIVADO</text>
-                <text x="751" y="102" text-anchor="middle" class="arch-node-title">DataSource (Destino)</text>
-
-                <rect x="713" y="118" width="76" height="50" rx="8" class="core-db-shape" />
-                <line x1="723" y1="134" x2="779" y2="134" class="core-robot-stroke" />
-                <line x1="723" y1="146" x2="765" y2="146" class="core-robot-stroke" />
-                <line x1="723" y1="158" x2="754" y2="158" class="core-robot-stroke" />
-
-                <text x="751" y="194" text-anchor="middle" class="arch-node-sub">Tablas · APIs · Dashboards</text>
-                <text x="751" y="213" text-anchor="middle" class="arch-node-sub">Modelos IA · Vector Stores</text>
-              </g>
-            </svg>
-          </div>
-        </div>
-
-        <div class="grid-2" style="margin-top: 22px;">
-          <article class="card">
-            <span class="card-tag">DataSource · ¿Qué datos existen?</span>
-            <h3>El activo central gobernado</h3>
-            <p>Representa cualquier fuente o producto de datos e IA: una base PostgreSQL, un endpoint OpenAPI, un
-              dashboard, un Vector Store o un modelo LLM. Sobre el <code>DataSource</code> viven las estructuras, campos,
-              dueños, clasificaciones, visibilidad y permisos.</p>
-          </article>
-
-          <article class="card">
-            <span class="card-tag">Artifact · ¿Qué los usa o produce?</span>
-            <h3>El motor que conecta el ecosistema</h3>
-            <p>Representa los procesos, pipelines ETL, DAGs de Airflow/Prefect, entrenamientos ML o agentes IA. Al
-              vincular qué <code>DataSource</code> consume y cuál genera cada <code>Artifact</code>, RL Catalog traza
-              automáticamente el <strong>Mapa Estelar de linaje</strong> y el análisis de impacto.</p>
-          </article>
         </div>
       </div>
     </section>
