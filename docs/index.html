@@ -477,40 +477,132 @@
       <div class="container">
         <div class="section-header">
           <h2>Gobernanza avanzada, Calidad y Seguridad verificable</h2>
-          <p>Desde comités DAMA y expiración automática de permisos hasta auditoría dinámica con OWASP ZAP.</p>
+          <p>Desde comités DAMA y expiración automática de permisos hasta métricas de calidad y auditoría dinámica con
+            OWASP ZAP.</p>
         </div>
 
-        <div class="grid-2">
-          <article class="card">
-            <span class="card-tag">Gobernanza &amp; EU AI Act</span>
-            <h3>Control de acceso, Comités y Model Cards</h3>
-            <ul class="bullet-list">
-              <li><strong>Comités DAMA:</strong> <code>GovernanceGroup</code> y <code>GovernanceGroupMember</code> con
-                presidentes habilitados para aprobar solicitudes.</li>
-              <li><strong>Vigencia automática:</strong> aprobaciones temporales en ServiceDesk y expiración automática
-                vía <code>manage.py expire_permissions</code>.</li>
-              <li><strong>Taxonomía IA:</strong> Proveedor, Modalidad (Local / Nube / Híbrido), Nivel de Riesgo EU AI
-                Act, rol <em>Human Oversight</em> y plantilla Model Card.</li>
-              <li><strong>Extensible:</strong> <code>PluginRegistry</code> controlado para menús, pestañas y rutas API.
+        <!-- Indicadores visuales animados -->
+        <div class="grid-3 gov-highlights">
+          <article class="card gov-stat-card">
+            <div class="gov-stat-head">
+              <span class="gov-icon-box gov-icon-box--primary" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="M9 12l2 2 4-4" />
+                </svg>
+              </span>
+              <span class="gov-live-pill"><span class="gov-pulse-dot gov-pulse-dot--primary"></span>EU AI Act &amp; DAMA</span>
+            </div>
+            <h3>Control de acceso temporal</h3>
+            <p>Aprobaciones con vigencia en ServiceDesk, expiración automática y supervisión humana (<em>Human
+                Oversight</em>) para modelos IA.</p>
+          </article>
+
+          <article class="card gov-stat-card">
+            <div class="gov-stat-head">
+              <span class="gov-icon-box gov-icon-box--success" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                </svg>
+              </span>
+              <span class="gov-live-pill"><span class="gov-pulse-dot gov-pulse-dot--success"></span>FRESH · 99.9%</span>
+            </div>
+            <h3>Salud y Data Quality</h3>
+            <p>Monitoreo de frescura, latencia, <code>null_rate</code> y duplicados sin consultar filas sensibles.</p>
+            <div class="gov-meter" aria-hidden="true">
+              <div class="gov-meter-fill"></div>
+            </div>
+          </article>
+
+          <article class="card gov-stat-card">
+            <div class="gov-stat-head">
+              <span class="gov-icon-box gov-icon-box--warning" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </span>
+              <span class="gov-live-pill"><span class="gov-pulse-dot gov-pulse-dot--warning"></span>OWASP ZAP + SIEM</span>
+            </div>
+            <h3>Auditoría Inmutable</h3>
+            <p>Exportación firmada desde Go hacia S3, SIEM o Syslog y escaneo continuo en Docker efímero.</p>
+          </article>
+        </div>
+
+        <div class="grid-2" style="margin-top: 20px;">
+          <article class="card gov-detail-card">
+            <div class="gov-card-header">
+              <span class="gov-icon-box gov-icon-box--primary" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </span>
+              <div>
+                <span class="card-tag">Gobernanza &amp; EU AI Act</span>
+                <h3>Control de acceso, Comités y Model Cards</h3>
+              </div>
+            </div>
+            <ul class="gov-feature-list">
+              <li>
+                <span class="gov-item-ico" aria-hidden="true">⚖️</span>
+                <span><strong>Comités DAMA:</strong> <code>GovernanceGroup</code> y <code>GovernanceGroupMember</code>
+                  con presidentes habilitados para aprobar solicitudes.</span>
+              </li>
+              <li>
+                <span class="gov-item-ico" aria-hidden="true">⏱️</span>
+                <span><strong>Vigencia automática:</strong> aprobaciones temporales en ServiceDesk y expiración
+                  automática vía <code>manage.py expire_permissions</code>.</span>
+              </li>
+              <li>
+                <span class="gov-item-ico" aria-hidden="true">🤖</span>
+                <span><strong>Taxonomía IA:</strong> Proveedor, Modalidad (Local / Nube / Híbrido), Nivel de Riesgo EU
+                  AI Act, rol <em>Human Oversight</em> y plantilla Model Card.</span>
+              </li>
+              <li>
+                <span class="gov-item-ico" aria-hidden="true">🧩</span>
+                <span><strong>Extensible:</strong> <code>PluginRegistry</code> controlado para menús, pestañas y rutas
+                  API.</span>
               </li>
             </ul>
           </article>
 
-          <article class="card">
-            <span class="card-tag">Observabilidad, Calidad &amp; AppSec</span>
-            <h3>Métricas operativas y Security Gate local</h3>
-            <ul class="bullet-list">
-              <li><strong>Salud y Frescura:</strong> <code>DataSourceHealthMetric</code> sincronizado desde
-                <code>rl-probe</code> (<code>uptime</code>, latencia, <code>FRESH</code>/<code>STALE</code>).
+          <article class="card gov-detail-card">
+            <div class="gov-card-header">
+              <span class="gov-icon-box gov-icon-box--success" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <circle cx="12" cy="11" r="3" />
+                </svg>
+              </span>
+              <div>
+                <span class="card-tag">Observabilidad, Calidad &amp; AppSec</span>
+                <h3>Métricas operativas y Security Gate local</h3>
+              </div>
+            </div>
+            <ul class="gov-feature-list">
+              <li>
+                <span class="gov-item-ico" aria-hidden="true">💓</span>
+                <span><strong>Salud y Frescura:</strong> <code>DataSourceHealthMetric</code> sincronizado desde
+                  <code>rl-probe</code> (<code>uptime</code>, latencia, <code>FRESH</code>/<code>STALE</code>).</span>
               </li>
-              <li><strong>Data Quality:</strong> <code>DataQualityMetric</code> con <code>null_rate</code>, duplicados,
-                <code>quality_score</code> e integración con artefactos.
+              <li>
+                <span class="gov-item-ico" aria-hidden="true">📊</span>
+                <span><strong>Data Quality:</strong> <code>DataQualityMetric</code> con <code>null_rate</code>,
+                  duplicados, <code>quality_score</code> e integración con artefactos.</span>
               </li>
-              <li><strong>Auditoría Externa:</strong> exportación inmutable en Go hacia <strong>S3 (AWS SigV4)</strong>,
-                <strong>SIEM (HTTP NDJSON)</strong> y <strong>Syslog (RFC 5424)</strong>.
+              <li>
+                <span class="gov-item-ico" aria-hidden="true">📜</span>
+                <span><strong>Auditoría Externa:</strong> exportación inmutable en Go hacia <strong>S3 (AWS
+                    SigV4)</strong>, <strong>SIEM (HTTP NDJSON)</strong> y <strong>Syslog (RFC 5424)</strong>.</span>
               </li>
-              <li><strong>Verificación OWASP ZAP:</strong> 57 vistas Web y 227 endpoints OpenAPI escaneados en stack
-                Docker efímero.</li>
+              <li>
+                <span class="gov-item-ico" aria-hidden="true">🛡️</span>
+                <span><strong>Verificación OWASP ZAP:</strong> 57 vistas Web y 227 endpoints OpenAPI escaneados en
+                  stack Docker efímero.</span>
+              </li>
             </ul>
           </article>
         </div>

@@ -1522,7 +1522,164 @@ tr:last-child td {
   .core-robot,
   .core-robot-gear,
   .core-robot-beacon,
-  .core-robot-eye {
+  .core-robot-eye,
+  .gov-pulse-dot,
+  .gov-meter-fill {
     animation: none;
+  }
+}
+
+/* Gobernanza, Calidad y Seguridad Visual Enhancements */
+.gov-stat-card,
+.gov-detail-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.gov-stat-card:hover,
+.gov-detail-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-soft);
+  border-color: var(--color-primary);
+}
+
+.gov-stat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.gov-icon-box {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.gov-icon-box--primary {
+  background-color: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  color: var(--color-primary);
+}
+
+.gov-icon-box--success {
+  background-color: color-mix(in srgb, var(--color-success) 14%, transparent);
+  color: var(--color-success);
+}
+
+.gov-icon-box--warning {
+  background-color: color-mix(in srgb, var(--color-warning) 16%, transparent);
+  color: var(--color-warning);
+}
+
+.gov-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.gov-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  animation: govDotPulse 1.8s ease-in-out infinite;
+}
+
+.gov-pulse-dot--primary {
+  background-color: var(--color-primary);
+}
+
+.gov-pulse-dot--success {
+  background-color: var(--color-success);
+}
+
+.gov-pulse-dot--warning {
+  background-color: var(--color-warning);
+}
+
+.gov-meter {
+  margin-top: 12px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: var(--color-surface-2);
+  overflow: hidden;
+}
+
+.gov-meter-fill {
+  height: 100%;
+  width: 92%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-success), var(--color-accent));
+  animation: govMeterGlow 2.4s ease-in-out infinite;
+}
+
+.gov-card-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.gov-card-header h3 {
+  margin: 4px 0 0;
+}
+
+.gov-feature-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gov-feature-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.94rem;
+}
+
+.gov-item-ico {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background-color: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+@keyframes govDotPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.55;
+  }
+}
+
+@keyframes govMeterGlow {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
   }
 }
