@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instalación y Despliegue — RL Catalog</title>
+  <meta name="description" content="Guía paso a paso para instalar y desplegar RL Catalog en local con Docker, Python o Kubernetes." />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html#top" class="brand">
+        <img src="assets/icon.svg" alt="Logo RL Catalog" width="32" height="32" />
+        <span class="brand-meta">
+          <span>RL Catalog</span>
+        </span>
+      </a>
+
+      <nav id="navLinks" class="nav-links" aria-label="Navegación principal">
+        <a href="index.html#pilares">Plataforma</a>
+        <a href="index.html#arquitectura">Arquitectura</a>
+        <a href="index.html#catalogo-conectores">Conectores</a>
+        <a href="index.html#gobernanza-ia">IA &amp; Seguridad</a>
+        <a href="install.html">Instalación</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="themeToggle" class="btn btn-soft" type="button" aria-pressed="false"
+          aria-label="Cambiar a modo oscuro">
+          <span id="themeLabel">Oscuro</span>
+        </button>
+        <a href="index.html#catalogo-conectores" class="btn btn-primary">Ver conectores</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container doc-shell">
+    <!-- Sidebar izquierdo -->
+    <aside class="doc-sidebar" aria-label="Guías de despliegue">
+      <a href="index.html#top" class="doc-back-link">← Volver al inicio</a>
+      <div class="doc-side-group">
+        <div class="doc-side-title">Despliegue</div>
+        <a href="#docker-local" class="doc-side-link is-active">Docker Compose (Local)</a>
+        <a href="#python-local" class="doc-side-link">Python Local (.venv)</a>
+        <a href="#probe" class="doc-side-link">Agente rl-probe (Go)</a>
+        <a href="#kubernetes" class="doc-side-link">Kubernetes (Próximamente)</a>
+      </div>
+      <div class="doc-side-group">
+        <div class="doc-side-title">Operación</div>
+        <a href="#datos-admin" class="doc-side-link">Superusuario y Debug</a>
+        <a href="#testing" class="doc-side-link">Pruebas y OWASP ZAP</a>
+      </div>
+    </aside>
+
+    <!-- Contenido central -->
+    <article class="doc-main">
+      <div class="doc-badge-row">
+        <span class="doc-breadcrumb">Documentación / <strong>Instalación y Despliegue</strong></span>
+      </div>
+
+      <div class="doc-title-row">
+        <h1>Instalar y ejecutar RL Catalog</h1>
+        <span class="doc-status-pill">v0.2.x Beta</span>
+      </div>
+
+      <p class="doc-summary">
+        Guía pensada para recién ingresados: levanta el catálogo en tu equipo en minutos con Docker Compose, o revisa las opciones para entorno Python local, agente <code>rl-probe</code> y futuros despliegues en Kubernetes.
+      </p>
+
+      <!-- 1. Docker Compose -->
+      <section id="docker-local" class="doc-section">
+        <h2>1. Levantar en local con Docker Compose</h2>
+        <p class="doc-note">Requisitos: <strong>Docker</strong> y <strong>Docker Compose</strong>. Desde la raíz del repositorio (donde se encuentra <code>docker-compose.yml</code>):</p>
+
+        <div class="code-box" style="margin-bottom: 14px;">
+          <div class="code-header">
+            <span>Construir imágenes y levantar servicios</span>
+            <button class="btn btn-soft btn-xs copy-snippet-btn" type="button" data-copy-target="cmdDockerUp">Copiar</button>
+          </div>
+          <pre class="code-pre"><code id="cmdDockerUp">docker-compose build --no-cache
+docker-compose up -d</code></pre>
+        </div>
+
+        <ul class="bullet-list">
+          <li><strong>PostgreSQL:</strong> puerto <code>5432</code> (base <code>rl</code>, usuario <code>user</code>).</li>
+          <li><strong>Django (Site + Panel + API):</strong> <a href="http://localhost:8000" target="_blank" rel="noopener noreferrer">http://localhost:8000</a> (ejecuta <code>migrate</code> y <code>runserver</code> automáticamente).</li>
+          <li><em>Nota:</em> si el servicio <code>web</code> falla al primer arranque mientras PostgreSQL termina de inicializar la base de datos, espera unos segundos y vuelve a ejecutar <code>docker-compose up -d</code>.</li>
+        </ul>
+      </section>
+
+      <!-- 2. Superusuario y Debug -->
+      <section id="datos-admin" class="doc-section">
+        <h2>2. Superusuario, datos demo y debug</h2>
+        <div class="code-box" style="margin-bottom: 14px;">
+          <div class="code-header">
+            <span>Administración en Docker</span>
+            <button class="btn btn-soft btn-xs copy-snippet-btn" type="button" data-copy-target="cmdDockerAdmin">Copiar</button>
+          </div>
+          <pre class="code-pre"><code id="cmdDockerAdmin"># Crear superusuario para /admin y /panel/
+docker-compose exec web python manage.py createsuperuser
+
+# Ver logs en vivo
+docker-compose logs -f
+
+# Detener (o agregar -v para reiniciar BD desde cero)
+docker-compose down</code></pre>
+        </div>
+      </section>
+
+      <!-- 3. Python Local -->
+      <section id="python-local" class="doc-section">
+        <h2>3. Ejecución directa en Python (.venv)</h2>
+        <p class="doc-note">Ideal para desarrollo activo de <code>platform</code> en Windows o Linux:</p>
+        <div class="code-box">
+          <div class="code-header">
+            <span>platform (Django 6 + DRF)</span>
+            <button class="btn btn-soft btn-xs copy-snippet-btn" type="button" data-copy-target="cmdPyLocal">Copiar</button>
+          </div>
+          <pre class="code-pre"><code id="cmdPyLocal">cd platform
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py seed_ai_governance
+.\.venv\Scripts\python.exe manage.py runserver</code></pre>
+        </div>
+      </section>
+
+      <!-- 4. rl-probe -->
+      <section id="probe" class="doc-section">
+        <h2>4. Conectar el agente Read-Only (<code>rl-probe</code>)</h2>
+        <p class="doc-note">Despliega el binario Go dentro de la red donde residen tus bases de datos o APIs:</p>
+        <div class="code-box">
+          <div class="code-header">
+            <span>Enrollment y ejecución</span>
+            <button class="btn btn-soft btn-xs copy-snippet-btn" type="button" data-copy-target="cmdProbe">Copiar</button>
+          </div>
+          <pre class="code-pre"><code id="cmdProbe"># 1. Genera un token efímero en /panel/probenodes/
+rl-probe enroll --rl-url http://127.0.0.1:8000 --token rlp_enroll_xxxxxxxx --config config.yaml
+
+# 2. Inicia el agente Read-Only
+rl-probe serve --config config.yaml</code></pre>
+        </div>
+      </section>
+
+      <!-- 5. Kubernetes -->
+      <section id="kubernetes" class="doc-section">
+        <h2>5. Kubernetes <span class="doc-feat-pill is-no">Próximamente</span></h2>
+        <p class="doc-note">
+          Durante el ciclo <strong>v0.2.x Beta</strong> se prepararán manifiestos oficiales y Helm Chart para desplegar <code>platform</code> en clústeres Kubernetes junto con Sidecars/Deployments dedicados de <code>rl-probe</code> por VPC.
+        </p>
+      </section>
+
+      <!-- 6. Testing -->
+      <section id="testing" class="doc-section">
+        <h2>6. Pruebas automatizadas y OWASP ZAP</h2>
+        <div class="code-box">
+          <div class="code-header">
+            <span>Suite de pruebas y Security Gate</span>
+            <button class="btn btn-soft btn-xs copy-snippet-btn" type="button" data-copy-target="cmdTests">Copiar</button>
+          </div>
+          <pre class="code-pre"><code id="cmdTests"># Suite completa en platform (SQLite :memory:)
+cd platform && .\.venv\Scripts\python.exe scripts\run_all_tests.py
+
+# Escaneo dinámico OWASP ZAP en Docker efímero
+docker compose -f docker-compose.strix.yml --env-file .env.strix up -d --wait
+docker compose -f docker-compose.strix.yml --env-file .env.strix --profile zap run --rm zap
+docker compose -f docker-compose.strix.yml down -v --remove-orphans</code></pre>
+        </div>
+      </section>
+    </article>
+
+    <!-- TOC derecho -->
+    <aside class="doc-toc" aria-label="En esta página">
+      <div class="doc-toc-title">En esta página</div>
+      <nav class="doc-toc-links">
+        <a href="#docker-local">Docker Compose</a>
+        <a href="#datos-admin">Superusuario y Debug</a>
+        <a href="#python-local">Python Local (.venv)</a>
+        <a href="#probe">Agente rl-probe</a>
+        <a href="#kubernetes">Kubernetes</a>
+        <a href="#testing">Pruebas y OWASP ZAP</a>
+      </nav>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>RL Catalog, Licencia GNU AGPL-3.0. Copyright © 2026 Juan Retamales</span>
+      <div class="footer-links">
+        <a href="index.html#top">Inicio</a>
+        <a href="index.html#catalogo-conectores">Conectores</a>
+        <a href="index.html#arquitectura">Arquitectura</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const themeBtn = document.getElementById("themeToggle");
+      const themeLabel = document.getElementById("themeLabel");
+      const savedTheme = localStorage.getItem("rl-pages-theme") || "light";
+
+      function applyTheme(t) {
+        root.setAttribute("data-theme", t);
+        localStorage.setItem("rl-pages-theme", t);
+        if (themeBtn) themeBtn.setAttribute("aria-pressed", String(t === "dark"));
+        if (themeLabel) themeLabel.textContent = t === "dark" ? "Claro" : "Oscuro";
+      }
+      applyTheme(savedTheme);
+      if (themeBtn) {
+        themeBtn.addEventListener("click", () => {
+          applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+        });
+      }
+
+      document.querySelectorAll(".copy-snippet-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const target = document.getElementById(btn.getAttribute("data-copy-target"));
+          if (!target) return;
+          try {
+            await navigator.clipboard.writeText(target.textContent);
+            const orig = btn.textContent;
+            btn.textContent = "Copiado";
+            setTimeout(() => { btn.textContent = orig; }, 1500);
+          } catch {
+            btn.textContent = "Copia manual";
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+
+</html>

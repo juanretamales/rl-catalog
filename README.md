@@ -4,7 +4,7 @@
 
 **Catálogo institucional de datos e inteligencia artificial, linaje interactivo, control de acceso y recolección Read-Only Zero-Trust.**
 
-[![Version](https://img.shields.io/badge/version-v1.0.0-2c7be5?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v0.2.x%20Beta-2c7be5?style=for-the-badge)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-198754?style=for-the-badge)](LICENSE.md)
 [![Python](https://img.shields.io/badge/Python-3.12%2B%20%7C%20Django%206-3776AB?style=for-the-badge&logo=django&logoColor=white)](platform/README.md)
 [![Go](https://img.shields.io/badge/Go-1.26%20%7C%20rl--probe-00ADD8?style=for-the-badge&logo=go&logoColor=white)](platform/docs/roadmap.md)
@@ -147,9 +147,8 @@ docker compose -f docker-compose.strix.yml down -v --remove-orphans
 
 | Versión | Estado | Alcance Principal | Referencia |
 | :--- | :--- | :--- | :--- |
-| **`v1.0.0`** | ✅ Estable | Dominio base, Site/Panel, Gobernanza, Linaje, Sistema de Diseño, `rl-probe` V1 | [CHANGELOG.md](CHANGELOG.md#100--release-base-estable) |
-| **`v1.1.0`** | ✅ Cierre Técnico | Conectores certificados, Enrollment Ed25519, Schema Versioning & Time Machine, Comités DAMA, Plugins, Catálogo IA | [roadmap.md](platform/docs/roadmap.md) |
-| **`v2.0.0-dev`** | 🚧 En progreso | Salud Operativa + S3/SIEM/Syslog (✅), Data Quality (✅), SPA `rl-web` Vue 3 (⏳ Próximo) | [roadmap.md](platform/docs/roadmap.md) |
+| **`v0.2.x` (Beta)** | 🚧 Activo | Todo el ciclo previo a V1: núcleo Site/Panel, Gobernanza, Linaje, `rl-probe`, conectores, Schema Versioning, Calidad, Observabilidad y futura SPA `rl-web`. Cada hito importante en `master` avanza el tag `0.2.X`. | [roadmap.md](platform/docs/roadmap.md) |
+| **`v1.0.0` (GA)** | 🎯 Objetivo Final de Beta | Se lanzará únicamente al completar el roadmap completo, la expansión de conectores y la comparativa final de robustez frente a otros catálogos (Site, Panel, `rl-probe`, `rl-web`). | [roadmap.md](platform/docs/roadmap.md) |
 
 ---
 

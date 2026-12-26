@@ -19,6 +19,7 @@ Estas reglas tienen prioridad sobre cualquier fase específica:
 5. **`servicedesk` permanece desacoplado** como plugin opcional controlado por feature flag.
 6. **Release Security Gate obligatorio (Strix):** cada nueva **versión estable (Release: `v1.0`, `v2.0`, `v3.0`)** debe superar una auditoría de pentesting autónomo con **Strix** en entorno Docker efímero antes de publicarse. No se ejecuta en desarrollo diario.
 7. **Experimentación y Benchmarks aislados:** los prototipos de rendimiento o arquitectura (ej. benchmark `DRF` vs `FastAPI+Django` vs `django-bolt`) se ejecutan exclusivamente en **ramas especiales e independientes**, sin incorporar dependencias permanentes al tronco principal hasta aprobar su ADR.
+8. **Política de Versionado Beta (`0.2.X` → `v1.0.0`):** todo el desarrollo previo al cierre completo de conectores y comparativa de robustez frente a otros catálogos permanece en **BETA** bajo tags `0.2.X` (donde `X` corresponde a cada hito/commit importante en `master`). El lanzamiento oficial **`v1.0.0`** se reserva para cuando se complete todo el roadmap (`platform`, `rl-probe`, conectores, Site y `rl-web`) y se valide la paridad frente a otros catálogos.
 
 ---
 

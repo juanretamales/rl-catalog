@@ -24,9 +24,9 @@
       <nav id="navLinks" class="nav-links" aria-label="Navegación principal">
         <a href="#pilares">Plataforma</a>
         <a href="#arquitectura">Arquitectura</a>
-        <a href="#conectores">Conectores</a>
+        <a href="#catalogo-conectores">Conectores</a>
         <a href="#gobernanza-ia">IA &amp; Seguridad</a>
-        <a href="#inicio-rapido">Inicio rápido</a>
+        <a href="install.html">Instalación</a>
         <a href="#faq">FAQ</a>
       </nav>
 
@@ -35,7 +35,7 @@
           aria-label="Cambiar a modo oscuro">
           <span id="themeLabel">Oscuro</span>
         </button>
-        <a href="#inicio-rapido" class="btn btn-primary">Desplegar</a>
+        <a href="install.html" class="btn btn-primary">Desplegar</a>
         <button id="menuToggle" class="btn btn-soft icon-btn menu-toggle" type="button" aria-expanded="false"
           aria-controls="navLinks" aria-label="Abrir menú">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -54,7 +54,7 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <div class="hero-version">v1.1.0 | Open Source AGPL-3.0</div>
+          <div class="hero-version">v0.2.x (Beta) | Open Source AGPL-3.0</div>
           <h1>Unifica el gobierno de tus datos, linaje e inteligencia artificial</h1>
           <p class="hero-lead">
             RL Catalog es el catálogo institucional que conecta motores SQL, NoSQL, APIs OpenAPI, modelos IA y
@@ -62,7 +62,7 @@
             datos.
           </p>
           <div class="hero-actions">
-            <a href="#inicio-rapido" class="btn btn-primary">Comenzar en local</a>
+            <a href="install.html" class="btn btn-primary">Comenzar en local</a>
             <a href="#pilares" class="btn btn-soft">Explorar capacidades</a>
           </div>
           <div class="hero-facts">
@@ -235,16 +235,16 @@
                 <text x="328" y="109" text-anchor="middle" class="arch-node-sub">Catálogo &amp; Mapa Estelar</text>
               </g>
 
-              <g class="arch-group" data-flows="all governance probe">
+              <g class="arch-group" data-flows="all discovery governance">
                 <rect x="400" y="64" width="120" height="62" rx="10" class="arch-node-box" />
-                <text x="460" y="90" text-anchor="middle" class="arch-node-title">Panel</text>
-                <text x="460" y="109" text-anchor="middle" class="arch-node-sub">Conflictos &amp; Probes</text>
+                <text x="460" y="90" text-anchor="middle" class="arch-node-title">Accounts</text>
+                <text x="460" y="109" text-anchor="middle" class="arch-node-sub">Identidad y Sesión</text>
               </g>
 
-              <g class="arch-group" data-flows="all discovery governance">
+              <g class="arch-group" data-flows="all governance probe">
                 <rect x="268" y="140" width="120" height="58" rx="10" class="arch-node-box" />
-                <text x="328" y="165" text-anchor="middle" class="arch-node-title">Accounts</text>
-                <text x="328" y="183" text-anchor="middle" class="arch-node-sub">Identidad y Sesión</text>
+                <text x="328" y="165" text-anchor="middle" class="arch-node-title">Panel</text>
+                <text x="328" y="183" text-anchor="middle" class="arch-node-sub">Conflictos &amp; Probes</text>
               </g>
 
               <g class="arch-group" data-flows="all governance">
@@ -321,10 +321,10 @@
               </g>
 
               <g class="arch-group" data-flows="all governance">
-                <path d="M 186 203 C 220 203, 224 95, 394 95" class="arch-edge arch-edge--animated"
+                <path d="M 186 203 L 262 169" class="arch-edge arch-edge--animated"
                   marker-end="url(#docsArrowPrimary)" />
                 <circle r="4" class="arch-pulse">
-                  <animateMotion dur="2.6s" repeatCount="indefinite" path="M 186 203 C 220 203, 224 95, 394 95" />
+                  <animateMotion dur="2.2s" repeatCount="indefinite" path="M 186 203 L 262 169" />
                 </circle>
               </g>
 
@@ -513,39 +513,6 @@
                 Docker efímero.</li>
             </ul>
           </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Inicio Rápido -->
-    <section id="inicio-rapido" class="section">
-      <div class="container">
-        <div class="section-header">
-          <h2>Inicio rápido</h2>
-          <p>Levanta el plano de control, vincula un agente Go con 1 comando o ejecuta la suite de pruebas y OWASP ZAP.
-          </p>
-        </div>
-
-        <div class="tabs" role="tablist" aria-label="Comandos de inicio rápido">
-          <button class="tab-btn" type="button" role="tab" aria-selected="true"
-            data-quick-tab="platform">platform</button>
-          <button class="tab-btn" type="button" role="tab" aria-selected="false"
-            data-quick-tab="probe">rl-probe</button>
-          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-quick-tab="security">OWASP ZAP
-            &amp; Tests</button>
-        </div>
-
-        <div class="code-box">
-          <div class="code-header">
-            <span id="quickstartFilename">platform (Django 6 + DRF)</span>
-            <button id="copyQuickstartBtn" class="btn btn-soft btn-xs" type="button">Copiar</button>
-          </div>
-          <pre class="code-pre"><code id="quickstartCode">cd platform
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe manage.py migrate
-.\.venv\Scripts\python.exe manage.py seed_ai_governance
-.\.venv\Scripts\python.exe manage.py runserver</code></pre>
         </div>
       </div>
     </section>
@@ -760,6 +727,34 @@ python -m venv .venv
 
         <div class="faq-list">
           <details class="faq-item">
+            <summary>¿Cuál es el diferenciador frente a otros catálogos de datos?</summary>
+            <p>Otros catálogos suelen imponer cómo debe integrarse y adaptarse el ecosistema de la organización a la
+              herramienta. <strong>RL Catalog</strong> parte de una idea simple —todo activo <em>genera datos</em> o
+              <em>consume datos</em>— y, al ser código abierto por diseño, está pensado para <strong>amoldarse a la
+                organización y no la organización al catálogo</strong>. Por eso su núcleo está construido sobre
+              <strong>Django</strong> con arquitectura modular, plugins y theming centralizado, alentando la
+              personalización responsable.
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>¿Es seguro?</summary>
+            <p>Sí. Su arquitectura <strong>Zero-Trust</strong> separa el plano de control (<code>platform</code>) del
+              agente en el borde (<code>rl-probe</code> en Go): las credenciales de tus motores nunca se guardan en la
+              base central, no se ejecutan <code>SELECT</code> sobre filas de negocio, todas las comunicaciones entre
+              Platform y Probe van firmadas con <code>Ed25519 / HMAC-SHA256</code> + <code>Nonce</code> anti-replay y
+              el acceso al catálogo se rige por niveles de visibilidad (<code>PUB/INT/IOR/RSI/RES</code>).</p>
+          </details>
+          <details class="faq-item">
+            <summary>¿También sirve para auditoría y control de seguridad? ¿Reemplaza herramientas dedicadas?</summary>
+            <p>Sirve como <strong>capa central de gobernanza, trazabilidad y control de acceso</strong> (niveles de
+              visibilidad <code>PUB/INT/IOR/RSI/RES</code>, flujos de aprobación temporal en ServiceDesk, registro de
+              <code>AccessEvent</code>/<code>PermissionEvent</code> y exportación inmutable desde <code>rl-probe</code>
+              hacia S3, SIEM o Syslog). <strong>Complementa</strong> —no reemplaza— a tu SIEM, IAM/SSO, WAF o firewall
+              de
+              bases de datos.
+            </p>
+          </details>
+          <details class="faq-item">
             <summary>¿Necesito abrir puertos de mis bases de datos hacia RL Catalog?</summary>
             <p>No. <code>rl-probe</code> se instala dentro de tu red privada o VPC junto a los motores. Solo se comunica
               con <code>platform</code> vía HTTP/HTTPS autenticado con Ed25519 o HMAC-SHA256. Puedes validarlo en el
@@ -793,8 +788,8 @@ python -m venv .venv
       <div class="footer-links">
         <a href="https://github.com/juanretamales" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="#arquitectura">Arquitectura</a>
-        <a href="#conectores">Conectores</a>
         <a href="#catalogo-conectores">Conectores</a>
+        <a href="install.html">Instalación</a>
       </div>
     </div>
   </footer>
