@@ -62,7 +62,7 @@ window.RL_CONNECTORS = [
     category: "db",
     categoryLabel: "Bases de Datos SQL",
     status: "VALIDADO",
-    iconSlug: "oracle",
+    iconUrl: "https://api.iconify.design/logos/oracle.svg",
     keywords: "oracle plsql xe relacional rdbms",
     summary: "Driver nativo en Go (sin InstantClient pesado) para extraer esquemas, tablas, vistas, restricciones y usuarios autorizados.",
     features: [
@@ -87,7 +87,7 @@ window.RL_CONNECTORS = [
     category: "db",
     categoryLabel: "Bases de Datos SQL",
     status: "VALIDADO",
-    iconSlug: "microsoftsqlserver",
+    iconUrl: "https://api.iconify.design/devicon/microsoftsqlserver.svg",
     keywords: "sql server mssql tsql microsoft relacional",
     summary: "Catálogo de tablas, vistas, múltiples esquemas, tipos de datos y relaciones referenciales desde vistas del sistema sys.*.",
     features: [
@@ -253,7 +253,7 @@ window.RL_CONNECTORS = [
     name: "Google BigQuery",
     category: "warehouse",
     categoryLabel: "Warehouses & Lakehouse",
-    status: "BETA",
+    status: "VALIDADO",
     iconSlug: "googlebigquery",
     keywords: "bigquery gcp google cloud warehouse",
     summary: "Conector Beta para catalogar proyectos, datasets, tablas y columnas de BigQuery vía API de metadatos.",
@@ -465,8 +465,8 @@ window.RL_CONNECTORS = [
     name: "Amazon DynamoDB",
     category: "nosql",
     categoryLabel: "NoSQL, Vector & Cache",
-    status: "BETA",
-    iconSlug: "amazondynamodb",
+    status: "VALIDADO",
+    iconUrl: "https://api.iconify.design/logos/aws-dynamodb.svg",
     keywords: "dynamodb aws nosql tablas cloud",
     summary: "Conector Beta para listar tablas DynamoDB, claves primarias, índices secundarios (GSI/LSI) y conteo aproximado.",
     features: [
@@ -494,7 +494,7 @@ window.RL_CONNECTORS = [
     category: "storage",
     categoryLabel: "Storage & Object",
     status: "VALIDADO",
-    iconSlug: "amazons3",
+    iconUrl: "https://api.iconify.design/logos/aws-s3.svg",
     keywords: "s3 minio aws buckets object storage parquet csv",
     summary: "Descubrimiento de buckets y prefijos/carpetas en S3 o MinIO compatible mediante ListBuckets y ListObjectsV2.",
     features: [
@@ -539,7 +539,7 @@ window.RL_CONNECTORS = [
     category: "storage",
     categoryLabel: "Storage & Object",
     status: "VALIDADO",
-    iconSlug: "microsoftazure",
+    iconUrl: "https://api.iconify.design/logos/microsoft-azure.svg",
     keywords: "azure blob adls storage contenedores microsoft",
     summary: "Catalogación de contenedores y prefijos en Azure Blob Storage / Azurite mediante autenticación SharedKey o SAS Read-Only.",
     features: [
@@ -588,7 +588,7 @@ window.RL_CONNECTORS = [
     name: "Apache Airflow",
     category: "pipeline",
     categoryLabel: "Pipelines & ELT",
-    status: "BETA",
+    status: "VALIDADO",
     iconSlug: "apacheairflow",
     keywords: "airflow dags orquestacion pipelines etl",
     summary: "Conector Beta para descubrir DAGs, tareas y programación desde la API REST de Apache Airflow.",
@@ -613,7 +613,7 @@ window.RL_CONNECTORS = [
     category: "pipeline",
     categoryLabel: "Pipelines & ELT",
     status: "BETA",
-    iconSlug: "dbt",
+    iconUrl: "https://api.iconify.design/logos/dbt-icon.svg",
     keywords: "dbt modelos sql transformacion linaje manifest",
     summary: "Conector Beta que lee artefactos manifest.json de dbt para catalogar modelos, tests y dependencias entre tablas.",
     features: [
@@ -636,7 +636,7 @@ window.RL_CONNECTORS = [
     name: "Celery",
     category: "pipeline",
     categoryLabel: "Pipelines & ELT",
-    status: "BETA",
+    status: "VALIDADO",
     iconSlug: "celery",
     keywords: "celery workers colas tareas python",
     summary: "Conector Beta para inventariar workers y tareas registradas vía Flower / inspección de colas.",
@@ -732,7 +732,7 @@ window.RL_CONNECTORS = [
     name: "Metabase",
     category: "bi",
     categoryLabel: "BI & Observabilidad",
-    status: "BETA",
+    status: "VALIDADO",
     iconSlug: "metabase",
     keywords: "metabase bi dashboards preguntas",
     summary: "Conector Beta para listar colecciones, dashboards y preguntas guardadas desde la API de Metabase.",
@@ -756,7 +756,7 @@ window.RL_CONNECTORS = [
     category: "bi",
     categoryLabel: "BI & Observabilidad",
     status: "BETA",
-    iconSlug: "powerbi",
+    iconUrl: "https://api.iconify.design/logos/microsoft-power-bi.svg",
     keywords: "powerbi microsoft bi reportes workspaces",
     summary: "Conector Beta para inventariar workspaces, datasets y reportes de Power BI mediante Admin/Scanner APIs.",
     features: [
@@ -780,7 +780,7 @@ window.RL_CONNECTORS = [
     category: "bi",
     categoryLabel: "BI & Observabilidad",
     status: "BETA",
-    iconSlug: "tableau",
+    iconUrl: "https://api.iconify.design/logos/tableau-icon.svg",
     keywords: "tableau bi workbooks dashboards",
     summary: "Conector Beta para catalogar sitios, proyectos, workbooks y datasources desde Tableau REST API.",
     features: [
@@ -986,5 +986,408 @@ window.RL_CONNECTORS = [
       "Sincroniza el nodo Ollama y clasifícalo como LOCAL_ON_PREM."
     ],
     securityNotes: "Solo consulta /api/tags y /api/show; nunca ejecuta /api/generate."
+  },
+  // =========================================================================
+  // CONECTORES ADICIONALES EN RL-PROBE (VALIDADOS & BETA)
+  // =========================================================================
+  {
+    id: "questdb",
+    name: "QuestDB",
+    category: "db",
+    categoryLabel: "Bases de Datos SQL",
+    status: "VALIDADO",
+    iconSvg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="11.5" cy="11.5" r="7.5" stroke="#D14671" stroke-width="2.5"/><path d="M14.5 14.5L20 20" stroke="#D14671" stroke-width="2.5" stroke-linecap="round"/><circle cx="11.5" cy="11.5" r="2.5" fill="#D14671"/></svg>`,
+    keywords: "questdb timeseries tsdb sql pgwire",
+    summary: "Introspección de tablas de series temporales, columnas y particiones vía API SQL/PGWire de QuestDB.",
+    features: [
+      { label: "Tablas Time-Series", supported: true },
+      { label: "100% Read-Only", supported: true }
+    ],
+    requirements: ["Acceso HTTP/PGWire de solo lectura a QuestDB (puerto 9000 / 8812)."],
+    probeConfig: `targets:\n  - id: questdb-ts\n    connector: questdb\n    host: 10.0.12.10\n    port: 9000`,
+    platformSteps: ["Importa tablas y esquemas desde Panel → Probe Nodes."],
+    securityNotes: "Solo consulta metadatos de tables() y table_columns()."
+  },
+  {
+    id: "influxdb",
+    name: "InfluxDB",
+    category: "db",
+    categoryLabel: "Bases de Datos SQL",
+    status: "VALIDADO",
+    iconSlug: "influxdb",
+    keywords: "influxdb timeseries buckets measurements tsdb",
+    summary: "Descubrimiento de buckets, measurements, tag keys y field keys en InfluxDB.",
+    features: [
+      { label: "Buckets y Measurements", supported: true },
+      { label: "100% Read-Only", supported: true }
+    ],
+    requirements: ["Token de lectura InfluxDB o acceso HTTP a /api/v2/buckets."],
+    probeConfig: `targets:\n  - id: influx-metrics\n    connector: influxdb\n    host: 10.0.12.15\n    port: 8086`,
+    platformSteps: ["Sincroniza buckets y measurements hacia RL Catalog."],
+    securityNotes: "No ejecuta consultas de series temporales pesadas."
+  },
+  {
+    id: "databend",
+    name: "Databend",
+    category: "warehouse",
+    categoryLabel: "Warehouses & Lakehouse",
+    status: "BETA",
+    iconSvg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 13c0-4.4 3.6-8 8-8 3.6 0 6.7 2.4 7.7 5.7.3 1-.5 2.3-1.6 2.3H6.5c-1.4 0-2.5 1.1-2.5 2.5S5.1 18 6.5 18H18" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+    keywords: "databend cloud warehouse sql olap",
+    summary: "Conector Beta para catalogar bases de datos, tablas y columnas en Databend vía HTTP/SQL.",
+    features: [
+      { label: "Bases y Tablas", supported: true },
+      { label: "100% Read-Only", supported: true }
+    ],
+    requirements: ["Usuario Databend con SELECT en system.tables / information_schema.", "Conector en estado Beta."],
+    probeConfig: `targets:\n  - id: databend-wh\n    connector: databend\n    host: 10.0.12.20\n    port: 8000`,
+    platformSteps: ["Sincroniza desde Panel → Probe Nodes."],
+    securityNotes: "Solo lectura de metadatos."
+  },
+  {
+    id: "dremio",
+    name: "Dremio",
+    category: "warehouse",
+    categoryLabel: "Warehouses & Lakehouse",
+    status: "BETA",
+    iconSvg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 15c2-4.5 6-7 11-7l5-3-2.5 4.5C19.5 11.5 20 14 19 16.5c-1 2.2-3.5 3.5-6.5 3.5C8 20 5 18 4 15z" fill="#43B7C2"/><circle cx="14.5" cy="12" r="1.3" fill="#FFFFFF"/></svg>`,
+    keywords: "dremio lakehouse sql spaces sources",
+    summary: "Conector Beta para explorar espacios, fuentes y datasets virtuales en Dremio REST API.",
+    features: [
+      { label: "Spaces y Datasets", supported: true },
+      { label: "100% Read-Only", supported: true }
+    ],
+    requirements: ["Token PAT de solo lectura en Dremio.", "Conector en estado Beta."],
+    probeConfig: `targets:\n  - id: dremio-lake\n    connector: dremio\n    host: 10.0.12.25\n    port: 9047`,
+    platformSteps: ["Importa datasets virtuales y fuentes desde Panel."],
+    securityNotes: "Solo lee el catálogo REST de Dremio."
+  },
+  {
+    id: "druid",
+    name: "Apache Druid",
+    category: "warehouse",
+    categoryLabel: "Warehouses & Lakehouse",
+    status: "BETA",
+    iconSlug: "apachedruid",
+    keywords: "druid olap real-time analytics sql",
+    summary: "Conector Beta para listar datasources, segmentos y esquemas de columnas en Apache Druid.",
+    features: [
+      { label: "DataSources y Segmentos", supported: true },
+      { label: "100% Read-Only", supported: true }
+    ],
+    requirements: ["Acceso HTTP al Router/Coordinator de Apache Druid.", "Conector en estado Beta."],
+    probeConfig: `targets:\n  - id: druid-olap\n    connector: druid\n    host: 10.0.12.30\n    port: 8888`,
+    platformSteps: ["Sincroniza datasources OLAP desde Panel."],
+    securityNotes: "Consulta exclusivamente INFORMATION_SCHEMA / coordinator metadata."
+  },
+  {
+    id: "pinot",
+    name: "Apache Pinot",
+    category: "warehouse",
+    categoryLabel: "Warehouses & Lakehouse",
+    status: "BETA",
+    iconSvg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 3h12l-1.2 6.5A5 5 0 0 1 12 13.5a5 5 0 0 1-4.8-4L6 3z" fill="#147EC2"/><path d="M12 13.5V20M8.5 20h7" stroke="#147EC2" stroke-width="2.2" stroke-linecap="round"/><path d="M7.6 7.5h8.8" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+    keywords: "pinot olap real-time analytics",
+    summary: "Conector Beta para inspeccionar tablas, esquemas y dimensiones/métricas en Apache Pinot.",
+    features: [
+      { label: "Tablas y Esquemas", supported: true },
+      { label: "100% Read-Only", supported: true }
+    ],
+    requirements: ["Acceso HTTP al Controller de Apache Pinot (puerto 9000).", "Conector en estado Beta."],
+    probeConfig: `targets:\n  - id: pinot-rt\n    connector: pinot\n    host: 10.0.12.35\n    port: 9000`,
+    platformSteps: ["Sincroniza tablas Pinot desde Panel."],
+    securityNotes: "Solo lee /tables y /schemas del Controller."
+  },
+  {
+    id: "couchbase",
+    name: "Couchbase",
+    category: "nosql",
+    categoryLabel: "NoSQL, Vector & Cache",
+    status: "BETA",
+    iconSlug: "couchbase",
+    keywords: "couchbase nosql buckets scopes collections json",
+    summary: "Conector Beta para descubrir buckets, scopes y colecciones en clústeres Couchbase.",
+    features: [
+      { label: "Buckets, Scopes y Colecciones", supported: true },
+      { label: "100% Read-Only", supported: true }
+    ],
+    requirements: ["Usuario Couchbase con rol Read-Only Admin.", "Conector en estado Beta."],
+    probeConfig: `targets:\n  - id: couchbase-app\n    connector: couchbase\n    host: 10.0.12.40\n    port: 8091`,
+    platformSteps: ["Importa buckets y colecciones desde Panel."],
+    securityNotes: "Solo lee metadatos del Cluster Manager REST API."
+  },
+  {
+    id: "solr",
+    name: "Apache Solr",
+    category: "nosql",
+    categoryLabel: "NoSQL, Vector & Cache",
+    status: "VALIDADO",
+    iconSlug: "apachesolr",
+    keywords: "solr search colecciones schema campos",
+    summary: "Extracción de colecciones/cores y campos del Schema API de Apache Solr.",
+    features: [
+      { label: "Colecciones y Campos", supported: true },
+      { label: "100% Read-Only", supported: true }
+    ],
+    requirements: ["Acceso HTTP al Schema API de Apache Solr (puerto 8983)."],
+    probeConfig: `targets:\n  - id: solr-search\n    connector: solr\n    host: 10.0.12.45\n    port: 8983`,
+    platformSteps: ["Importa colecciones y campos indexados en RL Catalog."],
+    securityNotes: "Nunca ejecuta consultas /select sobre documentos."
+  },
+  {
+    id: "dagster",
+    name: "Dagster",
+    category: "pipeline",
+    categoryLabel: "Pipelines & ELT",
+    status: "BETA",
+    iconUrl: "https://api.iconify.design/thesvg-color/dagster.svg",
+    keywords: "dagster assets jobs orquestacion pipelines",
+    summary: "Conector Beta para descubrir Software-Defined Assets, jobs y repositorios vía GraphQL de Dagster.",
+    features: [
+      { label: "Assets y Jobs", supported: true },
+      { label: "Linaje", supported: true },
+      { label: "100% Read-Only", supported: true }
+    ],
+    requirements: ["Acceso HTTP al endpoint GraphQL de Dagster (puerto 3000).", "Conector en estado Beta."],
+    probeConfig: `targets:\n  - id: dagster-etl\n    connector: dagster\n    host: 10.0.13.10\n    port: 3000`,
+    platformSteps: ["Sincroniza assets y jobs hacia el mapa de linaje."],
+    securityNotes: "Solo ejecuta queries GraphQL de lectura."
+  },
+  {
+    id: "flink",
+    name: "Apache Flink",
+    category: "pipeline",
+    categoryLabel: "Pipelines & ELT",
+    status: "VALIDADO",
+    iconSlug: "apacheflink",
+    keywords: "flink streaming jobs pipelines",
+    summary: "Inventario de jobs en ejecución, vértices y estado desde la REST API del JobManager de Flink.",
+    features: [
+      { label: "Jobs y Topologías", supported: true },
+      { label: "100% Read-Only", supported: true }
+    ],
+    requirements: ["Acceso HTTP al JobManager de Apache Flink (puerto 8081)."],
+    probeConfig: `targets:\n  - id: flink-stream\n    connector: flink\n    host: 10.0.13.15\n    port: 8081`,
+    platformSteps: ["Importa jobs de streaming como Artifacts en RL Catalog."],
+    securityNotes: "Solo lectura de /jobs/overview sin cancelar ni enviar JARs."
+  },
+  {
+    id: "openlineage",
+    name: "OpenLineage",
+    category: "pipeline",
+    categoryLabel: "Pipelines & ELT",
+    status: "BETA",
+    iconSvg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="6" cy="6" r="3" fill="#F26522"/><circle cx="6" cy="18" r="3" fill="#F26522"/><circle cx="18" cy="12" r="3.5" fill="#F26522"/><path d="M8.7 7.3L14.8 10.6M8.7 16.7L14.8 13.4" stroke="#F26522" stroke-width="2" stroke-linecap="round"/></svg>`,
+    keywords: "openlineage marquez linaje eventos metadata",
+    summary: "Conector Beta para ingerir namespaces, datasets y jobs desde endpoints compatibles con OpenLineage / Marquez.",
+    features: [
+      { label: "Datasets y Jobs", supported: true },
+      { label: "Linaje Estándar", supported: true },
+      { label: "100% Read-Only", supported: true }
+    ],
+    requirements: ["Acceso HTTP a la API de Marquez / OpenLineage.", "Conector en estado Beta."],
+    probeConfig: `targets:\n  - id: marquez-lineage\n    connector: openlineage\n    host: 10.0.13.20\n    port: 5000`,
+    platformSteps: ["Sincroniza datasets y jobs hacia el Mapa Estelar."],
+    securityNotes: "Solo lee metadatos de linaje."
+  },
+  {
+    id: "loki",
+    name: "Grafana Loki",
+    category: "bi",
+    categoryLabel: "BI & Observabilidad",
+    status: "VALIDADO",
+    iconSlug: "grafana",
+    keywords: "loki logs labels observabilidad grafana",
+    summary: "Descubrimiento de labels y streams de logs indexados desde /loki/api/v1/labels.",
+    features: [
+      { label: "Labels de Logs", supported: true },
+      { label: "100% Read-Only", supported: true }
+    ],
+    requirements: ["Acceso HTTP de lectura a la API de Grafana Loki (puerto 3100)."],
+    probeConfig: `targets:\n  - id: loki-logs\n    connector: loki\n    host: 10.0.14.10\n    port: 3100`,
+    platformSteps: ["Importa los streams de logs disponibles."],
+    securityNotes: "Solo lista labels; nunca consulta líneas de logs."
+  },
+  {
+    id: "jaeger",
+    name: "Jaeger Tracing",
+    category: "bi",
+    categoryLabel: "BI & Observabilidad",
+    status: "VALIDADO",
+    iconSlug: "jaeger",
+    keywords: "jaeger tracing opentelemetry servicios spans",
+    summary: "Inventario de servicios y operaciones instrumentadas desde la API de Jaeger Query.",
+    features: [
+      { label: "Servicios y Operaciones", supported: true },
+      { label: "100% Read-Only", supported: true }
+    ],
+    requirements: ["Acceso HTTP a Jaeger Query API (puerto 16686)."],
+    probeConfig: `targets:\n  - id: jaeger-apm\n    connector: jaeger\n    host: 10.0.14.15\n    port: 16686`,
+    platformSteps: ["Sincroniza servicios y operaciones en RL Catalog."],
+    securityNotes: "Solo lee /api/services y operaciones sin extraer trazas con payloads."
+  },
+  {
+    id: "alertmanager",
+    name: "Alertmanager",
+    category: "bi",
+    categoryLabel: "BI & Observabilidad",
+    status: "VALIDADO",
+    iconSlug: "prometheus",
+    keywords: "alertmanager prometheus alertas observabilidad",
+    summary: "Listado de alertas activas, receptores y grupos desde /api/v2/alerts.",
+    features: [
+      { label: "Alertas y Receptores", supported: true },
+      { label: "100% Read-Only", supported: true }
+    ],
+    requirements: ["Acceso HTTP a Prometheus Alertmanager (puerto 9093)."],
+    probeConfig: `targets:\n  - id: alertmanager-ops\n    connector: alertmanager\n    host: 10.0.14.20\n    port: 9093`,
+    platformSteps: ["Sincroniza alertas operativas en RL Catalog."],
+    securityNotes: "Solo lectura; nunca crea silences ni modifica reglas."
+  },
+  {
+    id: "lightdash",
+    name: "Lightdash",
+    category: "bi",
+    categoryLabel: "BI & Observabilidad",
+    status: "BETA",
+    iconSvg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="5" fill="#7158E2"/><path d="M13 6L7.5 13H12L11 18L16.5 11H12L13 6Z" fill="#FFFFFF"/></svg>`,
+    keywords: "lightdash bi dashboards dbt",
+    summary: "Conector Beta para catalogar proyectos, espacios y dashboards de Lightdash.",
+    features: [
+      { label: "Proyectos y Dashboards", supported: true },
+      { label: "100% Read-Only", supported: true }
+    ],
+    requirements: ["Token PAT de Lightdash.", "Conector en estado Beta."],
+    probeConfig: `targets:\n  - id: lightdash-bi\n    connector: lightdash\n    host: 10.0.14.25\n    port: 8080`,
+    platformSteps: ["Sincroniza dashboards desde Panel."],
+    securityNotes: "Solo lectura de metadatos."
+  },
+  {
+    id: "redash",
+    name: "Redash",
+    category: "bi",
+    categoryLabel: "BI & Observabilidad",
+    status: "BETA",
+    iconSlug: "redash",
+    keywords: "redash bi dashboards queries",
+    summary: "Conector Beta para listar dashboards, queries guardadas y datasources en Redash.",
+    features: [
+      { label: "Dashboards y Queries", supported: true },
+      { label: "100% Read-Only", supported: true }
+    ],
+    requirements: ["API Key de usuario de solo lectura en Redash.", "Conector en estado Beta."],
+    probeConfig: `targets:\n  - id: redash-bi\n    connector: redash\n    host: 10.0.14.30\n    port: 5000`,
+    platformSteps: ["Importa dashboards y queries desde Panel."],
+    securityNotes: "No ejecuta queries contra bases origen."
+  },
+  {
+    id: "graphite",
+    name: "Graphite",
+    category: "bi",
+    categoryLabel: "BI & Observabilidad",
+    status: "BETA",
+    iconSlug: "graphite",
+    keywords: "graphite metricas series observabilidad",
+    summary: "Conector Beta para descubrir árboles de métricas en Graphite Web API (/metrics/find).",
+    features: [
+      { label: "Árbol de Métricas", supported: true },
+      { label: "100% Read-Only", supported: true }
+    ],
+    requirements: ["Acceso HTTP a Graphite Web (puerto 80).", "Conector en estado Beta."],
+    probeConfig: `targets:\n  - id: graphite-ts\n    connector: graphite\n    host: 10.0.14.35\n    port: 80`,
+    platformSteps: ["Importa métricas desde Panel."],
+    securityNotes: "Solo consulta /metrics/find."
+  },
+  {
+    id: "mimir",
+    name: "Grafana Mimir",
+    category: "bi",
+    categoryLabel: "BI & Observabilidad",
+    status: "BETA",
+    iconSlug: "grafana",
+    keywords: "mimir prometheus metricas grafana",
+    summary: "Conector Beta para listar métricas y etiquetas en clústeres Grafana Mimir.",
+    features: [
+      { label: "Métricas y Labels", supported: true },
+      { label: "100% Read-Only", supported: true }
+    ],
+    requirements: ["Acceso HTTP al endpoint Prometheus-compatible de Mimir.", "Conector en estado Beta."],
+    probeConfig: `targets:\n  - id: mimir-ts\n    connector: mimir\n    host: 10.0.14.40\n    port: 8080`,
+    platformSteps: ["Sincroniza métricas desde Panel."],
+    securityNotes: "Solo lee metadatos de métricas."
+  },
+  {
+    id: "pyroscope",
+    name: "Grafana Pyroscope",
+    category: "bi",
+    categoryLabel: "BI & Observabilidad",
+    status: "BETA",
+    iconSlug: "grafana",
+    keywords: "pyroscope profiling observabilidad",
+    summary: "Conector Beta para inventariar aplicaciones y perfiles continuos en Pyroscope.",
+    features: [
+      { label: "Aplicaciones y Perfiles", supported: true },
+      { label: "100% Read-Only", supported: true }
+    ],
+    requirements: ["Acceso HTTP a Pyroscope (puerto 4040).", "Conector en estado Beta."],
+    probeConfig: `targets:\n  - id: pyroscope-prof\n    connector: pyroscope\n    host: 10.0.14.45\n    port: 4040`,
+    platformSteps: ["Sincroniza aplicaciones perfiladas en RL Catalog."],
+    securityNotes: "Solo lectura de metadatos."
+  },
+  {
+    id: "tempo",
+    name: "Grafana Tempo",
+    category: "bi",
+    categoryLabel: "BI & Observabilidad",
+    status: "BETA",
+    iconSlug: "grafana",
+    keywords: "tempo tracing opentelemetry grafana",
+    summary: "Conector Beta para descubrir servicios y etiquetas de trazas en Grafana Tempo.",
+    features: [
+      { label: "Servicios y Tags", supported: true },
+      { label: "100% Read-Only", supported: true }
+    ],
+    requirements: ["Acceso HTTP a Tempo Query API (puerto 3200).", "Conector en estado Beta."],
+    probeConfig: `targets:\n  - id: tempo-trace\n    connector: tempo\n    host: 10.0.14.50\n    port: 3200`,
+    platformSteps: ["Importa servicios trazados en RL Catalog."],
+    securityNotes: "Solo lectura de tags sin descargar spans."
+  },
+  {
+    id: "kafkaconnect",
+    name: "Kafka Connect",
+    category: "messaging",
+    categoryLabel: "Mensajería & Streaming",
+    status: "BETA",
+    iconSlug: "apachekafka",
+    keywords: "kafka connect cdc debezium conectores streaming",
+    summary: "Conector Beta para inventariar conectores Source/Sink, tareas y tópicos en Kafka Connect.",
+    features: [
+      { label: "Conectores Source/Sink", supported: true },
+      { label: "Linaje CDC", supported: true },
+      { label: "100% Read-Only", supported: true }
+    ],
+    requirements: ["Acceso HTTP a Kafka Connect REST API (puerto 8083).", "Conector en estado Beta."],
+    probeConfig: `targets:\n  - id: kconnect-cdc\n    connector: kafkaconnect\n    host: 10.0.15.10\n    port: 8083`,
+    platformSteps: ["Importa conectores CDC como Artifacts en RL Catalog."],
+    securityNotes: "Solo lectura; nunca pausa ni reconfigura conectores."
+  },
+  {
+    id: "salesforce",
+    name: "Salesforce",
+    category: "ai",
+    categoryLabel: "APIs, Agentes & IA",
+    status: "BETA",
+    iconUrl: "https://api.iconify.design/logos/salesforce.svg",
+    keywords: "salesforce crm sobject api saas",
+    summary: "Conector Beta para descubrir SObjects, campos estándar/personalizados y relaciones vía Salesforce Describe API.",
+    features: [
+      { label: "SObjects y Campos", supported: true },
+      { label: "Relaciones", supported: true },
+      { label: "100% Read-Only", supported: true }
+    ],
+    requirements: ["Connected App OAuth con permiso de lectura de metadatos (Describe).", "Conector en estado Beta."],
+    probeConfig: `targets:\n  - id: sf-crm\n    connector: salesforce\n    spec_url: "https://miempresa.my.salesforce.com"\n    password_env: SF_OAUTH_TOKEN`,
+    platformSteps: ["Importa objetos CRM y documenta campos PII."],
+    securityNotes: "Solo consulta sobjects/describe sin ejecutar SOQL sobre registros de clientes."
   }
 ];

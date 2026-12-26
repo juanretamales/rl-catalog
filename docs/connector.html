@@ -174,7 +174,9 @@
       const isDb = ["db", "warehouse", "nosql", "storage"].includes(current.category);
       iconEl.className = `connector-icon ${isDb ? "connector-icon--db" : "connector-icon--other"}`;
       const fallbackSvg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>';
-      iconEl.innerHTML = `<img class="connector-brand-img" src="https://cdn.simpleicons.org/${current.iconSlug}" alt="${current.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />${fallbackSvg}`;
+      iconEl.innerHTML = current.iconSvg
+        ? current.iconSvg
+        : `<img class="connector-brand-img" src="${current.iconUrl || `https://cdn.simpleicons.org/${current.iconSlug}`}" alt="${current.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />${fallbackSvg}`;
 
       const featContainer = document.getElementById("docFeaturePills");
       featContainer.innerHTML = current.features
@@ -201,7 +203,9 @@
       ];
       document.getElementById("docSidebarGroups").innerHTML = groups
         .map((g) => {
-          const items = connectors.filter((c) => c.category === g.key);
+          const items = connectors
+            .filter((c) => c.category === g.key)
+            .sort((a, b) => a.name.localeCompare(b.name, "es", { sensitivity: "base" }));
           if (!items.length) return "";
           const links = items
             .map((c) => `<a href="connector.html?id=${c.id}" class="doc-side-link ${c.id === current.id ? "is-active" : ""}">${c.name}</a>`)

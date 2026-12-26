@@ -266,16 +266,20 @@ docker compose -f docker-compose.strix.yml down -v --remove-orphans`,
 
   function renderConnectorGrid() {
     if (!connGrid || !window.RL_CONNECTORS) return;
-    connGrid.innerHTML = window.RL_CONNECTORS.map((c) => {
+    const sorted = [...window.RL_CONNECTORS].sort((a, b) =>
+      a.name.localeCompare(b.name, "es", { sensitivity: "base" })
+    );
+    connGrid.innerHTML = sorted.map((c) => {
       const isBeta = c.status === "BETA";
       const isDbLike = ["db", "warehouse", "nosql", "storage"].includes(c.category);
-      const iconUrl = `https://cdn.simpleicons.org/${c.iconSlug}`;
+      const iconHtml = c.iconSvg
+        ? c.iconSvg
+        : `<img class="connector-brand-img" src="${c.iconUrl || `https://cdn.simpleicons.org/${c.iconSlug}`}" alt="${c.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />${fallbackSvg}`;
       return `
         <a href="connector.html?id=${c.id}" class="connector-tile connector-card ${isBeta ? "connector-tile--beta" : ""}" data-conn-category="${c.category}" data-conn-status="${c.status}" data-conn-keywords="${c.keywords || ""}">
           ${isBeta ? '<span class="connector-beta-badge">BETA</span>' : ""}
           <span class="connector-icon ${isDbLike ? "connector-icon--db" : "connector-icon--other"}" aria-hidden="true">
-            <img class="connector-brand-img" src="${iconUrl}" alt="${c.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />
-            ${fallbackSvg}
+            ${iconHtml}
           </span>
           <span class="connector-tile-name">${c.name}</span>
           <span class="connector-tile-sub">${c.categoryLabel}</span>

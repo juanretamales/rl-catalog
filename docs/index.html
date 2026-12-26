@@ -66,9 +66,9 @@
             <a href="#pilares" class="btn btn-soft">Explorar capacidades</a>
           </div>
           <div class="hero-facts">
-            <div><strong>10</strong><span>Conectores a DB Read-Only</span></div>
-            <div><strong>4</strong><span>Conectores a otras fuentes (no BD)</span></div>
-            <div><strong>+39</strong><span>Pruebas automatizadas + OWASP ZAP</span></div>
+            <div><strong>28</strong><span>Conectores a DB Read-Only</span></div>
+            <div><strong>35</strong><span>Conectores a otras fuentes (no BD)</span></div>
+            <div><strong>41</strong><span>Conectores validados + OWASP ZAP</span></div>
           </div>
         </div>
 
@@ -219,7 +219,8 @@
             <span class="card-tag">DataSource · ¿Qué datos existen?</span>
             <h3>El activo central gobernado</h3>
             <p>Representa cualquier fuente o producto de datos e IA: una base PostgreSQL, un endpoint OpenAPI, un
-              dashboard, un Vector Store o un modelo LLM. Sobre el <code>DataSource</code> viven las estructuras, campos,
+              dashboard, un Vector Store o un modelo LLM. Sobre el <code>DataSource</code> viven las estructuras,
+              campos,
               dueños, clasificaciones, visibilidad y permisos.</p>
           </article>
 
@@ -412,16 +413,16 @@
               <!-- COLUMNA 4: FUENTES ORIGEN -->
               <g class="arch-group" data-flows="all probe">
                 <rect x="790" y="64" width="114" height="72" rx="10" class="arch-node-box arch-node-box--db" />
-                <text x="847" y="91" text-anchor="middle" class="arch-node-title">10 Conectores DB</text>
-                <text x="847" y="109" text-anchor="middle" class="arch-node-sub">PG, MySQL, Oracle,</text>
-                <text x="847" y="124" text-anchor="middle" class="arch-node-sub">MSSQL, Mongo, etc.</text>
+                <text x="847" y="91" text-anchor="middle" class="arch-node-title">28 Conectores DB</text>
+                <text x="847" y="109" text-anchor="middle" class="arch-node-sub">SQL, NoSQL, Vector,</text>
+                <text x="847" y="124" text-anchor="middle" class="arch-node-sub">Warehouses &amp; TSDB</text>
               </g>
 
               <g class="arch-group" data-flows="all probe">
                 <rect x="790" y="180" width="114" height="72" rx="10" class="arch-node-box arch-node-box--db" />
-                <text x="847" y="207" text-anchor="middle" class="arch-node-title">4 Otras Fuentes</text>
-                <text x="847" y="225" text-anchor="middle" class="arch-node-sub">OpenAPI, MLflow,</text>
-                <text x="847" y="240" text-anchor="middle" class="arch-node-sub">Ollama, MCP</text>
+                <text x="847" y="207" text-anchor="middle" class="arch-node-title">35 Otras Fuentes</text>
+                <text x="847" y="225" text-anchor="middle" class="arch-node-sub">BI, Pipelines, S3,</text>
+                <text x="847" y="240" text-anchor="middle" class="arch-node-sub">Streams, APIs &amp; IA</text>
               </g>
 
               <g class="arch-group" data-flows="all probe">
@@ -547,7 +548,8 @@
                   <path d="M9 12l2 2 4-4" />
                 </svg>
               </span>
-              <span class="gov-live-pill"><span class="gov-pulse-dot gov-pulse-dot--primary"></span>EU AI Act &amp; DAMA</span>
+              <span class="gov-live-pill"><span class="gov-pulse-dot gov-pulse-dot--primary"></span>EU AI Act &amp;
+                DAMA</span>
             </div>
             <h3>Control de acceso temporal</h3>
             <p>Aprobaciones con vigencia en ServiceDesk, expiración automática y supervisión humana (<em>Human
@@ -578,7 +580,8 @@
                   <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                 </svg>
               </span>
-              <span class="gov-live-pill"><span class="gov-pulse-dot gov-pulse-dot--warning"></span>OWASP ZAP + SIEM</span>
+              <span class="gov-live-pill"><span class="gov-pulse-dot gov-pulse-dot--warning"></span>OWASP ZAP +
+                SIEM</span>
             </div>
             <h3>Auditoría Inmutable</h3>
             <p>Exportación firmada desde Go hacia S3, SIEM o Syslog y escaneo continuo en Docker efímero.</p>
@@ -670,9 +673,11 @@
               <span class="card-tag">Control de Acceso Granular</span>
               <h3>¿Qué significan los niveles de visibilidad?</h3>
             </div>
-            <p class="gov-vis-sub">Cada <code>DataSource</code> define quién puede descubrirlo en <strong>Site</strong> y
+            <p class="gov-vis-sub">Cada <code>DataSource</code> define quién puede descubrirlo en <strong>Site</strong>
+              y
               <strong>API</strong>; si necesitas acceso a un activo restringido, puedes solicitarlo con vigencia
-              temporal en <strong>ServiceDesk</strong>.</p>
+              temporal en <strong>ServiceDesk</strong>.
+            </p>
           </div>
 
           <div class="gov-vis-grid">
@@ -711,7 +716,8 @@
             </div>
             <div>
               <strong>📡 Auditoría a S3 / SIEM / Syslog:</strong> cada operación de <code>rl-probe</code> se registra de
-              forma inmutable y puede enviarse a buckets <strong>Amazon S3</strong> (AWS SigV4), un <strong>SIEM</strong>
+              forma inmutable y puede enviarse a buckets <strong>Amazon S3</strong> (AWS SigV4), un
+              <strong>SIEM</strong>
               corporativo (HTTP NDJSON) o servidores <strong>Syslog</strong> (RFC 5424).
             </div>
           </div>
@@ -731,11 +737,16 @@
         <!-- 6 Pilares de Certificación -->
         <div class="conn-pillars-bar" aria-label="Pilares de certificación Read-Only">
           <span class="conn-pillar-pill"><span class="gov-pulse-dot gov-pulse-dot--success"></span>Cero DDL / DML</span>
-          <span class="conn-pillar-pill"><span class="gov-pulse-dot gov-pulse-dot--primary"></span>Volumetría sin <code>COUNT(*)</code></span>
-          <span class="conn-pillar-pill"><span class="gov-pulse-dot gov-pulse-dot--primary"></span>Linaje de vistas y FK</span>
-          <span class="conn-pillar-pill"><span class="gov-pulse-dot gov-pulse-dot--warning"></span>Timeouts y paginación</span>
-          <span class="conn-pillar-pill"><span class="gov-pulse-dot gov-pulse-dot--success"></span>Filtro <code>effectiveScope</code></span>
-          <span class="conn-pillar-pill"><span class="gov-pulse-dot gov-pulse-dot--warning"></span>0 credenciales en Django</span>
+          <span class="conn-pillar-pill"><span class="gov-pulse-dot gov-pulse-dot--primary"></span>Volumetría sin
+            <code>COUNT(*)</code></span>
+          <span class="conn-pillar-pill"><span class="gov-pulse-dot gov-pulse-dot--primary"></span>Linaje de vistas y
+            FK</span>
+          <span class="conn-pillar-pill"><span class="gov-pulse-dot gov-pulse-dot--warning"></span>Timeouts y
+            paginación</span>
+          <span class="conn-pillar-pill"><span class="gov-pulse-dot gov-pulse-dot--success"></span>Filtro
+            <code>effectiveScope</code></span>
+          <span class="conn-pillar-pill"><span class="gov-pulse-dot gov-pulse-dot--warning"></span>0 credenciales en
+            Django</span>
         </div>
 
         <div class="grid-4 conn-matrix-grid">
@@ -829,7 +840,8 @@
               <span class="card-tag">APIs, Agentes &amp; IA</span>
             </div>
             <h3>Contratos OpenAPI, MCP y Modelos</h3>
-            <p>Endpoints REST, herramientas MCP vía <code>tools/list</code> y modelos locales o en MLflow sin inferencia.</p>
+            <p>Endpoints REST, herramientas MCP vía <code>tools/list</code> y modelos locales o en MLflow sin
+              inferencia.</p>
             <div class="connector-pills">
               <span class="pill">openapi</span>
               <span class="pill">mcp</span>
@@ -847,7 +859,8 @@
       <div class="container">
         <div class="section-header">
           <h2>Catálogo de conectores disponibles</h2>
-          <p>Explora todos los conectores Read-Only de <code>rl-probe</code> y haz clic en cualquiera para ver sus requisitos y configuración.</p>
+          <p>Explora todos los conectores Read-Only de <code>rl-probe</code> y haz clic en cualquiera para ver sus
+            requisitos y configuración.</p>
         </div>
 
         <div class="connector-toolbar">
@@ -913,7 +926,8 @@
               <em>consume datos</em>— y, al ser código abierto por diseño, está pensado para <strong>amoldarse a la
                 organización y no la organización al catálogo</strong>. Por eso su núcleo está construido sobre
               <strong>Django</strong> con arquitectura modular, plugins y theming centralizado, alentando la
-              personalización responsable.</p>
+              personalización responsable.
+            </p>
           </details>
           <details class="faq-item">
             <summary>¿Es seguro?</summary>
@@ -928,8 +942,10 @@
             <p>Sirve como <strong>capa central de gobernanza, trazabilidad y control de acceso</strong> (niveles de
               visibilidad <code>PUB/INT/IOR/RSI/RES</code>, flujos de aprobación temporal en ServiceDesk, registro de
               <code>AccessEvent</code>/<code>PermissionEvent</code> y exportación inmutable desde <code>rl-probe</code>
-              hacia S3, SIEM o Syslog). <strong>Complementa</strong> —no reemplaza— a tu SIEM, IAM/SSO, WAF o firewall de
-              bases de datos.</p>
+              hacia S3, SIEM o Syslog). <strong>Complementa</strong> —no reemplaza— a tu SIEM, IAM/SSO, WAF o firewall
+              de
+              bases de datos.
+            </p>
           </details>
           <details class="faq-item">
             <summary>¿Necesito abrir puertos de mis bases de datos hacia RL Catalog?</summary>
