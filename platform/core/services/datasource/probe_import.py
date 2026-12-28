@@ -38,7 +38,58 @@ class ImportProbeCatalogService:
     """
 
     API_CONNECTORS = {"openapi", "rest", "api"}
-    AI_CONNECTORS = {"mlflow", "ollama", "openai_compat", "mcp"}
+    AI_CONNECTORS = {"mlflow", "ollama", "openai_compat", "mcp", "sagemaker"}
+    VECTOR_CONNECTORS = {"qdrant", "pgvector"}
+
+    CONNECTOR_FAMILY_MAP = {
+        # Streaming & Mensajería
+        "kafka": ("streaming", "Mensajería y Streaming", "bi-broadcast"),
+        "kafkaconnect": ("streaming", "Mensajería y Streaming", "bi-broadcast"),
+        "rabbitmq": ("streaming", "Mensajería y Streaming", "bi-broadcast"),
+        "nats": ("streaming", "Mensajería y Streaming", "bi-broadcast"),
+        "kinesis": ("streaming", "Mensajería y Streaming", "bi-broadcast"),
+        "pubsub": ("streaming", "Mensajería y Streaming", "bi-broadcast"),
+        # Pipelines & Orquestación
+        "airflow": ("pipeline", "Pipelines y Orquestación", "bi-diagram-3"),
+        "dagster": ("pipeline", "Pipelines y Orquestación", "bi-diagram-3"),
+        "prefect": ("pipeline", "Pipelines y Orquestación", "bi-diagram-3"),
+        "dbt": ("pipeline", "Pipelines y Orquestación", "bi-diagram-3"),
+        "flink": ("pipeline", "Pipelines y Orquestación", "bi-diagram-3"),
+        "glue": ("pipeline", "Pipelines y Orquestación", "bi-diagram-3"),
+        "nifi": ("pipeline", "Pipelines y Orquestación", "bi-diagram-3"),
+        "celery": ("pipeline", "Pipelines y Orquestación", "bi-diagram-3"),
+        "openlineage": ("pipeline", "Pipelines y Orquestación", "bi-diagram-3"),
+        # BI & Dashboards
+        "superset": ("bi_dashboard", "BI y Dashboards", "bi-bar-chart"),
+        "metabase": ("bi_dashboard", "BI y Dashboards", "bi-bar-chart"),
+        "powerbi": ("bi_dashboard", "BI y Dashboards", "bi-bar-chart"),
+        "tableau": ("bi_dashboard", "BI y Dashboards", "bi-bar-chart"),
+        "looker": ("bi_dashboard", "BI y Dashboards", "bi-bar-chart"),
+        "lightdash": ("bi_dashboard", "BI y Dashboards", "bi-bar-chart"),
+        "redash": ("bi_dashboard", "BI y Dashboards", "bi-bar-chart"),
+        "rill": ("bi_dashboard", "BI y Dashboards", "bi-bar-chart"),
+        # Observabilidad
+        "grafana": ("observability", "Observabilidad y Métricas", "bi-activity"),
+        "prometheus": ("observability", "Observabilidad y Métricas", "bi-activity"),
+        "loki": ("observability", "Observabilidad y Métricas", "bi-activity"),
+        "jaeger": ("observability", "Observabilidad y Métricas", "bi-activity"),
+        "alertmanager": ("observability", "Observabilidad y Métricas", "bi-activity"),
+        "mimir": ("observability", "Observabilidad y Métricas", "bi-activity"),
+        "pyroscope": ("observability", "Observabilidad y Métricas", "bi-activity"),
+        "tempo": ("observability", "Observabilidad y Métricas", "bi-activity"),
+        "graphite": ("observability", "Observabilidad y Métricas", "bi-activity"),
+        "exporter": ("observability", "Observabilidad y Métricas", "bi-activity"),
+        # Storage & Object
+        "s3": ("storage", "Storage y Object Storage", "bi-bucket"),
+        "gcs": ("storage", "Storage y Object Storage", "bi-bucket"),
+        "azureblob": ("storage", "Storage y Object Storage", "bi-bucket"),
+        "azure_blob": ("storage", "Storage y Object Storage", "bi-bucket"),
+        "sftp": ("storage", "Storage y Object Storage", "bi-bucket"),
+        # Catálogos Federados & SaaS
+        "amundsen": ("catalog_external", "Catálogos y SaaS", "bi-collection"),
+        "atlas": ("catalog_external", "Catálogos y SaaS", "bi-collection"),
+        "salesforce": ("catalog_external", "Catálogos y SaaS", "bi-collection"),
+    }
 
     def __init__(
         self,
@@ -122,6 +173,19 @@ class ImportProbeCatalogService:
             )
             return ds_type
 
+        if conn in self.VECTOR_CONNECTORS:
+            ds_type = DataSourceType.objects.filter(code__in=["vector_store", conn, "ai"]).first()
+            if ds_type:
+                return ds_type
+            ds_type, _ = DataSourceType.objects.get_or_create(
+                code="vector_store",
+                defaults={
+                    "name": "Vector Store",
+                    "description": "Auto-generado para importación de Probe Vector Store",
+                },
+            )
+            return ds_type
+
         if conn in self.AI_CONNECTORS:
             if conn == "mcp" or node_kind == "tool":
                 candidates = ["mcp_server", "ai"]
@@ -152,30 +216,51 @@ class ImportProbeCatalogService:
             )
             return ds_type
 
-        # Intentar match específico (ej. mysql_database, mysql_table)
-        specific_code = f"{conn}_{node_kind}"
-        ds_type = DataSourceType.objects.filter(code=specific_code).first()
-        if ds_type:
+        # Intentar match específico (ej. mysql_database, mysql_table) o código directo del conector
+        normalized_conn = conn.replace("_", "-")
+        specific_code = f"{normalized_conn}-{node_kind}" if node_kind else normalized_conn
+        legacy_specific_code = f"{conn}_{node_kind}" if node_kind else conn
+        for candidate in (legacy_specific_code, specific_code, conn, normalized_conn):
+            ds_type = DataSourceType.objects.filter(code=candidate).first()
+            if ds_type:
+                return ds_type
+
+        # Si pertenece a una familia no-BD (Streaming, Pipeline, BI, Observabilidad, Storage, SaaS),
+        # resolver/crear su tipo específico bajo el padre de familia (nunca caer en DB/POSTGRES).
+        if conn in self.CONNECTOR_FAMILY_MAP:
+            fam_code, fam_name, fam_icon = self.CONNECTOR_FAMILY_MAP[conn]
+            parent_type, _ = DataSourceType.objects.get_or_create(
+                code=fam_code,
+                defaults={
+                    "name": fam_name,
+                    "icon": fam_icon,
+                    "description": f"Categoría {fam_name} para conectores RL Probe",
+                },
+            )
+            ds_type, _ = DataSourceType.objects.get_or_create(
+                code=normalized_conn,
+                defaults={
+                    "parent": parent_type,
+                    "name": conn.replace("_", " ").title(),
+                    "icon": fam_icon,
+                    "description": "Auto-generado para importación de Probe",
+                },
+            )
             return ds_type
 
-        # Intentar match por tipo de motor
-        ds_type = DataSourceType.objects.filter(code=conn).first()
-        if ds_type:
-            return ds_type
+        # Solo para conectores SQL/DB genéricos sin tipo específico en BD: intentar fallbacks DB
+        if conn in ("sql", "db", ""):
+            fallback_codes = ["DB", "POSTGRES", "FILE", "rest_service"]
+            ds_type = DataSourceType.objects.filter(code__in=fallback_codes).first()
+            if ds_type:
+                return ds_type
 
-        # Fallbacks estándar
-        fallback_codes = ["DB", "POSTGRES", "FILE", "rest_service"]
-        ds_type = DataSourceType.objects.filter(code__in=fallback_codes).first()
-        if ds_type:
-            return ds_type
-
-        # Si aún no existe ningún DataSourceType en el sistema (por ejemplo en tests sin fixtures previos),
-        # creamos un DataSourceType base para garantizar la integridad referencial.
-        code_to_create = specific_code if specific_code else "DB"
-        name_to_create = f"{conn.capitalize()} {node_kind.capitalize()}".strip() or "Database"
+        # Crear DataSourceType específico para el motor (ej. snowflake, clickhouse, trino, duckdb)
+        code_to_create = normalized_conn or "db"
+        name_to_create = conn.replace("_", " ").title() or "Database"
         ds_type, _ = DataSourceType.objects.get_or_create(
             code=code_to_create,
-            defaults={"name": name_to_create, "description": "Auto-generado para importación de Probe"}
+            defaults={"name": name_to_create, "description": "Auto-generado para importación de Probe"},
         )
         return ds_type
 
@@ -186,10 +271,29 @@ class ImportProbeCatalogService:
         for keyword, result in (
             ("VIEW", ("view", DataSourceStructure.Kind.VIEW, "Vista")),
             ("ENDPOINT", ("endpoint", DataSourceStructure.Kind.ENDPOINT, "Endpoint")),
-            ("RESOURCE", ("resource", DataSourceStructure.Kind.RESOURCE, "Recurso")),
             ("MODEL_VERSION", ("model_version", DataSourceStructure.Kind.MODEL_VERSION, "Versión de modelo")),
+            ("MODEL", ("model_version", DataSourceStructure.Kind.MODEL_VERSION, "Versión de modelo")),
             ("TOOL", ("tool", DataSourceStructure.Kind.TOOL, "Herramienta")),
             ("COLLECTION", ("collection", DataSourceStructure.Kind.COLLECTION, "Colección")),
+            ("INDEX", ("collection", DataSourceStructure.Kind.COLLECTION, "Índice")),
+            ("KEYSPACE", ("collection", DataSourceStructure.Kind.COLLECTION, "Keyspace")),
+            ("SCHEMA", ("schema", DataSourceStructure.Kind.SCHEMA, "Esquema")),
+            ("NAMESPACE", ("schema", DataSourceStructure.Kind.SCHEMA, "Namespace")),
+            ("TOPIC", ("resource", DataSourceStructure.Kind.RESOURCE, "Tópico")),
+            ("STREAM", ("resource", DataSourceStructure.Kind.RESOURCE, "Stream")),
+            ("QUEUE", ("resource", DataSourceStructure.Kind.RESOURCE, "Cola")),
+            ("BUCKET", ("resource", DataSourceStructure.Kind.RESOURCE, "Bucket")),
+            ("DIRECTORY", ("resource", DataSourceStructure.Kind.RESOURCE, "Directorio")),
+            ("DAG", ("resource", DataSourceStructure.Kind.RESOURCE, "DAG")),
+            ("PIPELINE", ("resource", DataSourceStructure.Kind.RESOURCE, "Pipeline")),
+            ("JOB", ("resource", DataSourceStructure.Kind.RESOURCE, "Job")),
+            ("DASHBOARD", ("resource", DataSourceStructure.Kind.RESOURCE, "Dashboard")),
+            ("CHART", ("resource", DataSourceStructure.Kind.RESOURCE, "Chart")),
+            ("METRIC", ("resource", DataSourceStructure.Kind.RESOURCE, "Métrica")),
+            ("ALERT", ("resource", DataSourceStructure.Kind.RESOURCE, "Alerta")),
+            ("SERVICE", ("resource", DataSourceStructure.Kind.RESOURCE, "Servicio")),
+            ("SOBJECT", ("resource", DataSourceStructure.Kind.RESOURCE, "Objeto CRM")),
+            ("RESOURCE", ("resource", DataSourceStructure.Kind.RESOURCE, "Recurso")),
         ):
             if keyword in normalized:
                 return result

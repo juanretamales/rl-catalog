@@ -305,3 +305,42 @@ class ProbeImportServiceTest(TestCase):
 
         resource_struct = DataSourceStructure.objects.get(datasource=api_ds, name="Pet")
         self.assertEqual(resource_struct.kind, DataSourceStructure.Kind.RESOURCE)
+
+    def test_non_db_connectors_do_not_fallback_to_db(self):
+        """Streaming, pipeline, observability and storage connectors resolve to their own family even if DB exists."""
+        DataSourceType.objects.get_or_create(code="DB", defaults={"name": "Database"})
+        DataSourceType.objects.get_or_create(code="POSTGRES", defaults={"name": "PostgreSQL"})
+
+        for conn, expected_code, expected_parent in (
+            ("kafka", "kafka", "streaming"),
+            ("airflow", "airflow", "pipeline"),
+            ("grafana", "grafana", "observability"),
+            ("s3", "s3", "storage"),
+        ):
+            svc = ImportProbeCatalogService(connector=conn)
+            ds_type = svc._resolve_ds_type("database")
+            self.assertEqual(ds_type.code, expected_code)
+            self.assertIsNotNone(ds_type.parent)
+            self.assertEqual(ds_type.parent.code, expected_parent)
+
+    def test_vector_and_ai_connectors_and_structure_kinds(self):
+        """qdrant maps to vector_store, sagemaker to ai_model, and TOPIC/BUCKET/DAG map to RESOURCE."""
+        qdrant_type = ImportProbeCatalogService(connector="qdrant")._resolve_ds_type("collection")
+        self.assertEqual(qdrant_type.code, "vector_store")
+
+        sm_type = ImportProbeCatalogService(connector="sagemaker")._resolve_ds_type("model_version")
+        self.assertEqual(sm_type.code, "ai_model")
+
+        for raw_kind in ("TOPIC", "BUCKET", "DAG", "DASHBOARD", "METRIC", "SOBJECT"):
+            _, kind, _ = ImportProbeCatalogService._resolve_table_kind(raw_kind)
+            self.assertEqual(kind, DataSourceStructure.Kind.RESOURCE)
+
+    def test_seed_connector_types_is_idempotent(self):
+        """seed_connector_types creates all categories/subtypes and is safe to run twice."""
+        from core.services.connector_types_seed import seed_connector_types
+
+        first = seed_connector_types()
+        self.assertGreater(first["total_subtypes"], 60)
+        second = seed_connector_types()
+        self.assertEqual(second["roots_created"], 0)
+        self.assertEqual(second["subtypes_created"], 0)
